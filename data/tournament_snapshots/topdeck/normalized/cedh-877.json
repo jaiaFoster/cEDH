@@ -1,0 +1,892 @@
+{
+  "schema_version": 1,
+  "source": "topdeck.gg",
+  "attribution": {
+    "name": "TopDeck.gg",
+    "url": "https://topdeck.gg"
+  },
+  "pulled_at": "2026-11-30T08:57:54.613012Z",
+  "content_hash": "98e9e72b089679915676e6fa892fcfbacf32e36936d741ff926c82391fce3316",
+  "tid": "cedh-877",
+  "name": "cedh",
+  "game": "Magic: The Gathering",
+  "format": "EDH",
+  "start_date_unix": 1795892400,
+  "start_date_utc": "2026-11-28T19:00:00Z",
+  "swiss_rounds": 4,
+  "top_cut_size": 4,
+  "event_data": {
+    "lat": 39.849454,
+    "lng": -105.011449,
+    "city": "Federal Heights",
+    "state": "Colorado",
+    "country": "United States",
+    "address": "8410 Umatilla St, Federal Heights, CO 80260, USA"
+  },
+  "field_size": 20,
+  "decklist_coverage": {
+    "submitted": 0,
+    "structured": 0,
+    "total": 20
+  },
+  "entries": [
+    {
+      "standing": 1,
+      "player_id": "Lc4XcMCSYkXqkkQpmFYAY6isBt33",
+      "player_name": "Josh Zuckerman-Erd // CriticalEDH",
+      "commanders": [],
+      "wins": 3,
+      "wins_swiss": 2,
+      "wins_bracket": 1,
+      "draws": 1,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": true,
+      "winner": true,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 2,
+      "player_id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+      "player_name": "Janos Nado // CriticalEDH",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 3,
+      "player_id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+      "player_name": "Tyler Lindblad",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 4,
+      "player_id": "f3BtxZ2YUfMKFYkVmzTzZfd9hsu2",
+      "player_name": "Austin Clarke // CriticalEDH",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 5,
+      "player_id": "NQ9YwxHHOHZJP5nbKX2nJhZOjfn2",
+      "player_name": "Freddie Aguilar",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 6,
+      "player_id": "R2f3CMXUBgcKGSXXDXwSEGMOuNx2",
+      "player_name": "Hazen W [SQR | COPE]",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 7,
+      "player_id": "OcbEdYeSK5ZOsPnXqY4P3aXu0EG3",
+      "player_name": "Titus (EBAM)",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 8,
+      "player_id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+      "player_name": "Cortes",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 9,
+      "player_id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+      "player_name": "Josiah Gray",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 10,
+      "player_id": "iqotoMePecPu28dPxk5XiBOPwBy1",
+      "player_name": "Doomsday BCIF [CHUDS]",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 11,
+      "player_id": "WJVzgfO3zPWUObqOVy0abhwBmEV2",
+      "player_name": "Jordan Q // CriticalEDH",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 12,
+      "player_id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+      "player_name": "David Whitmore ",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 13,
+      "player_id": "x4u5Tohb6nRUjrI1M3BebWeRiFK2",
+      "player_name": "Aidan",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 14,
+      "player_id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+      "player_name": "Bryant W",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 15,
+      "player_id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+      "player_name": "Isaac Erickson [SQR]",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 16,
+      "player_id": "Vz0gVysJ0PdeGwzxYdmeoWwvzuZ2",
+      "player_name": "Thomas_EBAM",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 17,
+      "player_id": "yUOs6BH9x6cJraYLyzhGI6hUmy32",
+      "player_name": "Abrham Montes",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 18,
+      "player_id": "8KriLOXh20f0707lCoCe98fGwD92",
+      "player_name": "DJ",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 19,
+      "player_id": "MYj4dsl9ZCTqsfIukS0DYDTg5mm2",
+      "player_name": "Nice Lopez",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 20,
+      "player_id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+      "player_name": "[CHUDS] Nathan Shiflet",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    }
+  ],
+  "pods": [
+    {
+      "round": 1,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+          "name": "Bryant W"
+        },
+        {
+          "id": "Vz0gVysJ0PdeGwzxYdmeoWwvzuZ2",
+          "name": "Thomas_EBAM"
+        },
+        {
+          "id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+          "name": "David Whitmore "
+        },
+        {
+          "id": "8KriLOXh20f0707lCoCe98fGwD92",
+          "name": "DJ"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "yUOs6BH9x6cJraYLyzhGI6hUmy32",
+          "name": "Abrham Montes"
+        },
+        {
+          "id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+          "name": "Cortes"
+        },
+        {
+          "id": "WJVzgfO3zPWUObqOVy0abhwBmEV2",
+          "name": "Jordan Q // CriticalEDH"
+        },
+        {
+          "id": "MYj4dsl9ZCTqsfIukS0DYDTg5mm2",
+          "name": "Nice Lopez"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Josh Zuckerman-Erd // CriticalEDH",
+      "winner_id": "Lc4XcMCSYkXqkkQpmFYAY6isBt33",
+      "players": [
+        {
+          "id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+          "name": "Josiah Gray"
+        },
+        {
+          "id": "f3BtxZ2YUfMKFYkVmzTzZfd9hsu2",
+          "name": "Austin Clarke // CriticalEDH"
+        },
+        {
+          "id": "OcbEdYeSK5ZOsPnXqY4P3aXu0EG3",
+          "name": "Titus (EBAM)"
+        },
+        {
+          "id": "Lc4XcMCSYkXqkkQpmFYAY6isBt33",
+          "name": "Josh Zuckerman-Erd // CriticalEDH"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+          "name": "Tyler Lindblad"
+        },
+        {
+          "id": "NQ9YwxHHOHZJP5nbKX2nJhZOjfn2",
+          "name": "Freddie Aguilar"
+        },
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        },
+        {
+          "id": "R2f3CMXUBgcKGSXXDXwSEGMOuNx2",
+          "name": "Hazen W [SQR | COPE]"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "x4u5Tohb6nRUjrI1M3BebWeRiFK2",
+          "name": "Aidan"
+        },
+        {
+          "id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+          "name": "Isaac Erickson [SQR]"
+        },
+        {
+          "id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+          "name": "[CHUDS] Nathan Shiflet"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Josh Zuckerman-Erd // CriticalEDH",
+      "winner_id": "Lc4XcMCSYkXqkkQpmFYAY6isBt33",
+      "players": [
+        {
+          "id": "8KriLOXh20f0707lCoCe98fGwD92",
+          "name": "DJ"
+        },
+        {
+          "id": "R2f3CMXUBgcKGSXXDXwSEGMOuNx2",
+          "name": "Hazen W [SQR | COPE]"
+        },
+        {
+          "id": "Lc4XcMCSYkXqkkQpmFYAY6isBt33",
+          "name": "Josh Zuckerman-Erd // CriticalEDH"
+        },
+        {
+          "id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+          "name": "Cortes"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Tyler Lindblad",
+      "winner_id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+      "players": [
+        {
+          "id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+          "name": "[CHUDS] Nathan Shiflet"
+        },
+        {
+          "id": "Vz0gVysJ0PdeGwzxYdmeoWwvzuZ2",
+          "name": "Thomas_EBAM"
+        },
+        {
+          "id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+          "name": "Tyler Lindblad"
+        },
+        {
+          "id": "yUOs6BH9x6cJraYLyzhGI6hUmy32",
+          "name": "Abrham Montes"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Janos Nado // CriticalEDH",
+      "winner_id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+      "players": [
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        },
+        {
+          "id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+          "name": "Bryant W"
+        },
+        {
+          "id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+          "name": "Isaac Erickson [SQR]"
+        },
+        {
+          "id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+          "name": "Josiah Gray"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "WJVzgfO3zPWUObqOVy0abhwBmEV2",
+          "name": "Jordan Q // CriticalEDH"
+        },
+        {
+          "id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+          "name": "David Whitmore "
+        },
+        {
+          "id": "NQ9YwxHHOHZJP5nbKX2nJhZOjfn2",
+          "name": "Freddie Aguilar"
+        },
+        {
+          "id": "OcbEdYeSK5ZOsPnXqY4P3aXu0EG3",
+          "name": "Titus (EBAM)"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Austin Clarke // CriticalEDH",
+      "winner_id": "f3BtxZ2YUfMKFYkVmzTzZfd9hsu2",
+      "players": [
+        {
+          "id": "MYj4dsl9ZCTqsfIukS0DYDTg5mm2",
+          "name": "Nice Lopez"
+        },
+        {
+          "id": "x4u5Tohb6nRUjrI1M3BebWeRiFK2",
+          "name": "Aidan"
+        },
+        {
+          "id": "f3BtxZ2YUfMKFYkVmzTzZfd9hsu2",
+          "name": "Austin Clarke // CriticalEDH"
+        },
+        {
+          "id": "iqotoMePecPu28dPxk5XiBOPwBy1",
+          "name": "Doomsday BCIF [CHUDS]"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Tyler Lindblad",
+      "winner_id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+      "players": [
+        {
+          "id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+          "name": "Tyler Lindblad"
+        },
+        {
+          "id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+          "name": "Bryant W"
+        },
+        {
+          "id": "Lc4XcMCSYkXqkkQpmFYAY6isBt33",
+          "name": "Josh Zuckerman-Erd // CriticalEDH"
+        },
+        {
+          "id": "WJVzgfO3zPWUObqOVy0abhwBmEV2",
+          "name": "Jordan Q // CriticalEDH"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Janos Nado // CriticalEDH",
+      "winner_id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+      "players": [
+        {
+          "id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+          "name": "Cortes"
+        },
+        {
+          "id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+          "name": "David Whitmore "
+        },
+        {
+          "id": "x4u5Tohb6nRUjrI1M3BebWeRiFK2",
+          "name": "Aidan"
+        },
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Austin Clarke // CriticalEDH",
+      "winner_id": "f3BtxZ2YUfMKFYkVmzTzZfd9hsu2",
+      "players": [
+        {
+          "id": "f3BtxZ2YUfMKFYkVmzTzZfd9hsu2",
+          "name": "Austin Clarke // CriticalEDH"
+        },
+        {
+          "id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+          "name": "Isaac Erickson [SQR]"
+        },
+        {
+          "id": "NQ9YwxHHOHZJP5nbKX2nJhZOjfn2",
+          "name": "Freddie Aguilar"
+        },
+        {
+          "id": "Vz0gVysJ0PdeGwzxYdmeoWwvzuZ2",
+          "name": "Thomas_EBAM"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Titus (EBAM)",
+      "winner_id": "OcbEdYeSK5ZOsPnXqY4P3aXu0EG3",
+      "players": [
+        {
+          "id": "OcbEdYeSK5ZOsPnXqY4P3aXu0EG3",
+          "name": "Titus (EBAM)"
+        },
+        {
+          "id": "MYj4dsl9ZCTqsfIukS0DYDTg5mm2",
+          "name": "Nice Lopez"
+        },
+        {
+          "id": "8KriLOXh20f0707lCoCe98fGwD92",
+          "name": "DJ"
+        },
+        {
+          "id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+          "name": "[CHUDS] Nathan Shiflet"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Josiah Gray",
+      "winner_id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+      "players": [
+        {
+          "id": "iqotoMePecPu28dPxk5XiBOPwBy1",
+          "name": "Doomsday BCIF [CHUDS]"
+        },
+        {
+          "id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+          "name": "Josiah Gray"
+        },
+        {
+          "id": "R2f3CMXUBgcKGSXXDXwSEGMOuNx2",
+          "name": "Hazen W [SQR | COPE]"
+        },
+        {
+          "id": "yUOs6BH9x6cJraYLyzhGI6hUmy32",
+          "name": "Abrham Montes"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "f3BtxZ2YUfMKFYkVmzTzZfd9hsu2",
+          "name": "Austin Clarke // CriticalEDH"
+        },
+        {
+          "id": "Lc4XcMCSYkXqkkQpmFYAY6isBt33",
+          "name": "Josh Zuckerman-Erd // CriticalEDH"
+        },
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        },
+        {
+          "id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+          "name": "Tyler Lindblad"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Freddie Aguilar",
+      "winner_id": "NQ9YwxHHOHZJP5nbKX2nJhZOjfn2",
+      "players": [
+        {
+          "id": "NQ9YwxHHOHZJP5nbKX2nJhZOjfn2",
+          "name": "Freddie Aguilar"
+        },
+        {
+          "id": "OcbEdYeSK5ZOsPnXqY4P3aXu0EG3",
+          "name": "Titus (EBAM)"
+        },
+        {
+          "id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+          "name": "Josiah Gray"
+        },
+        {
+          "id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+          "name": "David Whitmore "
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Cortes",
+      "winner_id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+      "players": [
+        {
+          "id": "x4u5Tohb6nRUjrI1M3BebWeRiFK2",
+          "name": "Aidan"
+        },
+        {
+          "id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+          "name": "Isaac Erickson [SQR]"
+        },
+        {
+          "id": "MYj4dsl9ZCTqsfIukS0DYDTg5mm2",
+          "name": "Nice Lopez"
+        },
+        {
+          "id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+          "name": "Cortes"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Hazen W [SQR | COPE]",
+      "winner_id": "R2f3CMXUBgcKGSXXDXwSEGMOuNx2",
+      "players": [
+        {
+          "id": "R2f3CMXUBgcKGSXXDXwSEGMOuNx2",
+          "name": "Hazen W [SQR | COPE]"
+        },
+        {
+          "id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+          "name": "[CHUDS] Nathan Shiflet"
+        },
+        {
+          "id": "yUOs6BH9x6cJraYLyzhGI6hUmy32",
+          "name": "Abrham Montes"
+        },
+        {
+          "id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+          "name": "Bryant W"
+        }
+      ]
+    },
+    {
+      "round": "Top 4",
+      "table": 1,
+      "status": "Completed",
+      "winner": "Josh Zuckerman-Erd // CriticalEDH",
+      "winner_id": "Lc4XcMCSYkXqkkQpmFYAY6isBt33",
+      "players": [
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        },
+        {
+          "id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+          "name": "Tyler Lindblad"
+        },
+        {
+          "id": "Lc4XcMCSYkXqkkQpmFYAY6isBt33",
+          "name": "Josh Zuckerman-Erd // CriticalEDH"
+        },
+        {
+          "id": "f3BtxZ2YUfMKFYkVmzTzZfd9hsu2",
+          "name": "Austin Clarke // CriticalEDH"
+        }
+      ]
+    }
+  ]
+}
