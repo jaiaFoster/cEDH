@@ -1,0 +1,820 @@
+{
+  "schema_version": 1,
+  "source": "topdeck.gg",
+  "attribution": {
+    "name": "TopDeck.gg",
+    "url": "https://topdeck.gg"
+  },
+  "pulled_at": "2026-12-06T08:07:38.237881Z",
+  "content_hash": "71a1e09ca82de08170cea97e32b9dfbdb67ebddf8f5fbcb709ef9288fd06a700",
+  "tid": "cedh-454",
+  "name": "CEDH",
+  "game": "Magic: The Gathering",
+  "format": "EDH",
+  "start_date_unix": 1796518800,
+  "start_date_utc": "2026-12-06T01:00:00Z",
+  "swiss_rounds": 4,
+  "top_cut_size": 4,
+  "event_data": {
+    "lat": 39.849454,
+    "lng": -105.011449,
+    "city": "Federal Heights",
+    "state": "Colorado",
+    "country": "United States",
+    "address": "8410 Umatilla St, Federal Heights, CO 80260, USA"
+  },
+  "field_size": 19,
+  "decklist_coverage": {
+    "submitted": 0,
+    "structured": 0,
+    "total": 19
+  },
+  "entries": [
+    {
+      "standing": 1,
+      "player_id": "ChrTkbTxgOOOQtAT6FUPxT4htNY2",
+      "player_name": "[CRASH] Joshua Braverman",
+      "commanders": [],
+      "wins": 3,
+      "wins_swiss": 2,
+      "wins_bracket": 1,
+      "draws": 0,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": true,
+      "winner": true,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 2,
+      "player_id": "cOHH27D1bKSu9TTa2FkZ3frml9Y2",
+      "player_name": "pigeonize (Level 7)",
+      "commanders": [],
+      "wins": 3,
+      "wins_swiss": 3,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 3,
+      "player_id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+      "player_name": "Janos Nado // CriticalEDH",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 4,
+      "player_id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+      "player_name": "[CHUDS] Nathan Shiflet",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 5,
+      "player_id": "vmFCmEdzHzgVLG3gIIWidcTDoHc2",
+      "player_name": "Dalton M [SQR | UNCS]",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 6,
+      "player_id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+      "player_name": "Isaac Erickson [SQR]",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 7,
+      "player_id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+      "player_name": "Tyler Lindblad",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 8,
+      "player_id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+      "player_name": "Cortes",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 9,
+      "player_id": "KljiOfAk5pNT4XJWUvZ0U3cO4FN2",
+      "player_name": "Peter O'Hare",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 10,
+      "player_id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+      "player_name": "Josiah Gray",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 11,
+      "player_id": "Cac1kAJN30ajjis9ITr8ZOdfmF23",
+      "player_name": "Ephraim Padgett",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 12,
+      "player_id": "Hk1vcvwwskUKV8IeZz2gOUw4RgF3",
+      "player_name": "TheDoc",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 13,
+      "player_id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+      "player_name": "David Whitmore ",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 14,
+      "player_id": "OLZjqzwUsMXLby5vHcSLgA6NTTn1",
+      "player_name": "Purple jezuz 420",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 15,
+      "player_id": "7Nmk0Lf2IMahnvi4ngH1azo1KUo2",
+      "player_name": "Darren Harrison",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 16,
+      "player_id": "sb0qNeQFHqOw0bAJQPOiw8mJJhi1",
+      "player_name": "Callan Peterson",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 17,
+      "player_id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+      "player_name": "Bryant W",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 18,
+      "player_id": "MRqzP0o1DmbIrBIXNI03PqX9QqI3",
+      "player_name": "ETHANE LAMBSON",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 0,
+      "losses_swiss": 0,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 19,
+      "player_id": "Uv2SaqUwRCZAdHaZ9eOCBqVoW423",
+      "player_name": "George de Marigny",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    }
+  ],
+  "pods": [
+    {
+      "round": 1,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Janos Nado // CriticalEDH",
+      "winner_id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+      "players": [
+        {
+          "id": "Cac1kAJN30ajjis9ITr8ZOdfmF23",
+          "name": "Ephraim Padgett"
+        },
+        {
+          "id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+          "name": "Josiah Gray"
+        },
+        {
+          "id": "sb0qNeQFHqOw0bAJQPOiw8mJJhi1",
+          "name": "Callan Peterson"
+        },
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "MRqzP0o1DmbIrBIXNI03PqX9QqI3",
+          "name": "ETHANE LAMBSON"
+        },
+        {
+          "id": "Hk1vcvwwskUKV8IeZz2gOUw4RgF3",
+          "name": "TheDoc"
+        },
+        {
+          "id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+          "name": "[CHUDS] Nathan Shiflet"
+        },
+        {
+          "id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+          "name": "Bryant W"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+          "name": "Cortes"
+        },
+        {
+          "id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+          "name": "David Whitmore "
+        },
+        {
+          "id": "OLZjqzwUsMXLby5vHcSLgA6NTTn1",
+          "name": "Purple jezuz 420"
+        },
+        {
+          "id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+          "name": "Tyler Lindblad"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 4,
+      "status": "Completed",
+      "winner": "pigeonize (Level 7)",
+      "winner_id": "cOHH27D1bKSu9TTa2FkZ3frml9Y2",
+      "players": [
+        {
+          "id": "7Nmk0Lf2IMahnvi4ngH1azo1KUo2",
+          "name": "Darren Harrison"
+        },
+        {
+          "id": "Uv2SaqUwRCZAdHaZ9eOCBqVoW423",
+          "name": "George de Marigny"
+        },
+        {
+          "id": "cOHH27D1bKSu9TTa2FkZ3frml9Y2",
+          "name": "pigeonize (Level 7)"
+        },
+        {
+          "id": "ChrTkbTxgOOOQtAT6FUPxT4htNY2",
+          "name": "[CRASH] Joshua Braverman"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Dalton M [SQR | UNCS]",
+      "winner_id": "vmFCmEdzHzgVLG3gIIWidcTDoHc2",
+      "players": [
+        {
+          "id": "vmFCmEdzHzgVLG3gIIWidcTDoHc2",
+          "name": "Dalton M [SQR | UNCS]"
+        },
+        {
+          "id": "KljiOfAk5pNT4XJWUvZ0U3cO4FN2",
+          "name": "Peter O'Hare"
+        },
+        {
+          "id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+          "name": "Isaac Erickson [SQR]"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        },
+        {
+          "id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+          "name": "[CHUDS] Nathan Shiflet"
+        },
+        {
+          "id": "cOHH27D1bKSu9TTa2FkZ3frml9Y2",
+          "name": "pigeonize (Level 7)"
+        },
+        {
+          "id": "vmFCmEdzHzgVLG3gIIWidcTDoHc2",
+          "name": "Dalton M [SQR | UNCS]"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Peter O'Hare",
+      "winner_id": "KljiOfAk5pNT4XJWUvZ0U3cO4FN2",
+      "players": [
+        {
+          "id": "OLZjqzwUsMXLby5vHcSLgA6NTTn1",
+          "name": "Purple jezuz 420"
+        },
+        {
+          "id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+          "name": "Bryant W"
+        },
+        {
+          "id": "KljiOfAk5pNT4XJWUvZ0U3cO4FN2",
+          "name": "Peter O'Hare"
+        },
+        {
+          "id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+          "name": "Josiah Gray"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "sb0qNeQFHqOw0bAJQPOiw8mJJhi1",
+          "name": "Callan Peterson"
+        },
+        {
+          "id": "7Nmk0Lf2IMahnvi4ngH1azo1KUo2",
+          "name": "Darren Harrison"
+        },
+        {
+          "id": "Hk1vcvwwskUKV8IeZz2gOUw4RgF3",
+          "name": "TheDoc"
+        },
+        {
+          "id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+          "name": "David Whitmore "
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Isaac Erickson [SQR]",
+      "winner_id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+      "players": [
+        {
+          "id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+          "name": "Isaac Erickson [SQR]"
+        },
+        {
+          "id": "Uv2SaqUwRCZAdHaZ9eOCBqVoW423",
+          "name": "George de Marigny"
+        },
+        {
+          "id": "Cac1kAJN30ajjis9ITr8ZOdfmF23",
+          "name": "Ephraim Padgett"
+        },
+        {
+          "id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+          "name": "Cortes"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 1,
+      "status": "Completed",
+      "winner": "[CRASH] Joshua Braverman",
+      "winner_id": "ChrTkbTxgOOOQtAT6FUPxT4htNY2",
+      "players": [
+        {
+          "id": "ChrTkbTxgOOOQtAT6FUPxT4htNY2",
+          "name": "[CRASH] Joshua Braverman"
+        },
+        {
+          "id": "vmFCmEdzHzgVLG3gIIWidcTDoHc2",
+          "name": "Dalton M [SQR | UNCS]"
+        },
+        {
+          "id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+          "name": "Tyler Lindblad"
+        },
+        {
+          "id": "Hk1vcvwwskUKV8IeZz2gOUw4RgF3",
+          "name": "TheDoc"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 2,
+      "status": "Completed",
+      "winner": "pigeonize (Level 7)",
+      "winner_id": "cOHH27D1bKSu9TTa2FkZ3frml9Y2",
+      "players": [
+        {
+          "id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+          "name": "Isaac Erickson [SQR]"
+        },
+        {
+          "id": "cOHH27D1bKSu9TTa2FkZ3frml9Y2",
+          "name": "pigeonize (Level 7)"
+        },
+        {
+          "id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+          "name": "David Whitmore "
+        },
+        {
+          "id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+          "name": "Bryant W"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Janos Nado // CriticalEDH",
+      "winner_id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+      "players": [
+        {
+          "id": "KljiOfAk5pNT4XJWUvZ0U3cO4FN2",
+          "name": "Peter O'Hare"
+        },
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        },
+        {
+          "id": "7Nmk0Lf2IMahnvi4ngH1azo1KUo2",
+          "name": "Darren Harrison"
+        },
+        {
+          "id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+          "name": "Cortes"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 4,
+      "status": "Completed",
+      "winner": "[CHUDS] Nathan Shiflet",
+      "winner_id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+      "players": [
+        {
+          "id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+          "name": "[CHUDS] Nathan Shiflet"
+        },
+        {
+          "id": "sb0qNeQFHqOw0bAJQPOiw8mJJhi1",
+          "name": "Callan Peterson"
+        },
+        {
+          "id": "OLZjqzwUsMXLby5vHcSLgA6NTTn1",
+          "name": "Purple jezuz 420"
+        },
+        {
+          "id": "Uv2SaqUwRCZAdHaZ9eOCBqVoW423",
+          "name": "George de Marigny"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 1,
+      "status": "Completed",
+      "winner": "pigeonize (Level 7)",
+      "winner_id": "cOHH27D1bKSu9TTa2FkZ3frml9Y2",
+      "players": [
+        {
+          "id": "sb0qNeQFHqOw0bAJQPOiw8mJJhi1",
+          "name": "Callan Peterson"
+        },
+        {
+          "id": "KljiOfAk5pNT4XJWUvZ0U3cO4FN2",
+          "name": "Peter O'Hare"
+        },
+        {
+          "id": "OnpUT2WC1HVDXLTixcg19VdbBAz1",
+          "name": "Tyler Lindblad"
+        },
+        {
+          "id": "cOHH27D1bKSu9TTa2FkZ3frml9Y2",
+          "name": "pigeonize (Level 7)"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "Hk1vcvwwskUKV8IeZz2gOUw4RgF3",
+          "name": "TheDoc"
+        },
+        {
+          "id": "OLZjqzwUsMXLby5vHcSLgA6NTTn1",
+          "name": "Purple jezuz 420"
+        },
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        },
+        {
+          "id": "4oExgumq9lQBaDYmVrik5tkvdh02",
+          "name": "Isaac Erickson [SQR]"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 3,
+      "status": "Completed",
+      "winner": "[CRASH] Joshua Braverman",
+      "winner_id": "ChrTkbTxgOOOQtAT6FUPxT4htNY2",
+      "players": [
+        {
+          "id": "EcIHCAL01RaELYYZff0f2qXk8HQ2",
+          "name": "Josiah Gray"
+        },
+        {
+          "id": "ChrTkbTxgOOOQtAT6FUPxT4htNY2",
+          "name": "[CRASH] Joshua Braverman"
+        },
+        {
+          "id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+          "name": "[CHUDS] Nathan Shiflet"
+        },
+        {
+          "id": "BYV3xhNu8rQ84eh1b9xxBrctGft2",
+          "name": "David Whitmore "
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Cortes",
+      "winner_id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+      "players": [
+        {
+          "id": "vmFCmEdzHzgVLG3gIIWidcTDoHc2",
+          "name": "Dalton M [SQR | UNCS]"
+        },
+        {
+          "id": "E4O30tRPOtRrXMNwpLg3HJPenro1",
+          "name": "Cortes"
+        },
+        {
+          "id": "xDlJLPxu2EYf0kMcET1SGzrl8tP2",
+          "name": "Bryant W"
+        }
+      ]
+    },
+    {
+      "round": "Top 4",
+      "table": 1,
+      "status": "Completed",
+      "winner": "[CRASH] Joshua Braverman",
+      "winner_id": "ChrTkbTxgOOOQtAT6FUPxT4htNY2",
+      "players": [
+        {
+          "id": "cOHH27D1bKSu9TTa2FkZ3frml9Y2",
+          "name": "pigeonize (Level 7)"
+        },
+        {
+          "id": "ChrTkbTxgOOOQtAT6FUPxT4htNY2",
+          "name": "[CRASH] Joshua Braverman"
+        },
+        {
+          "id": "10XZGpOw5vVlD7VeYRO1XvBv3Ft2",
+          "name": "Janos Nado // CriticalEDH"
+        },
+        {
+          "id": "1ukecoae6nbDJ0puhwnrqdC0sRU2",
+          "name": "[CHUDS] Nathan Shiflet"
+        }
+      ]
+    }
+  ]
+}
