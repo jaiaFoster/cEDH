@@ -1,7 +1,7 @@
 # Latest tournament-prep metagame report
 
-Current report: [META-011 — Hobby Forge Invitational-weekend metagame update — 2026-11-19](META-011-hobby-forge-invitational-weekend-metagame-2026-11-19.md)
+Current report: [META-012 — Tucson December 2026 tournament metagame prep — 2026-12-05](META-012-tucson-december-2026-tournament-prep-2026-12-05.md)
 
-Target event: Hobby Forge cEDH Tournament, Surprise, Arizona — Saturday, 2026-11-21.
+Target event: December cEDH Tournament, The Arcanum Sanctorum, Tucson, Arizona — Sunday, 2026-12-06.
 
-This stable pointer was updated 2026-11-19. The dated report is immutable; future tournament-prep reports should advance the META number and update only this pointer.
+This stable pointer was updated 2026-12-05. The dated report is immutable; future tournament-prep reports should advance the META number and update only this pointer.
