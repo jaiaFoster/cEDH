@@ -1,0 +1,651 @@
+{
+  "schema_version": 1,
+  "source": "topdeck.gg",
+  "attribution": {
+    "name": "TopDeck.gg",
+    "url": "https://topdeck.gg"
+  },
+  "pulled_at": "2026-12-11T15:44:24.589753Z",
+  "content_hash": "24d02cb3c32f47708c1e37bd33accd6dfc4470737904e821a485b3b1cf6f942a",
+  "tid": "cedh-cartel-weekly-3-2026-12-10",
+  "name": "Cedh Cartel Weekly",
+  "game": "Magic: The Gathering",
+  "format": "EDH",
+  "start_date_unix": 1796949000,
+  "start_date_utc": "2026-12-11T00:30:00Z",
+  "swiss_rounds": 3,
+  "top_cut_size": 4,
+  "event_data": {
+    "lat": 26.248285,
+    "lng": -80.188125,
+    "city": "Coconut Creek",
+    "state": "Florida",
+    "country": "United States",
+    "address": "1447 Lyons Rd, Coconut Creek, FL 33063, USA"
+  },
+  "field_size": 16,
+  "decklist_coverage": {
+    "submitted": 1,
+    "structured": 1,
+    "total": 16
+  },
+  "entries": [
+    {
+      "standing": 1,
+      "player_id": "ezfjF5cNPTPs3uZByda5OHSdCMg1",
+      "player_name": "Jonathan Lukshinski",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 1,
+      "wins_bracket": 1,
+      "draws": 2,
+      "losses": 0,
+      "losses_swiss": 0,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": true,
+      "winner": true,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 2,
+      "player_id": "tuLEKfJmPoeBCtofX75vIVK9JD73",
+      "player_name": "Nicolas de la Cova",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 3,
+      "player_id": "JSgAemAMiTM9KGgv2SNiJNetVER2",
+      "player_name": "Leif [TolisTCG]",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 4,
+      "player_id": "yTSWUiJ17PZSHrrw0eqUNnh96oZ2",
+      "player_name": "Harrison Fields",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 5,
+      "player_id": "wmEZh09DzrT2LTtSVI3k0VAUJgk1",
+      "player_name": "Jess Cantrell",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 6,
+      "player_id": "TBYfD9JuafYYLci6JMGJvZh4tzp1",
+      "player_name": "Sam Sternfield",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 7,
+      "player_id": "4jsbmb4cfZc94s8oGZc5n9wUqWT2",
+      "player_name": "Caleb Lopes",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 8,
+      "player_id": "YMvNSDKYITf18hPLgYeiePFqw3I3",
+      "player_name": "Christopher LaValley",
+      "commanders": [
+        "Magda, Brazen Outlaw"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 9,
+      "player_id": "f9fY4V4MyMMe2vkN6KYxjpPRrvd2",
+      "player_name": "Topp[TolisTCG]",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 10,
+      "player_id": "QFdDA5VJKnSqFPJq1ppJgho2Zxf1",
+      "player_name": "Zach Tolis [TolisTCG]",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 11,
+      "player_id": "OUxEcaNy90fHrvaesyiVtj5Z5pv2",
+      "player_name": "Spencer Altschuler",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 12,
+      "player_id": "o8yiTBSeBmUK55NE7DZVGKdg5Vs2",
+      "player_name": "Chris Glade [thatsnotcedh | Monolith]",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 13,
+      "player_id": "NWb8vonDVLgaapWbNDcqPab1QL33",
+      "player_name": "Derek Guijt ",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 14,
+      "player_id": "I7tQ1SI6FlQh64jOWvRLePsVbA93",
+      "player_name": "Zach storm ::BC::",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 15,
+      "player_id": "X0z2DPxC3weoVyM4sXnwn4wlISP2",
+      "player_name": "Michael Walk",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 16,
+      "player_id": "pG8GUVxdd0VAzksBBvrchAFp39w1",
+      "player_name": "Tom Joyce",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    }
+  ],
+  "pods": [
+    {
+      "round": 1,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "X0z2DPxC3weoVyM4sXnwn4wlISP2",
+          "name": "Michael Walk"
+        },
+        {
+          "id": "wmEZh09DzrT2LTtSVI3k0VAUJgk1",
+          "name": "Jess Cantrell"
+        },
+        {
+          "id": "QFdDA5VJKnSqFPJq1ppJgho2Zxf1",
+          "name": "Zach Tolis [TolisTCG]"
+        },
+        {
+          "id": "tuLEKfJmPoeBCtofX75vIVK9JD73",
+          "name": "Nicolas de la Cova"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "f9fY4V4MyMMe2vkN6KYxjpPRrvd2",
+          "name": "Topp[TolisTCG]"
+        },
+        {
+          "id": "I7tQ1SI6FlQh64jOWvRLePsVbA93",
+          "name": "Zach storm ::BC::"
+        },
+        {
+          "id": "JSgAemAMiTM9KGgv2SNiJNetVER2",
+          "name": "Leif [TolisTCG]"
+        },
+        {
+          "id": "yTSWUiJ17PZSHrrw0eqUNnh96oZ2",
+          "name": "Harrison Fields"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "ezfjF5cNPTPs3uZByda5OHSdCMg1",
+          "name": "Jonathan Lukshinski"
+        },
+        {
+          "id": "o8yiTBSeBmUK55NE7DZVGKdg5Vs2",
+          "name": "Chris Glade [thatsnotcedh | Monolith]"
+        },
+        {
+          "id": "pG8GUVxdd0VAzksBBvrchAFp39w1",
+          "name": "Tom Joyce"
+        },
+        {
+          "id": "NWb8vonDVLgaapWbNDcqPab1QL33",
+          "name": "Derek Guijt "
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Sam Sternfield",
+      "winner_id": "TBYfD9JuafYYLci6JMGJvZh4tzp1",
+      "players": [
+        {
+          "id": "4jsbmb4cfZc94s8oGZc5n9wUqWT2",
+          "name": "Caleb Lopes"
+        },
+        {
+          "id": "YMvNSDKYITf18hPLgYeiePFqw3I3",
+          "name": "Christopher LaValley"
+        },
+        {
+          "id": "TBYfD9JuafYYLci6JMGJvZh4tzp1",
+          "name": "Sam Sternfield"
+        },
+        {
+          "id": "OUxEcaNy90fHrvaesyiVtj5Z5pv2",
+          "name": "Spencer Altschuler"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Jess Cantrell",
+      "winner_id": "wmEZh09DzrT2LTtSVI3k0VAUJgk1",
+      "players": [
+        {
+          "id": "TBYfD9JuafYYLci6JMGJvZh4tzp1",
+          "name": "Sam Sternfield"
+        },
+        {
+          "id": "pG8GUVxdd0VAzksBBvrchAFp39w1",
+          "name": "Tom Joyce"
+        },
+        {
+          "id": "wmEZh09DzrT2LTtSVI3k0VAUJgk1",
+          "name": "Jess Cantrell"
+        },
+        {
+          "id": "I7tQ1SI6FlQh64jOWvRLePsVbA93",
+          "name": "Zach storm ::BC::"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "OUxEcaNy90fHrvaesyiVtj5Z5pv2",
+          "name": "Spencer Altschuler"
+        },
+        {
+          "id": "QFdDA5VJKnSqFPJq1ppJgho2Zxf1",
+          "name": "Zach Tolis [TolisTCG]"
+        },
+        {
+          "id": "ezfjF5cNPTPs3uZByda5OHSdCMg1",
+          "name": "Jonathan Lukshinski"
+        },
+        {
+          "id": "f9fY4V4MyMMe2vkN6KYxjpPRrvd2",
+          "name": "Topp[TolisTCG]"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Nicolas de la Cova",
+      "winner_id": "tuLEKfJmPoeBCtofX75vIVK9JD73",
+      "players": [
+        {
+          "id": "tuLEKfJmPoeBCtofX75vIVK9JD73",
+          "name": "Nicolas de la Cova"
+        },
+        {
+          "id": "yTSWUiJ17PZSHrrw0eqUNnh96oZ2",
+          "name": "Harrison Fields"
+        },
+        {
+          "id": "NWb8vonDVLgaapWbNDcqPab1QL33",
+          "name": "Derek Guijt "
+        },
+        {
+          "id": "4jsbmb4cfZc94s8oGZc5n9wUqWT2",
+          "name": "Caleb Lopes"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Leif [TolisTCG]",
+      "winner_id": "JSgAemAMiTM9KGgv2SNiJNetVER2",
+      "players": [
+        {
+          "id": "X0z2DPxC3weoVyM4sXnwn4wlISP2",
+          "name": "Michael Walk"
+        },
+        {
+          "id": "YMvNSDKYITf18hPLgYeiePFqw3I3",
+          "name": "Christopher LaValley"
+        },
+        {
+          "id": "o8yiTBSeBmUK55NE7DZVGKdg5Vs2",
+          "name": "Chris Glade [thatsnotcedh | Monolith]"
+        },
+        {
+          "id": "JSgAemAMiTM9KGgv2SNiJNetVER2",
+          "name": "Leif [TolisTCG]"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Harrison Fields",
+      "winner_id": "yTSWUiJ17PZSHrrw0eqUNnh96oZ2",
+      "players": [
+        {
+          "id": "yTSWUiJ17PZSHrrw0eqUNnh96oZ2",
+          "name": "Harrison Fields"
+        },
+        {
+          "id": "o8yiTBSeBmUK55NE7DZVGKdg5Vs2",
+          "name": "Chris Glade [thatsnotcedh | Monolith]"
+        },
+        {
+          "id": "OUxEcaNy90fHrvaesyiVtj5Z5pv2",
+          "name": "Spencer Altschuler"
+        },
+        {
+          "id": "wmEZh09DzrT2LTtSVI3k0VAUJgk1",
+          "name": "Jess Cantrell"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Jonathan Lukshinski",
+      "winner_id": "ezfjF5cNPTPs3uZByda5OHSdCMg1",
+      "players": [
+        {
+          "id": "ezfjF5cNPTPs3uZByda5OHSdCMg1",
+          "name": "Jonathan Lukshinski"
+        },
+        {
+          "id": "TBYfD9JuafYYLci6JMGJvZh4tzp1",
+          "name": "Sam Sternfield"
+        },
+        {
+          "id": "JSgAemAMiTM9KGgv2SNiJNetVER2",
+          "name": "Leif [TolisTCG]"
+        },
+        {
+          "id": "tuLEKfJmPoeBCtofX75vIVK9JD73",
+          "name": "Nicolas de la Cova"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Caleb Lopes",
+      "winner_id": "4jsbmb4cfZc94s8oGZc5n9wUqWT2",
+      "players": [
+        {
+          "id": "X0z2DPxC3weoVyM4sXnwn4wlISP2",
+          "name": "Michael Walk"
+        },
+        {
+          "id": "f9fY4V4MyMMe2vkN6KYxjpPRrvd2",
+          "name": "Topp[TolisTCG]"
+        },
+        {
+          "id": "pG8GUVxdd0VAzksBBvrchAFp39w1",
+          "name": "Tom Joyce"
+        },
+        {
+          "id": "4jsbmb4cfZc94s8oGZc5n9wUqWT2",
+          "name": "Caleb Lopes"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Christopher LaValley",
+      "winner_id": "YMvNSDKYITf18hPLgYeiePFqw3I3",
+      "players": [
+        {
+          "id": "NWb8vonDVLgaapWbNDcqPab1QL33",
+          "name": "Derek Guijt "
+        },
+        {
+          "id": "I7tQ1SI6FlQh64jOWvRLePsVbA93",
+          "name": "Zach storm ::BC::"
+        },
+        {
+          "id": "QFdDA5VJKnSqFPJq1ppJgho2Zxf1",
+          "name": "Zach Tolis [TolisTCG]"
+        },
+        {
+          "id": "YMvNSDKYITf18hPLgYeiePFqw3I3",
+          "name": "Christopher LaValley"
+        }
+      ]
+    },
+    {
+      "round": "Top 4",
+      "table": 1,
+      "status": "Completed",
+      "winner": "Jonathan Lukshinski",
+      "winner_id": "ezfjF5cNPTPs3uZByda5OHSdCMg1",
+      "players": [
+        {
+          "id": "ezfjF5cNPTPs3uZByda5OHSdCMg1",
+          "name": "Jonathan Lukshinski"
+        },
+        {
+          "id": "tuLEKfJmPoeBCtofX75vIVK9JD73",
+          "name": "Nicolas de la Cova"
+        },
+        {
+          "id": "JSgAemAMiTM9KGgv2SNiJNetVER2",
+          "name": "Leif [TolisTCG]"
+        },
+        {
+          "id": "yTSWUiJ17PZSHrrw0eqUNnh96oZ2",
+          "name": "Harrison Fields"
+        }
+      ]
+    }
+  ]
+}
