@@ -23,7 +23,7 @@ These records are reconstructed from the player's post-event notes and conversat
 | 2026-11-01 | November cEDH Tournament, Tucson AZ | 0W / 3D / 1L | [2026-11-01-tucson-november.md](2026-11-01-tucson-november.md) |
 | 2026-10-04* | Tucson tournament | 0W / 2D / 2L | [2026-10-04-tucson.md](2026-10-04-tucson.md) |
 
-| 2026-12 (day unverified) | Arcanum December cEDH Tournament | 0W / 1D / 3L | [2026-12-arcanum.md](2026-12-arcanum.md) |
+| 2026-12-06 | Arcanum December cEDH Tournament, Tucson AZ | 0W / 1D / 3L; 18th/24 | [2026-12-arcanum.md](2026-12-arcanum.md) |
 
 \* Date inferred from the conversation/logging sequence and should be corrected if the event date was different.
 
