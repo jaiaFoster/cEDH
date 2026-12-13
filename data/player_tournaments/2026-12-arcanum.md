@@ -1,6 +1,10 @@
-# Arcanum December cEDH Tournament — 2026-12
+# Arcanum December cEDH Tournament — 2026-12-06
 
-Record: **0W / 1D / 3L** (player-reported). Deck: Tymna/Thrasios, Creature Factory, Emiel/Cradle and Oracle packages. Exact event date, standings, deck snapshot and mulligan counts not verified. Notes submitted by December 11. Photo references are conversation attachments, not uploaded binaries.
+**Event result:** December 6, 2026, Tucson, AZ. Finished **18th of 24**, **0W / 1D / 3L**, across four Swiss rounds with a Top 4 cut. Sources: [TopDeck event](https://topdeck.gg/event/december-cedh-tournament), [official bracket and submitted lists](https://topdeck.gg/bracket/december-cedh-tournament), and [standings mirror](https://topdecksociety.com/tournaments/december-cedh-tournament).
+
+**Submitted deck:** Tymna/Thrasios, Creature Factory. The TopDeck export checked on December 7, 2026 at 08:54 UTC matched the pinned [v23 snapshot](https://github.com/jaiaFoster/cEDH/blob/5cedc658252bf28205fb015fa690ad4ee4dfe9a3/data/deck_sources/moxfield/tymna-thrasios/current.json) by card name and quantity (98 mainboard cards and two commanders; printings ignored). This is a comparison of the event submission to v23, not a claim about the current live list.
+
+**Round notes:** Player-reported. Mulligan counts are unverified. Photo references are conversation attachments, not uploaded binaries.
 
 ## Round 1 — Loss, table 2, seat 1
 Pod: Lady Octopus, Arcum Dagsson, Tymna/Jeska (seats 2–4 respectively).
@@ -9,9 +13,9 @@ Countered T2 Damping Sphere with Fierce. Drew Demonic Tutor and Emiel; played Tr
 Player retrospective: should probably have held Fierce.
 
 ## Round 2 — Draw, table 5, own seat uncertain
-Pod: Ral, Monsoon Mage; War Doctor/dog partner (exact partner unconfirmed); Glarb.
+Pod: Ral, Monsoon Mage; The War Doctor / K-9, Mark I; Glarb.
 Photographed seven: Derevi; Mana Confluence; Smothering Tithe; Flooded Strand; Demonic Tutor; Enlightened Tutor; Demonic Consultation.
-T2 Tithe; Ral played Cursed Totem, Glarb destroyed Tithe with Force of Vigor. Next turn Demonic Tutor for Thassa's Oracle, passed. Ral copied War Doctor's Tithe. Player attempted Oracle/Consultation and died to own Esper Sentinel mandatory draw. War Doctor played Flash Photography and Faerie Mastermind; Ral fought over stack; game went to time. Draw is reported tournament outcome despite individual elimination; official scoring not verified.
+T2 Tithe; Ral played Cursed Totem, Glarb destroyed Tithe with Force of Vigor. Next turn Demonic Tutor for Thassa's Oracle, passed. Ral copied War Doctor's Tithe. Player attempted Oracle/Consultation and died to own Esper Sentinel mandatory draw. War Doctor played Flash Photography and Faerie Mastermind; Ral fought over stack; game went to time. TopDeck scored the pod as a draw; the individual elimination is player-reported.
 Photos: IMG_0416(1).jpeg, IMG_0417(1).jpeg.
 
 ## Round 3 — Loss, table 4, seat 1
