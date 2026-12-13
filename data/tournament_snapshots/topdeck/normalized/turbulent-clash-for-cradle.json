@@ -1,0 +1,4382 @@
+{
+  "schema_version": 1,
+  "source": "topdeck.gg",
+  "attribution": {
+    "name": "TopDeck.gg",
+    "url": "https://topdeck.gg"
+  },
+  "pulled_at": "2026-12-13T22:13:03.630570Z",
+  "content_hash": "11e0fce14a2ce9c3e2813704bee6ba34d3ee86441a62612084f30b91e4fe226a",
+  "tid": "turbulent-clash-for-cradle",
+  "name": "Turbulent cEDH Clash for Cradle",
+  "game": "Magic: The Gathering",
+  "format": "EDH",
+  "start_date_unix": 1797091200,
+  "start_date_utc": "2026-12-12T16:00:00Z",
+  "swiss_rounds": 6,
+  "top_cut_size": 16,
+  "event_data": {
+    "lat": 43.527949,
+    "lng": -96.670829,
+    "city": "Sioux Falls",
+    "state": "South Dakota",
+    "country": "United States",
+    "headerImage": "https://imagedelivery.net/kN_u_RUfFF6xsGMKYWhO1g/195959e1-0c47-4e8f-06be-dce378f8b800/public",
+    "address": "1914 S Sycamore Ave, Sioux Falls, SD 57110, USA"
+  },
+  "field_size": 77,
+  "decklist_coverage": {
+    "submitted": 68,
+    "structured": 68,
+    "total": 77
+  },
+  "entries": [
+    {
+      "standing": 1,
+      "player_id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+      "player_name": "Erik Carbonell [Monolith]",
+      "commanders": [
+        "Tayam, Luminous Enigma"
+      ],
+      "wins": 4,
+      "wins_swiss": 2,
+      "wins_bracket": 2,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": true,
+      "winner": true,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 2,
+      "player_id": "M1huGozNnQQnypAlKg44IZOXA533",
+      "player_name": "Jonathon Slifkin [Oracle]",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 4,
+      "wins_swiss": 3,
+      "wins_bracket": 1,
+      "draws": 3,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 3,
+      "player_id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+      "player_name": "Hunter Mccaffrey[MEDCITY]",
+      "commanders": [
+        "Inalla, Archmage Ritualist"
+      ],
+      "wins": 4,
+      "wins_swiss": 3,
+      "wins_bracket": 1,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 2,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 4,
+      "player_id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+      "player_name": "Lillith Schade [SB]",
+      "commanders": [
+        "Rograkh, Son of Rohgahh",
+        "Thrasios, Triton Hero"
+      ],
+      "wins": 3,
+      "wins_swiss": 2,
+      "wins_bracket": 1,
+      "draws": 4,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 5,
+      "player_id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+      "player_name": "Kieran Bihler",
+      "commanders": [
+        "Dargo, the Shipwrecker",
+        "Tymna the Weaver"
+      ],
+      "wins": 3,
+      "wins_swiss": 3,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 6,
+      "player_id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+      "player_name": "Zachary D Buchmann",
+      "commanders": [
+        "Crystal, Inhuman Princess"
+      ],
+      "wins": 3,
+      "wins_swiss": 3,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 7,
+      "player_id": "yjYxM96teWXrjakkVOdc3LqfiyA2",
+      "player_name": "Matt M [North Star]",
+      "commanders": [
+        "Sisay, Weatherlight Captain"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 2,
+      "losses_bracket": 1,
+      "byes": 1,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 8,
+      "player_id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+      "player_name": "John Weinhandl",
+      "commanders": [
+        "Evelyn, the Covetous"
+      ],
+      "wins": 3,
+      "wins_swiss": 3,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 4,
+      "losses_swiss": 3,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 9,
+      "player_id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+      "player_name": "Johnathan Mcneil",
+      "commanders": [
+        "Zur the Enchanter"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 10,
+      "player_id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+      "player_name": "Paul Reinen",
+      "commanders": [
+        "Hashaton, Scarab's Fist"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 11,
+      "player_id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+      "player_name": "Cory kommer",
+      "commanders": [
+        "Vivi Ornitier"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 3,
+      "losses_swiss": 2,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 12,
+      "player_id": "PECCvLvX71OYZmX8twzPJSxhSNf2",
+      "player_name": "Eduardo IL",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 13,
+      "player_id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+      "player_name": "Wilson Potts [HILL]",
+      "commanders": [
+        "Sisay, Weatherlight Captain"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 3,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 14,
+      "player_id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+      "player_name": "Errol a maher",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 3,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 15,
+      "player_id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+      "player_name": "Fox",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 3,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 16,
+      "player_id": "0yLuWIwYrmYigYJ57ggMkIrl9VU2",
+      "player_name": "Nathan Cole ",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 2,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 17,
+      "player_id": "VmCJzHWvlzVkfJhzRdQnjJjORDi2",
+      "player_name": "Mark sha",
+      "commanders": [
+        "The Gitrog Monster"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 18,
+      "player_id": "ITX4QvG1wTes2Oq9hQz11InYjMd2",
+      "player_name": "Caleb Southerland",
+      "commanders": [
+        "Raph & Mikey, Troublemakers"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 19,
+      "player_id": "b5iyPOrXnZN9eCgJDfugYTxHbfy2",
+      "player_name": "Colin Hofer",
+      "commanders": [
+        "Rowan, Scion of War"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 20,
+      "player_id": "D97CQDbo7xeOTUc9xdmokMbiCE23",
+      "player_name": "Corey Roles",
+      "commanders": [
+        "Crystal, Inhuman Princess"
+      ],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 21,
+      "player_id": "TiFm6o5Sf4YEtg8XTj93x6eXq1Y2",
+      "player_name": "Carson Hrusovsky",
+      "commanders": [
+        "Sythis, Harvest's Hand"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 22,
+      "player_id": "HE8FhbGHvIfYmvdRvm7EQs80NMg1",
+      "player_name": "Aaron Nelson",
+      "commanders": [
+        "Muad'Dib, Prophet Foretold"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 23,
+      "player_id": "S4JPuXMZQqNVK3kDSsI00JhJ6Qx1",
+      "player_name": "Bryce ",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 24,
+      "player_id": "yTd4bzLeD6cFdZp4Xzp7WtZrrm03",
+      "player_name": "Daniel Tran",
+      "commanders": [
+        "Kynaios and Tiro of Meletis"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 25,
+      "player_id": "8EFDwBGbODOaLDVhgSS9nFzV56x2",
+      "player_name": "Michael Vogt",
+      "commanders": [
+        "Shang-Chi, Master of Kung Fu"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 26,
+      "player_id": "fHDAGXcJj5ZXF6Yihpa0lu5E8kp1",
+      "player_name": "Dolan Maloney ",
+      "commanders": [
+        "Derevi, Empyrial Tactician"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 27,
+      "player_id": "OkUpr3JXbRSCxdS4FOnPdmDVS3g1",
+      "player_name": "BITE SIZED | smokes",
+      "commanders": [
+        "Thrasios, Triton Hero",
+        "Tymna the Weaver"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 28,
+      "player_id": "KbktREMv0aWsmWdQpK4fcu9wnok2",
+      "player_name": "Monkey [Oracle]",
+      "commanders": [
+        "Kinnan, Bonder Prodigy"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 29,
+      "player_id": "K3ISChOtTDWTFhfabhW48SDJJns1",
+      "player_name": "Booster Vet [HILL]",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 30,
+      "player_id": "igcvLS37AnSDZQwh6flZbhIHpxJ3",
+      "player_name": "Cayden Ling",
+      "commanders": [
+        "Ishai, Ojutai Dragonspeaker",
+        "Rograkh, Son of Rohgahh"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 31,
+      "player_id": "MAC8cwsOigaaAtFZYohxmRi3lxc2",
+      "player_name": "Joey Spoden ",
+      "commanders": [
+        "Chatterfang, Squirrel General"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 32,
+      "player_id": "XOoJpKtLYXOgVSM7g4MRXqdjxQx2",
+      "player_name": "Noah Rhodes",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 33,
+      "player_id": "p5HHsBpB0xg7h6R1RAvMEZ0sdPw1",
+      "player_name": "Don E [HILL]",
+      "commanders": [
+        "Ashling, Flame Dancer"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 34,
+      "player_id": "tGzmRILzKagPsv8NeAziehy8Hbn2",
+      "player_name": "Zadikai [Oracle]",
+      "commanders": [
+        "The Cabbage Merchant"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 35,
+      "player_id": "yKVWD7OSnSYyFAez93cd8xAT9kf2",
+      "player_name": "Dan Cole (Kringle)",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 36,
+      "player_id": "242sAKgQlNVlR6550m9XdaTUkq63",
+      "player_name": "Maxwell Hodapp",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 37,
+      "player_id": "aXQ5ZWsa57ecz7571wZCSJwcVKq2",
+      "player_name": "Russell Forrest",
+      "commanders": [
+        "Kinnan, Bonder Prodigy"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 38,
+      "player_id": "kACF10BPpXZsYWN0RYEVCLyFN903",
+      "player_name": "Ashton Brown [MEDCITY]",
+      "commanders": [
+        "Rograkh, Son of Rohgahh",
+        "Thrasios, Triton Hero"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 39,
+      "player_id": "6rVtEzfqshSIUGOq2QKTnZf580y1",
+      "player_name": "Matt H [MEDCITY]",
+      "commanders": [
+        "Rowan, Scion of War"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 40,
+      "player_id": "a32ZS4rkk3Xy58tg4Q39dlp8X5c2",
+      "player_name": "Donovan Dobler",
+      "commanders": [
+        "Hashaton, Scarab's Fist"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 41,
+      "player_id": "WX1UryAdeLW1D5kaz87PPmEMNU23",
+      "player_name": "Cameron Peterson",
+      "commanders": [
+        "Vivi Ornitier"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 42,
+      "player_id": "2iJirXDsu5RRfR0RMhZ8Vc2S9M03",
+      "player_name": "Tavyn DeBold [TRUKE]",
+      "commanders": [
+        "Avatar Aang"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 43,
+      "player_id": "3pGPgdn5kWPuUPyKFzPUMKnDYBu2",
+      "player_name": "G! [MEDCITY]",
+      "commanders": [
+        "Hashaton, Scarab's Fist"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 44,
+      "player_id": "zCHiUdl2W7ge6PbaCAsVKr8h7Vp1",
+      "player_name": " [Bad MTG] Legend Thompson",
+      "commanders": [
+        "Rograkh, Son of Rohgahh",
+        "Tevesh Szat, Doom of Fools"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 45,
+      "player_id": "OHMaO9uqCFS3Zjq6NTFwVJ0TkUW2",
+      "player_name": "Brad Beck [Oracle]",
+      "commanders": [
+        "Hashaton, Scarab's Fist"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 46,
+      "player_id": "Uvq1ghjKr3e7pNJNF27VK2TvUOq1",
+      "player_name": "Samuel Falk",
+      "commanders": [
+        "Anje Falkenrath"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 47,
+      "player_id": "EBlxbb2eX3ZifFSRmRJozEPGdew1",
+      "player_name": "Will Harms",
+      "commanders": [
+        "Hinata, Dawn-Crowned"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 48,
+      "player_id": "KMWK5uwARjWbe8nsJLrGxh2t44A3",
+      "player_name": "Tye Kuhn",
+      "commanders": [
+        "Braids, Arisen Nightmare"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 5,
+      "losses_swiss": 5,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 49,
+      "player_id": "7oH4rUmZmwa9EnAwkTVfstlAPCn1",
+      "player_name": "Joshua Roles",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 50,
+      "player_id": "5ztaX3JiekR0fMmLZMBtODhPUO82",
+      "player_name": "Matthew Heupel",
+      "commanders": [
+        "Dargo, the Shipwrecker",
+        "Tymna the Weaver"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 5,
+      "losses": 0,
+      "losses_swiss": 0,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 51,
+      "player_id": "xUwgRSd4d8URadJRCf5Ih0FyZbg2",
+      "player_name": "Blair Varner ",
+      "commanders": [
+        "Kinnan, Bonder Prodigy"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 5,
+      "losses_swiss": 5,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 52,
+      "player_id": "is95mLQNjgYoT7rjmjXLIdu6qp42",
+      "player_name": "Dalton Gravelle",
+      "commanders": [
+        "Crystal, Inhuman Princess"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 5,
+      "losses_swiss": 5,
+      "losses_bracket": 0,
+      "byes": 1,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 53,
+      "player_id": "AvZSn5lQycTlbzdjmG9XggoA92H3",
+      "player_name": "Shaun (Kittii)",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 54,
+      "player_id": "ObzP9ojD0uTHgOjopUVGsHAlBr72",
+      "player_name": "Andy Malcolm ",
+      "commanders": [
+        "Sisay, Weatherlight Captain"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 55,
+      "player_id": "lwMJ9CcwChVNHMwAYnaRcQmdjeP2",
+      "player_name": "Basil",
+      "commanders": [
+        "Tana, the Bloodsower",
+        "Tymna the Weaver"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 56,
+      "player_id": "Q8Qmf0bQ1bf4i4H6U3R6v4wUOf43",
+      "player_name": "James McFarland",
+      "commanders": [
+        "Sisay, Weatherlight Captain"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 57,
+      "player_id": "nVaLbwoNPoPodCHKlhzoUZUHsYr1",
+      "player_name": "BigChunky26 ",
+      "commanders": [
+        "Etali, Primal Conqueror // Etali, Primal Sickness"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 58,
+      "player_id": "uWvjNcZGwzMNAKURSlMaPoFK2RA2",
+      "player_name": "Brock Hanson ",
+      "commanders": [
+        "Rograkh, Son of Rohgahh",
+        "Thrasios, Triton Hero"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 59,
+      "player_id": "3r7qiOEhiYWhzRz2vtALWFWfgTN2",
+      "player_name": "Alex mueller",
+      "commanders": [
+        "Kinnan, Bonder Prodigy"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 60,
+      "player_id": "HZkOsJ12wuMwgyqcigMGeAeusOp2",
+      "player_name": "Wayne Gubka [HILL]",
+      "commanders": [
+        "Rograkh, Son of Rohgahh",
+        "Thrasios, Triton Hero"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 61,
+      "player_id": "BBdZYRn2oyTs9F27YNOV0u8s9DF3",
+      "player_name": "Mattheu Cox",
+      "commanders": [
+        "Maralen, Fae Ascendant"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 62,
+      "player_id": "lCBpcrACAXSFAincbIvDJ0IG8av2",
+      "player_name": "Zach Geraets",
+      "commanders": [
+        "Kinnan, Bonder Prodigy"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 63,
+      "player_id": "Nt9AEwZ8NxUldUePISxzms0F4wA3",
+      "player_name": "Matthew Rosendahl [TRUKE]",
+      "commanders": [
+        "Rograkh, Son of Rohgahh",
+        "Silas Renn, Seeker Adept"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 64,
+      "player_id": "crjjFgcVC0hi4otJ6ls9Wf9EdGl1",
+      "player_name": "Gage Speidel",
+      "commanders": [
+        "Rograkh, Son of Rohgahh",
+        "Silas Renn, Seeker Adept"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 65,
+      "player_id": "GDmwZakOJpfcKdgZJMuUq8C06qK2",
+      "player_name": "Michael Bennett [TRUKE]",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 66,
+      "player_id": "QzLBJPxY6yYoU1ZsBG0qnDs9OcQ2",
+      "player_name": "Kregen [HILL]",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 67,
+      "player_id": "h4Sy9xBITzW60P1uFXgw8PTdH5I3",
+      "player_name": "Joe Blake ",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 68,
+      "player_id": "iBENdEa9sphYQnaIqEjbDpeYgqH3",
+      "player_name": "Carter Cole",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 69,
+      "player_id": "HjLhWk8GEBNMcZTq7ip0C2B17l32",
+      "player_name": "Pedro Ibarra",
+      "commanders": [
+        "Rograkh, Son of Rohgahh",
+        "Silas Renn, Seeker Adept"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 2,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 70,
+      "player_id": "oJxGQh0F4WcwxAfEOz7Kkpc813b2",
+      "player_name": "Saralynn",
+      "commanders": [
+        "Glarb, Calamity's Augur"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 71,
+      "player_id": "ZrWZx2aMGrODYNfseeDGStScUmy2",
+      "player_name": "Nolan Vande Griend",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 72,
+      "player_id": "Ei16fXtgvBe1O8xf1kNdXp0WvUj2",
+      "player_name": "Dahlton",
+      "commanders": [
+        "Liliana, Heretical Healer // Liliana, Defiant Necromancer"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 5,
+      "losses_swiss": 5,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 73,
+      "player_id": "Fu9MPNXQ68OnMB5dwiAeDnMxQrM2",
+      "player_name": "Ethan H",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 74,
+      "player_id": "HX0zGLLRyBePcvRzHjKGyKrIXWS2",
+      "player_name": "Awu",
+      "commanders": [
+        "Sisay, Weatherlight Captain"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 75,
+      "player_id": "drXkmqXjOXd5dZ4C4SPzmjD9w8m2",
+      "player_name": "Quintin Meyer",
+      "commanders": [
+        "Rograkh, Son of Rohgahh",
+        "Silas Renn, Seeker Adept"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 5,
+      "losses_swiss": 5,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 76,
+      "player_id": "4DaC2OynTtXPjTMo13SMaPvkdCl1",
+      "player_name": "Michael Schmidt",
+      "commanders": [
+        "The Cabbage Merchant"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 4,
+      "losses_swiss": 4,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 77,
+      "player_id": "ZFqpZSFdfiaXDujnep35BUqpJ1j1",
+      "player_name": "Shawn Potts",
+      "commanders": [
+        "Prossh, Skyraider of Kher"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 5,
+      "losses_swiss": 5,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    }
+  ],
+  "pods": [
+    {
+      "round": 1,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "Q8Qmf0bQ1bf4i4H6U3R6v4wUOf43",
+          "name": "James McFarland"
+        },
+        {
+          "id": "TiFm6o5Sf4YEtg8XTj93x6eXq1Y2",
+          "name": "Carson Hrusovsky"
+        },
+        {
+          "id": "QzLBJPxY6yYoU1ZsBG0qnDs9OcQ2",
+          "name": "Kregen [HILL]"
+        },
+        {
+          "id": "p5HHsBpB0xg7h6R1RAvMEZ0sdPw1",
+          "name": "Don E [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Michael Vogt",
+      "winner_id": "8EFDwBGbODOaLDVhgSS9nFzV56x2",
+      "players": [
+        {
+          "id": "KbktREMv0aWsmWdQpK4fcu9wnok2",
+          "name": "Monkey [Oracle]"
+        },
+        {
+          "id": "8EFDwBGbODOaLDVhgSS9nFzV56x2",
+          "name": "Michael Vogt"
+        },
+        {
+          "id": "is95mLQNjgYoT7rjmjXLIdu6qp42",
+          "name": "Dalton Gravelle"
+        },
+        {
+          "id": "Ei16fXtgvBe1O8xf1kNdXp0WvUj2",
+          "name": "Dahlton"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "lCBpcrACAXSFAincbIvDJ0IG8av2",
+          "name": "Zach Geraets"
+        },
+        {
+          "id": "ObzP9ojD0uTHgOjopUVGsHAlBr72",
+          "name": "Andy Malcolm "
+        },
+        {
+          "id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+          "name": "Erik Carbonell [Monolith]"
+        },
+        {
+          "id": "b5iyPOrXnZN9eCgJDfugYTxHbfy2",
+          "name": "Colin Hofer"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "uWvjNcZGwzMNAKURSlMaPoFK2RA2",
+          "name": "Brock Hanson "
+        },
+        {
+          "id": "tGzmRILzKagPsv8NeAziehy8Hbn2",
+          "name": "Zadikai [Oracle]"
+        },
+        {
+          "id": "lwMJ9CcwChVNHMwAYnaRcQmdjeP2",
+          "name": "Basil"
+        },
+        {
+          "id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+          "name": "Zachary D Buchmann"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Jonathon Slifkin [Oracle]",
+      "winner_id": "M1huGozNnQQnypAlKg44IZOXA533",
+      "players": [
+        {
+          "id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+          "name": "Fox"
+        },
+        {
+          "id": "igcvLS37AnSDZQwh6flZbhIHpxJ3",
+          "name": "Cayden Ling"
+        },
+        {
+          "id": "aXQ5ZWsa57ecz7571wZCSJwcVKq2",
+          "name": "Russell Forrest"
+        },
+        {
+          "id": "M1huGozNnQQnypAlKg44IZOXA533",
+          "name": "Jonathon Slifkin [Oracle]"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 6,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "K3ISChOtTDWTFhfabhW48SDJJns1",
+          "name": "Booster Vet [HILL]"
+        },
+        {
+          "id": "nVaLbwoNPoPodCHKlhzoUZUHsYr1",
+          "name": "BigChunky26 "
+        },
+        {
+          "id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+          "name": "Errol a maher"
+        },
+        {
+          "id": "HE8FhbGHvIfYmvdRvm7EQs80NMg1",
+          "name": "Aaron Nelson"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 7,
+      "status": "Completed",
+      "winner": "Ashton Brown [MEDCITY]",
+      "winner_id": "kACF10BPpXZsYWN0RYEVCLyFN903",
+      "players": [
+        {
+          "id": "6rVtEzfqshSIUGOq2QKTnZf580y1",
+          "name": "Matt H [MEDCITY]"
+        },
+        {
+          "id": "kACF10BPpXZsYWN0RYEVCLyFN903",
+          "name": "Ashton Brown [MEDCITY]"
+        },
+        {
+          "id": "7oH4rUmZmwa9EnAwkTVfstlAPCn1",
+          "name": "Joshua Roles"
+        },
+        {
+          "id": "zCHiUdl2W7ge6PbaCAsVKr8h7Vp1",
+          "name": " [Bad MTG] Legend Thompson"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 8,
+      "status": "Completed",
+      "winner": "Daniel Tran",
+      "winner_id": "yTd4bzLeD6cFdZp4Xzp7WtZrrm03",
+      "players": [
+        {
+          "id": "yTd4bzLeD6cFdZp4Xzp7WtZrrm03",
+          "name": "Daniel Tran"
+        },
+        {
+          "id": "OHMaO9uqCFS3Zjq6NTFwVJ0TkUW2",
+          "name": "Brad Beck [Oracle]"
+        },
+        {
+          "id": "HX0zGLLRyBePcvRzHjKGyKrIXWS2",
+          "name": "Awu"
+        },
+        {
+          "id": "Nt9AEwZ8NxUldUePISxzms0F4wA3",
+          "name": "Matthew Rosendahl [TRUKE]"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 9,
+      "status": "Completed",
+      "winner": "Kieran Bihler",
+      "winner_id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+      "players": [
+        {
+          "id": "D97CQDbo7xeOTUc9xdmokMbiCE23",
+          "name": "Corey Roles"
+        },
+        {
+          "id": "MAC8cwsOigaaAtFZYohxmRi3lxc2",
+          "name": "Joey Spoden "
+        },
+        {
+          "id": "4DaC2OynTtXPjTMo13SMaPvkdCl1",
+          "name": "Michael Schmidt"
+        },
+        {
+          "id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+          "name": "Kieran Bihler"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 10,
+      "status": "Completed",
+      "winner": "Caleb Southerland",
+      "winner_id": "ITX4QvG1wTes2Oq9hQz11InYjMd2",
+      "players": [
+        {
+          "id": "a32ZS4rkk3Xy58tg4Q39dlp8X5c2",
+          "name": "Donovan Dobler"
+        },
+        {
+          "id": "xUwgRSd4d8URadJRCf5Ih0FyZbg2",
+          "name": "Blair Varner "
+        },
+        {
+          "id": "ITX4QvG1wTes2Oq9hQz11InYjMd2",
+          "name": "Caleb Southerland"
+        },
+        {
+          "id": "Uvq1ghjKr3e7pNJNF27VK2TvUOq1",
+          "name": "Samuel Falk"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 11,
+      "status": "Completed",
+      "winner": "Paul Reinen",
+      "winner_id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+      "players": [
+        {
+          "id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+          "name": "John Weinhandl"
+        },
+        {
+          "id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+          "name": "Paul Reinen"
+        },
+        {
+          "id": "XOoJpKtLYXOgVSM7g4MRXqdjxQx2",
+          "name": "Noah Rhodes"
+        },
+        {
+          "id": "oJxGQh0F4WcwxAfEOz7Kkpc813b2",
+          "name": "Saralynn"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 12,
+      "status": "Completed",
+      "winner": "Wilson Potts [HILL]",
+      "winner_id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+      "players": [
+        {
+          "id": "GDmwZakOJpfcKdgZJMuUq8C06qK2",
+          "name": "Michael Bennett [TRUKE]"
+        },
+        {
+          "id": "EBlxbb2eX3ZifFSRmRJozEPGdew1",
+          "name": "Will Harms"
+        },
+        {
+          "id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+          "name": "Wilson Potts [HILL]"
+        },
+        {
+          "id": "ZFqpZSFdfiaXDujnep35BUqpJ1j1",
+          "name": "Shawn Potts"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 13,
+      "status": "Completed",
+      "winner": "Lillith Schade [SB]",
+      "winner_id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+      "players": [
+        {
+          "id": "3r7qiOEhiYWhzRz2vtALWFWfgTN2",
+          "name": "Alex mueller"
+        },
+        {
+          "id": "KMWK5uwARjWbe8nsJLrGxh2t44A3",
+          "name": "Tye Kuhn"
+        },
+        {
+          "id": "HjLhWk8GEBNMcZTq7ip0C2B17l32",
+          "name": "Pedro Ibarra"
+        },
+        {
+          "id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+          "name": "Lillith Schade [SB]"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 14,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "5ztaX3JiekR0fMmLZMBtODhPUO82",
+          "name": "Matthew Heupel"
+        },
+        {
+          "id": "HZkOsJ12wuMwgyqcigMGeAeusOp2",
+          "name": "Wayne Gubka [HILL]"
+        },
+        {
+          "id": "crjjFgcVC0hi4otJ6ls9Wf9EdGl1",
+          "name": "Gage Speidel"
+        },
+        {
+          "id": "fHDAGXcJj5ZXF6Yihpa0lu5E8kp1",
+          "name": "Dolan Maloney "
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 15,
+      "status": "Completed",
+      "winner": "Tavyn DeBold [TRUKE]",
+      "winner_id": "2iJirXDsu5RRfR0RMhZ8Vc2S9M03",
+      "players": [
+        {
+          "id": "h4Sy9xBITzW60P1uFXgw8PTdH5I3",
+          "name": "Joe Blake "
+        },
+        {
+          "id": "drXkmqXjOXd5dZ4C4SPzmjD9w8m2",
+          "name": "Quintin Meyer"
+        },
+        {
+          "id": "2iJirXDsu5RRfR0RMhZ8Vc2S9M03",
+          "name": "Tavyn DeBold [TRUKE]"
+        },
+        {
+          "id": "BBdZYRn2oyTs9F27YNOV0u8s9DF3",
+          "name": "Mattheu Cox"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 16,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+          "name": "Cory kommer"
+        },
+        {
+          "id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+          "name": "Hunter Mccaffrey[MEDCITY]"
+        },
+        {
+          "id": "3pGPgdn5kWPuUPyKFzPUMKnDYBu2",
+          "name": "G! [MEDCITY]"
+        },
+        {
+          "id": "OkUpr3JXbRSCxdS4FOnPdmDVS3g1",
+          "name": "BITE SIZED | smokes"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 17,
+      "status": "Completed",
+      "winner": "Johnathan Mcneil",
+      "winner_id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+      "players": [
+        {
+          "id": "S4JPuXMZQqNVK3kDSsI00JhJ6Qx1",
+          "name": "Bryce "
+        },
+        {
+          "id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+          "name": "Johnathan Mcneil"
+        },
+        {
+          "id": "WX1UryAdeLW1D5kaz87PPmEMNU23",
+          "name": "Cameron Peterson"
+        },
+        {
+          "id": "VmCJzHWvlzVkfJhzRdQnjJjORDi2",
+          "name": "Mark sha"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+          "name": "Kieran Bihler"
+        },
+        {
+          "id": "M1huGozNnQQnypAlKg44IZOXA533",
+          "name": "Jonathon Slifkin [Oracle]"
+        },
+        {
+          "id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+          "name": "Lillith Schade [SB]"
+        },
+        {
+          "id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+          "name": "Wilson Potts [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Matt M [North Star]",
+      "winner_id": "yjYxM96teWXrjakkVOdc3LqfiyA2",
+      "players": [
+        {
+          "id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+          "name": "Paul Reinen"
+        },
+        {
+          "id": "yjYxM96teWXrjakkVOdc3LqfiyA2",
+          "name": "Matt M [North Star]"
+        },
+        {
+          "id": "2iJirXDsu5RRfR0RMhZ8Vc2S9M03",
+          "name": "Tavyn DeBold [TRUKE]"
+        },
+        {
+          "id": "kACF10BPpXZsYWN0RYEVCLyFN903",
+          "name": "Ashton Brown [MEDCITY]"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "ITX4QvG1wTes2Oq9hQz11InYjMd2",
+          "name": "Caleb Southerland"
+        },
+        {
+          "id": "yTd4bzLeD6cFdZp4Xzp7WtZrrm03",
+          "name": "Daniel Tran"
+        },
+        {
+          "id": "8EFDwBGbODOaLDVhgSS9nFzV56x2",
+          "name": "Michael Vogt"
+        },
+        {
+          "id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+          "name": "Johnathan Mcneil"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Cory kommer",
+      "winner_id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+      "players": [
+        {
+          "id": "fHDAGXcJj5ZXF6Yihpa0lu5E8kp1",
+          "name": "Dolan Maloney "
+        },
+        {
+          "id": "lwMJ9CcwChVNHMwAYnaRcQmdjeP2",
+          "name": "Basil"
+        },
+        {
+          "id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+          "name": "Cory kommer"
+        },
+        {
+          "id": "QzLBJPxY6yYoU1ZsBG0qnDs9OcQ2",
+          "name": "Kregen [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Errol a maher",
+      "winner_id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+      "players": [
+        {
+          "id": "p5HHsBpB0xg7h6R1RAvMEZ0sdPw1",
+          "name": "Don E [HILL]"
+        },
+        {
+          "id": "OkUpr3JXbRSCxdS4FOnPdmDVS3g1",
+          "name": "BITE SIZED | smokes"
+        },
+        {
+          "id": "crjjFgcVC0hi4otJ6ls9Wf9EdGl1",
+          "name": "Gage Speidel"
+        },
+        {
+          "id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+          "name": "Errol a maher"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 6,
+      "status": "Completed",
+      "winner": "Hunter Mccaffrey[MEDCITY]",
+      "winner_id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+      "players": [
+        {
+          "id": "nVaLbwoNPoPodCHKlhzoUZUHsYr1",
+          "name": "BigChunky26 "
+        },
+        {
+          "id": "TiFm6o5Sf4YEtg8XTj93x6eXq1Y2",
+          "name": "Carson Hrusovsky"
+        },
+        {
+          "id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+          "name": "Hunter Mccaffrey[MEDCITY]"
+        },
+        {
+          "id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+          "name": "Zachary D Buchmann"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 7,
+      "status": "Completed",
+      "winner": "Erik Carbonell [Monolith]",
+      "winner_id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+      "players": [
+        {
+          "id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+          "name": "Erik Carbonell [Monolith]"
+        },
+        {
+          "id": "3pGPgdn5kWPuUPyKFzPUMKnDYBu2",
+          "name": "G! [MEDCITY]"
+        },
+        {
+          "id": "uWvjNcZGwzMNAKURSlMaPoFK2RA2",
+          "name": "Brock Hanson "
+        },
+        {
+          "id": "K3ISChOtTDWTFhfabhW48SDJJns1",
+          "name": "Booster Vet [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 8,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "5ztaX3JiekR0fMmLZMBtODhPUO82",
+          "name": "Matthew Heupel"
+        },
+        {
+          "id": "HE8FhbGHvIfYmvdRvm7EQs80NMg1",
+          "name": "Aaron Nelson"
+        },
+        {
+          "id": "ObzP9ojD0uTHgOjopUVGsHAlBr72",
+          "name": "Andy Malcolm "
+        },
+        {
+          "id": "Q8Qmf0bQ1bf4i4H6U3R6v4wUOf43",
+          "name": "James McFarland"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 9,
+      "status": "Completed",
+      "winner": "Colin Hofer",
+      "winner_id": "b5iyPOrXnZN9eCgJDfugYTxHbfy2",
+      "players": [
+        {
+          "id": "tGzmRILzKagPsv8NeAziehy8Hbn2",
+          "name": "Zadikai [Oracle]"
+        },
+        {
+          "id": "Uvq1ghjKr3e7pNJNF27VK2TvUOq1",
+          "name": "Samuel Falk"
+        },
+        {
+          "id": "HZkOsJ12wuMwgyqcigMGeAeusOp2",
+          "name": "Wayne Gubka [HILL]"
+        },
+        {
+          "id": "b5iyPOrXnZN9eCgJDfugYTxHbfy2",
+          "name": "Colin Hofer"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 10,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "ZrWZx2aMGrODYNfseeDGStScUmy2",
+          "name": "Nolan Vande Griend"
+        },
+        {
+          "id": "XOoJpKtLYXOgVSM7g4MRXqdjxQx2",
+          "name": "Noah Rhodes"
+        },
+        {
+          "id": "3r7qiOEhiYWhzRz2vtALWFWfgTN2",
+          "name": "Alex mueller"
+        },
+        {
+          "id": "lCBpcrACAXSFAincbIvDJ0IG8av2",
+          "name": "Zach Geraets"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 11,
+      "status": "Completed",
+      "winner": "Donovan Dobler",
+      "winner_id": "a32ZS4rkk3Xy58tg4Q39dlp8X5c2",
+      "players": [
+        {
+          "id": "is95mLQNjgYoT7rjmjXLIdu6qp42",
+          "name": "Dalton Gravelle"
+        },
+        {
+          "id": "HX0zGLLRyBePcvRzHjKGyKrIXWS2",
+          "name": "Awu"
+        },
+        {
+          "id": "MAC8cwsOigaaAtFZYohxmRi3lxc2",
+          "name": "Joey Spoden "
+        },
+        {
+          "id": "a32ZS4rkk3Xy58tg4Q39dlp8X5c2",
+          "name": "Donovan Dobler"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 12,
+      "status": "Completed",
+      "winner": "Maxwell Hodapp",
+      "winner_id": "242sAKgQlNVlR6550m9XdaTUkq63",
+      "players": [
+        {
+          "id": "zCHiUdl2W7ge6PbaCAsVKr8h7Vp1",
+          "name": " [Bad MTG] Legend Thompson"
+        },
+        {
+          "id": "242sAKgQlNVlR6550m9XdaTUkq63",
+          "name": "Maxwell Hodapp"
+        },
+        {
+          "id": "EBlxbb2eX3ZifFSRmRJozEPGdew1",
+          "name": "Will Harms"
+        },
+        {
+          "id": "4DaC2OynTtXPjTMo13SMaPvkdCl1",
+          "name": "Michael Schmidt"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 13,
+      "status": "Completed",
+      "winner": "Fox",
+      "winner_id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+      "players": [
+        {
+          "id": "oJxGQh0F4WcwxAfEOz7Kkpc813b2",
+          "name": "Saralynn"
+        },
+        {
+          "id": "WX1UryAdeLW1D5kaz87PPmEMNU23",
+          "name": "Cameron Peterson"
+        },
+        {
+          "id": "GDmwZakOJpfcKdgZJMuUq8C06qK2",
+          "name": "Michael Bennett [TRUKE]"
+        },
+        {
+          "id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+          "name": "Fox"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 14,
+      "status": "Completed",
+      "winner": "Joshua Roles",
+      "winner_id": "7oH4rUmZmwa9EnAwkTVfstlAPCn1",
+      "players": [
+        {
+          "id": "drXkmqXjOXd5dZ4C4SPzmjD9w8m2",
+          "name": "Quintin Meyer"
+        },
+        {
+          "id": "7oH4rUmZmwa9EnAwkTVfstlAPCn1",
+          "name": "Joshua Roles"
+        },
+        {
+          "id": "AvZSn5lQycTlbzdjmG9XggoA92H3",
+          "name": "Shaun (Kittii)"
+        },
+        {
+          "id": "HjLhWk8GEBNMcZTq7ip0C2B17l32",
+          "name": "Pedro Ibarra"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 15,
+      "status": "Completed",
+      "winner": "Tye Kuhn",
+      "winner_id": "KMWK5uwARjWbe8nsJLrGxh2t44A3",
+      "players": [
+        {
+          "id": "0yLuWIwYrmYigYJ57ggMkIrl9VU2",
+          "name": "Nathan Cole "
+        },
+        {
+          "id": "KMWK5uwARjWbe8nsJLrGxh2t44A3",
+          "name": "Tye Kuhn"
+        },
+        {
+          "id": "PECCvLvX71OYZmX8twzPJSxhSNf2",
+          "name": "Eduardo IL"
+        },
+        {
+          "id": "6rVtEzfqshSIUGOq2QKTnZf580y1",
+          "name": "Matt H [MEDCITY]"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 16,
+      "status": "Completed",
+      "winner": "Russell Forrest",
+      "winner_id": "aXQ5ZWsa57ecz7571wZCSJwcVKq2",
+      "players": [
+        {
+          "id": "ZFqpZSFdfiaXDujnep35BUqpJ1j1",
+          "name": "Shawn Potts"
+        },
+        {
+          "id": "aXQ5ZWsa57ecz7571wZCSJwcVKq2",
+          "name": "Russell Forrest"
+        },
+        {
+          "id": "Fu9MPNXQ68OnMB5dwiAeDnMxQrM2",
+          "name": "Ethan H"
+        },
+        {
+          "id": "iBENdEa9sphYQnaIqEjbDpeYgqH3",
+          "name": "Carter Cole"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 17,
+      "status": "Completed",
+      "winner": "Cayden Ling",
+      "winner_id": "igcvLS37AnSDZQwh6flZbhIHpxJ3",
+      "players": [
+        {
+          "id": "D97CQDbo7xeOTUc9xdmokMbiCE23",
+          "name": "Corey Roles"
+        },
+        {
+          "id": "OHMaO9uqCFS3Zjq6NTFwVJ0TkUW2",
+          "name": "Brad Beck [Oracle]"
+        },
+        {
+          "id": "igcvLS37AnSDZQwh6flZbhIHpxJ3",
+          "name": "Cayden Ling"
+        },
+        {
+          "id": "h4Sy9xBITzW60P1uFXgw8PTdH5I3",
+          "name": "Joe Blake "
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 18,
+      "status": "Completed",
+      "winner": "John Weinhandl",
+      "winner_id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+      "players": [
+        {
+          "id": "Ei16fXtgvBe1O8xf1kNdXp0WvUj2",
+          "name": "Dahlton"
+        },
+        {
+          "id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+          "name": "John Weinhandl"
+        },
+        {
+          "id": "yKVWD7OSnSYyFAez93cd8xAT9kf2",
+          "name": "Dan Cole (Kringle)"
+        },
+        {
+          "id": "xUwgRSd4d8URadJRCf5Ih0FyZbg2",
+          "name": "Blair Varner "
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 19,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "Nt9AEwZ8NxUldUePISxzms0F4wA3",
+          "name": "Matthew Rosendahl [TRUKE]"
+        },
+        {
+          "id": "BBdZYRn2oyTs9F27YNOV0u8s9DF3",
+          "name": "Mattheu Cox"
+        },
+        {
+          "id": "S4JPuXMZQqNVK3kDSsI00JhJ6Qx1",
+          "name": "Bryce "
+        },
+        {
+          "id": "KbktREMv0aWsmWdQpK4fcu9wnok2",
+          "name": "Monkey [Oracle]"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 1,
+      "status": "Completed",
+      "winner": "John Weinhandl",
+      "winner_id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+      "players": [
+        {
+          "id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+          "name": "John Weinhandl"
+        },
+        {
+          "id": "yjYxM96teWXrjakkVOdc3LqfiyA2",
+          "name": "Matt M [North Star]"
+        },
+        {
+          "id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+          "name": "Errol a maher"
+        },
+        {
+          "id": "7oH4rUmZmwa9EnAwkTVfstlAPCn1",
+          "name": "Joshua Roles"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Hunter Mccaffrey[MEDCITY]",
+      "winner_id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+      "players": [
+        {
+          "id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+          "name": "Erik Carbonell [Monolith]"
+        },
+        {
+          "id": "a32ZS4rkk3Xy58tg4Q39dlp8X5c2",
+          "name": "Donovan Dobler"
+        },
+        {
+          "id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+          "name": "Hunter Mccaffrey[MEDCITY]"
+        },
+        {
+          "id": "KMWK5uwARjWbe8nsJLrGxh2t44A3",
+          "name": "Tye Kuhn"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Cory kommer",
+      "winner_id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+      "players": [
+        {
+          "id": "b5iyPOrXnZN9eCgJDfugYTxHbfy2",
+          "name": "Colin Hofer"
+        },
+        {
+          "id": "2iJirXDsu5RRfR0RMhZ8Vc2S9M03",
+          "name": "Tavyn DeBold [TRUKE]"
+        },
+        {
+          "id": "aXQ5ZWsa57ecz7571wZCSJwcVKq2",
+          "name": "Russell Forrest"
+        },
+        {
+          "id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+          "name": "Cory kommer"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Fox",
+      "winner_id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+      "players": [
+        {
+          "id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+          "name": "Wilson Potts [HILL]"
+        },
+        {
+          "id": "kACF10BPpXZsYWN0RYEVCLyFN903",
+          "name": "Ashton Brown [MEDCITY]"
+        },
+        {
+          "id": "yTd4bzLeD6cFdZp4Xzp7WtZrrm03",
+          "name": "Daniel Tran"
+        },
+        {
+          "id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+          "name": "Fox"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "8EFDwBGbODOaLDVhgSS9nFzV56x2",
+          "name": "Michael Vogt"
+        },
+        {
+          "id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+          "name": "Kieran Bihler"
+        },
+        {
+          "id": "igcvLS37AnSDZQwh6flZbhIHpxJ3",
+          "name": "Cayden Ling"
+        },
+        {
+          "id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+          "name": "Paul Reinen"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 6,
+      "status": "Completed",
+      "winner": "Lillith Schade [SB]",
+      "winner_id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+      "players": [
+        {
+          "id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+          "name": "Lillith Schade [SB]"
+        },
+        {
+          "id": "Q8Qmf0bQ1bf4i4H6U3R6v4wUOf43",
+          "name": "James McFarland"
+        },
+        {
+          "id": "lCBpcrACAXSFAincbIvDJ0IG8av2",
+          "name": "Zach Geraets"
+        },
+        {
+          "id": "ITX4QvG1wTes2Oq9hQz11InYjMd2",
+          "name": "Caleb Southerland"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 7,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "M1huGozNnQQnypAlKg44IZOXA533",
+          "name": "Jonathon Slifkin [Oracle]"
+        },
+        {
+          "id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+          "name": "Johnathan Mcneil"
+        },
+        {
+          "id": "ObzP9ojD0uTHgOjopUVGsHAlBr72",
+          "name": "Andy Malcolm "
+        },
+        {
+          "id": "5ztaX3JiekR0fMmLZMBtODhPUO82",
+          "name": "Matthew Heupel"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 8,
+      "status": "Completed",
+      "winner": "Aaron Nelson",
+      "winner_id": "HE8FhbGHvIfYmvdRvm7EQs80NMg1",
+      "players": [
+        {
+          "id": "ZrWZx2aMGrODYNfseeDGStScUmy2",
+          "name": "Nolan Vande Griend"
+        },
+        {
+          "id": "VmCJzHWvlzVkfJhzRdQnjJjORDi2",
+          "name": "Mark sha"
+        },
+        {
+          "id": "HE8FhbGHvIfYmvdRvm7EQs80NMg1",
+          "name": "Aaron Nelson"
+        },
+        {
+          "id": "242sAKgQlNVlR6550m9XdaTUkq63",
+          "name": "Maxwell Hodapp"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 9,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "BBdZYRn2oyTs9F27YNOV0u8s9DF3",
+          "name": "Mattheu Cox"
+        },
+        {
+          "id": "HZkOsJ12wuMwgyqcigMGeAeusOp2",
+          "name": "Wayne Gubka [HILL]"
+        },
+        {
+          "id": "lwMJ9CcwChVNHMwAYnaRcQmdjeP2",
+          "name": "Basil"
+        },
+        {
+          "id": "TiFm6o5Sf4YEtg8XTj93x6eXq1Y2",
+          "name": "Carson Hrusovsky"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 10,
+      "status": "Completed",
+      "winner": "Zachary D Buchmann",
+      "winner_id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+      "players": [
+        {
+          "id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+          "name": "Zachary D Buchmann"
+        },
+        {
+          "id": "fHDAGXcJj5ZXF6Yihpa0lu5E8kp1",
+          "name": "Dolan Maloney "
+        },
+        {
+          "id": "Nt9AEwZ8NxUldUePISxzms0F4wA3",
+          "name": "Matthew Rosendahl [TRUKE]"
+        },
+        {
+          "id": "p5HHsBpB0xg7h6R1RAvMEZ0sdPw1",
+          "name": "Don E [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 11,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "QzLBJPxY6yYoU1ZsBG0qnDs9OcQ2",
+          "name": "Kregen [HILL]"
+        },
+        {
+          "id": "uWvjNcZGwzMNAKURSlMaPoFK2RA2",
+          "name": "Brock Hanson "
+        },
+        {
+          "id": "crjjFgcVC0hi4otJ6ls9Wf9EdGl1",
+          "name": "Gage Speidel"
+        },
+        {
+          "id": "KbktREMv0aWsmWdQpK4fcu9wnok2",
+          "name": "Monkey [Oracle]"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 12,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "K3ISChOtTDWTFhfabhW48SDJJns1",
+          "name": "Booster Vet [HILL]"
+        },
+        {
+          "id": "S4JPuXMZQqNVK3kDSsI00JhJ6Qx1",
+          "name": "Bryce "
+        },
+        {
+          "id": "XOoJpKtLYXOgVSM7g4MRXqdjxQx2",
+          "name": "Noah Rhodes"
+        },
+        {
+          "id": "tGzmRILzKagPsv8NeAziehy8Hbn2",
+          "name": "Zadikai [Oracle]"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 13,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "PECCvLvX71OYZmX8twzPJSxhSNf2",
+          "name": "Eduardo IL"
+        },
+        {
+          "id": "OkUpr3JXbRSCxdS4FOnPdmDVS3g1",
+          "name": "BITE SIZED | smokes"
+        },
+        {
+          "id": "3r7qiOEhiYWhzRz2vtALWFWfgTN2",
+          "name": "Alex mueller"
+        },
+        {
+          "id": "nVaLbwoNPoPodCHKlhzoUZUHsYr1",
+          "name": "BigChunky26 "
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 14,
+      "status": "Completed",
+      "winner": "Dan Cole (Kringle)",
+      "winner_id": "yKVWD7OSnSYyFAez93cd8xAT9kf2",
+      "players": [
+        {
+          "id": "AvZSn5lQycTlbzdjmG9XggoA92H3",
+          "name": "Shaun (Kittii)"
+        },
+        {
+          "id": "Fu9MPNXQ68OnMB5dwiAeDnMxQrM2",
+          "name": "Ethan H"
+        },
+        {
+          "id": "yKVWD7OSnSYyFAez93cd8xAT9kf2",
+          "name": "Dan Cole (Kringle)"
+        },
+        {
+          "id": "3pGPgdn5kWPuUPyKFzPUMKnDYBu2",
+          "name": "G! [MEDCITY]"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 15,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "GDmwZakOJpfcKdgZJMuUq8C06qK2",
+          "name": "Michael Bennett [TRUKE]"
+        },
+        {
+          "id": "h4Sy9xBITzW60P1uFXgw8PTdH5I3",
+          "name": "Joe Blake "
+        },
+        {
+          "id": "iBENdEa9sphYQnaIqEjbDpeYgqH3",
+          "name": "Carter Cole"
+        },
+        {
+          "id": "0yLuWIwYrmYigYJ57ggMkIrl9VU2",
+          "name": "Nathan Cole "
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 16,
+      "status": "Completed",
+      "winner": "Brad Beck [Oracle]",
+      "winner_id": "OHMaO9uqCFS3Zjq6NTFwVJ0TkUW2",
+      "players": [
+        {
+          "id": "OHMaO9uqCFS3Zjq6NTFwVJ0TkUW2",
+          "name": "Brad Beck [Oracle]"
+        },
+        {
+          "id": "Ei16fXtgvBe1O8xf1kNdXp0WvUj2",
+          "name": "Dahlton"
+        },
+        {
+          "id": "ZFqpZSFdfiaXDujnep35BUqpJ1j1",
+          "name": "Shawn Potts"
+        },
+        {
+          "id": "drXkmqXjOXd5dZ4C4SPzmjD9w8m2",
+          "name": "Quintin Meyer"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 17,
+      "status": "Completed",
+      "winner": "Matt H [MEDCITY]",
+      "winner_id": "6rVtEzfqshSIUGOq2QKTnZf580y1",
+      "players": [
+        {
+          "id": "HX0zGLLRyBePcvRzHjKGyKrIXWS2",
+          "name": "Awu"
+        },
+        {
+          "id": "6rVtEzfqshSIUGOq2QKTnZf580y1",
+          "name": "Matt H [MEDCITY]"
+        },
+        {
+          "id": "oJxGQh0F4WcwxAfEOz7Kkpc813b2",
+          "name": "Saralynn"
+        },
+        {
+          "id": "D97CQDbo7xeOTUc9xdmokMbiCE23",
+          "name": "Corey Roles"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 18,
+      "status": "Completed",
+      "winner": "Cameron Peterson",
+      "winner_id": "WX1UryAdeLW1D5kaz87PPmEMNU23",
+      "players": [
+        {
+          "id": "HjLhWk8GEBNMcZTq7ip0C2B17l32",
+          "name": "Pedro Ibarra"
+        },
+        {
+          "id": "WX1UryAdeLW1D5kaz87PPmEMNU23",
+          "name": "Cameron Peterson"
+        },
+        {
+          "id": "xUwgRSd4d8URadJRCf5Ih0FyZbg2",
+          "name": "Blair Varner "
+        },
+        {
+          "id": "is95mLQNjgYoT7rjmjXLIdu6qp42",
+          "name": "Dalton Gravelle"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 19,
+      "status": "Completed",
+      "winner": "Joey Spoden ",
+      "winner_id": "MAC8cwsOigaaAtFZYohxmRi3lxc2",
+      "players": [
+        {
+          "id": "Uvq1ghjKr3e7pNJNF27VK2TvUOq1",
+          "name": "Samuel Falk"
+        },
+        {
+          "id": "4DaC2OynTtXPjTMo13SMaPvkdCl1",
+          "name": "Michael Schmidt"
+        },
+        {
+          "id": "MAC8cwsOigaaAtFZYohxmRi3lxc2",
+          "name": "Joey Spoden "
+        },
+        {
+          "id": "EBlxbb2eX3ZifFSRmRJozEPGdew1",
+          "name": "Will Harms"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "yTd4bzLeD6cFdZp4Xzp7WtZrrm03",
+          "name": "Daniel Tran"
+        },
+        {
+          "id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+          "name": "Cory kommer"
+        },
+        {
+          "id": "igcvLS37AnSDZQwh6flZbhIHpxJ3",
+          "name": "Cayden Ling"
+        },
+        {
+          "id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+          "name": "Lillith Schade [SB]"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Matt M [North Star]",
+      "winner_id": "yjYxM96teWXrjakkVOdc3LqfiyA2",
+      "players": [
+        {
+          "id": "yjYxM96teWXrjakkVOdc3LqfiyA2",
+          "name": "Matt M [North Star]"
+        },
+        {
+          "id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+          "name": "Wilson Potts [HILL]"
+        },
+        {
+          "id": "yKVWD7OSnSYyFAez93cd8xAT9kf2",
+          "name": "Dan Cole (Kringle)"
+        },
+        {
+          "id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+          "name": "Hunter Mccaffrey[MEDCITY]"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Mark sha",
+      "winner_id": "VmCJzHWvlzVkfJhzRdQnjJjORDi2",
+      "players": [
+        {
+          "id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+          "name": "Fox"
+        },
+        {
+          "id": "VmCJzHWvlzVkfJhzRdQnjJjORDi2",
+          "name": "Mark sha"
+        },
+        {
+          "id": "zCHiUdl2W7ge6PbaCAsVKr8h7Vp1",
+          "name": " [Bad MTG] Legend Thompson"
+        },
+        {
+          "id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+          "name": "John Weinhandl"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "HE8FhbGHvIfYmvdRvm7EQs80NMg1",
+          "name": "Aaron Nelson"
+        },
+        {
+          "id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+          "name": "Johnathan Mcneil"
+        },
+        {
+          "id": "MAC8cwsOigaaAtFZYohxmRi3lxc2",
+          "name": "Joey Spoden "
+        },
+        {
+          "id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+          "name": "Paul Reinen"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Jonathon Slifkin [Oracle]",
+      "winner_id": "M1huGozNnQQnypAlKg44IZOXA533",
+      "players": [
+        {
+          "id": "242sAKgQlNVlR6550m9XdaTUkq63",
+          "name": "Maxwell Hodapp"
+        },
+        {
+          "id": "OHMaO9uqCFS3Zjq6NTFwVJ0TkUW2",
+          "name": "Brad Beck [Oracle]"
+        },
+        {
+          "id": "M1huGozNnQQnypAlKg44IZOXA533",
+          "name": "Jonathon Slifkin [Oracle]"
+        },
+        {
+          "id": "8EFDwBGbODOaLDVhgSS9nFzV56x2",
+          "name": "Michael Vogt"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 6,
+      "status": "Completed",
+      "winner": "Zachary D Buchmann",
+      "winner_id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+      "players": [
+        {
+          "id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+          "name": "Zachary D Buchmann"
+        },
+        {
+          "id": "WX1UryAdeLW1D5kaz87PPmEMNU23",
+          "name": "Cameron Peterson"
+        },
+        {
+          "id": "6rVtEzfqshSIUGOq2QKTnZf580y1",
+          "name": "Matt H [MEDCITY]"
+        },
+        {
+          "id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+          "name": "Kieran Bihler"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 7,
+      "status": "Completed",
+      "winner": "Errol a maher",
+      "winner_id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+      "players": [
+        {
+          "id": "a32ZS4rkk3Xy58tg4Q39dlp8X5c2",
+          "name": "Donovan Dobler"
+        },
+        {
+          "id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+          "name": "Errol a maher"
+        },
+        {
+          "id": "b5iyPOrXnZN9eCgJDfugYTxHbfy2",
+          "name": "Colin Hofer"
+        },
+        {
+          "id": "KMWK5uwARjWbe8nsJLrGxh2t44A3",
+          "name": "Tye Kuhn"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 8,
+      "status": "Completed",
+      "winner": "Erik Carbonell [Monolith]",
+      "winner_id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+      "players": [
+        {
+          "id": "2iJirXDsu5RRfR0RMhZ8Vc2S9M03",
+          "name": "Tavyn DeBold [TRUKE]"
+        },
+        {
+          "id": "7oH4rUmZmwa9EnAwkTVfstlAPCn1",
+          "name": "Joshua Roles"
+        },
+        {
+          "id": "ITX4QvG1wTes2Oq9hQz11InYjMd2",
+          "name": "Caleb Southerland"
+        },
+        {
+          "id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+          "name": "Erik Carbonell [Monolith]"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 9,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "aXQ5ZWsa57ecz7571wZCSJwcVKq2",
+          "name": "Russell Forrest"
+        },
+        {
+          "id": "5ztaX3JiekR0fMmLZMBtODhPUO82",
+          "name": "Matthew Heupel"
+        },
+        {
+          "id": "BBdZYRn2oyTs9F27YNOV0u8s9DF3",
+          "name": "Mattheu Cox"
+        },
+        {
+          "id": "kACF10BPpXZsYWN0RYEVCLyFN903",
+          "name": "Ashton Brown [MEDCITY]"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 10,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "KbktREMv0aWsmWdQpK4fcu9wnok2",
+          "name": "Monkey [Oracle]"
+        },
+        {
+          "id": "ObzP9ojD0uTHgOjopUVGsHAlBr72",
+          "name": "Andy Malcolm "
+        },
+        {
+          "id": "HZkOsJ12wuMwgyqcigMGeAeusOp2",
+          "name": "Wayne Gubka [HILL]"
+        },
+        {
+          "id": "3r7qiOEhiYWhzRz2vtALWFWfgTN2",
+          "name": "Alex mueller"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 11,
+      "status": "Completed",
+      "winner": "Carson Hrusovsky",
+      "winner_id": "TiFm6o5Sf4YEtg8XTj93x6eXq1Y2",
+      "players": [
+        {
+          "id": "crjjFgcVC0hi4otJ6ls9Wf9EdGl1",
+          "name": "Gage Speidel"
+        },
+        {
+          "id": "TiFm6o5Sf4YEtg8XTj93x6eXq1Y2",
+          "name": "Carson Hrusovsky"
+        },
+        {
+          "id": "tGzmRILzKagPsv8NeAziehy8Hbn2",
+          "name": "Zadikai [Oracle]"
+        },
+        {
+          "id": "lCBpcrACAXSFAincbIvDJ0IG8av2",
+          "name": "Zach Geraets"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 12,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "S4JPuXMZQqNVK3kDSsI00JhJ6Qx1",
+          "name": "Bryce "
+        },
+        {
+          "id": "Q8Qmf0bQ1bf4i4H6U3R6v4wUOf43",
+          "name": "James McFarland"
+        },
+        {
+          "id": "nVaLbwoNPoPodCHKlhzoUZUHsYr1",
+          "name": "BigChunky26 "
+        },
+        {
+          "id": "uWvjNcZGwzMNAKURSlMaPoFK2RA2",
+          "name": "Brock Hanson "
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 13,
+      "status": "Completed",
+      "winner": "Noah Rhodes",
+      "winner_id": "XOoJpKtLYXOgVSM7g4MRXqdjxQx2",
+      "players": [
+        {
+          "id": "iBENdEa9sphYQnaIqEjbDpeYgqH3",
+          "name": "Carter Cole"
+        },
+        {
+          "id": "OkUpr3JXbRSCxdS4FOnPdmDVS3g1",
+          "name": "BITE SIZED | smokes"
+        },
+        {
+          "id": "XOoJpKtLYXOgVSM7g4MRXqdjxQx2",
+          "name": "Noah Rhodes"
+        },
+        {
+          "id": "QzLBJPxY6yYoU1ZsBG0qnDs9OcQ2",
+          "name": "Kregen [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 14,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "p5HHsBpB0xg7h6R1RAvMEZ0sdPw1",
+          "name": "Don E [HILL]"
+        },
+        {
+          "id": "K3ISChOtTDWTFhfabhW48SDJJns1",
+          "name": "Booster Vet [HILL]"
+        },
+        {
+          "id": "lwMJ9CcwChVNHMwAYnaRcQmdjeP2",
+          "name": "Basil"
+        },
+        {
+          "id": "PECCvLvX71OYZmX8twzPJSxhSNf2",
+          "name": "Eduardo IL"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 15,
+      "status": "Completed",
+      "winner": "Nathan Cole ",
+      "winner_id": "0yLuWIwYrmYigYJ57ggMkIrl9VU2",
+      "players": [
+        {
+          "id": "0yLuWIwYrmYigYJ57ggMkIrl9VU2",
+          "name": "Nathan Cole "
+        },
+        {
+          "id": "3pGPgdn5kWPuUPyKFzPUMKnDYBu2",
+          "name": "G! [MEDCITY]"
+        },
+        {
+          "id": "Nt9AEwZ8NxUldUePISxzms0F4wA3",
+          "name": "Matthew Rosendahl [TRUKE]"
+        },
+        {
+          "id": "4DaC2OynTtXPjTMo13SMaPvkdCl1",
+          "name": "Michael Schmidt"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 16,
+      "status": "Completed",
+      "winner": "Dolan Maloney ",
+      "winner_id": "fHDAGXcJj5ZXF6Yihpa0lu5E8kp1",
+      "players": [
+        {
+          "id": "fHDAGXcJj5ZXF6Yihpa0lu5E8kp1",
+          "name": "Dolan Maloney "
+        },
+        {
+          "id": "EBlxbb2eX3ZifFSRmRJozEPGdew1",
+          "name": "Will Harms"
+        },
+        {
+          "id": "h4Sy9xBITzW60P1uFXgw8PTdH5I3",
+          "name": "Joe Blake "
+        },
+        {
+          "id": "AvZSn5lQycTlbzdjmG9XggoA92H3",
+          "name": "Shaun (Kittii)"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 17,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "Uvq1ghjKr3e7pNJNF27VK2TvUOq1",
+          "name": "Samuel Falk"
+        },
+        {
+          "id": "GDmwZakOJpfcKdgZJMuUq8C06qK2",
+          "name": "Michael Bennett [TRUKE]"
+        },
+        {
+          "id": "Fu9MPNXQ68OnMB5dwiAeDnMxQrM2",
+          "name": "Ethan H"
+        },
+        {
+          "id": "drXkmqXjOXd5dZ4C4SPzmjD9w8m2",
+          "name": "Quintin Meyer"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 18,
+      "status": "Completed",
+      "winner": "Corey Roles",
+      "winner_id": "D97CQDbo7xeOTUc9xdmokMbiCE23",
+      "players": [
+        {
+          "id": "D97CQDbo7xeOTUc9xdmokMbiCE23",
+          "name": "Corey Roles"
+        },
+        {
+          "id": "ZFqpZSFdfiaXDujnep35BUqpJ1j1",
+          "name": "Shawn Potts"
+        },
+        {
+          "id": "xUwgRSd4d8URadJRCf5Ih0FyZbg2",
+          "name": "Blair Varner "
+        },
+        {
+          "id": "is95mLQNjgYoT7rjmjXLIdu6qp42",
+          "name": "Dalton Gravelle"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 19,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "HjLhWk8GEBNMcZTq7ip0C2B17l32",
+          "name": "Pedro Ibarra"
+        },
+        {
+          "id": "HX0zGLLRyBePcvRzHjKGyKrIXWS2",
+          "name": "Awu"
+        },
+        {
+          "id": "oJxGQh0F4WcwxAfEOz7Kkpc813b2",
+          "name": "Saralynn"
+        },
+        {
+          "id": "Ei16fXtgvBe1O8xf1kNdXp0WvUj2",
+          "name": "Dahlton"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Kieran Bihler",
+      "winner_id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+      "players": [
+        {
+          "id": "0yLuWIwYrmYigYJ57ggMkIrl9VU2",
+          "name": "Nathan Cole "
+        },
+        {
+          "id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+          "name": "Kieran Bihler"
+        },
+        {
+          "id": "yjYxM96teWXrjakkVOdc3LqfiyA2",
+          "name": "Matt M [North Star]"
+        },
+        {
+          "id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+          "name": "Cory kommer"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+          "name": "Lillith Schade [SB]"
+        },
+        {
+          "id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+          "name": "Paul Reinen"
+        },
+        {
+          "id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+          "name": "Erik Carbonell [Monolith]"
+        },
+        {
+          "id": "fHDAGXcJj5ZXF6Yihpa0lu5E8kp1",
+          "name": "Dolan Maloney "
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "yTd4bzLeD6cFdZp4Xzp7WtZrrm03",
+          "name": "Daniel Tran"
+        },
+        {
+          "id": "MAC8cwsOigaaAtFZYohxmRi3lxc2",
+          "name": "Joey Spoden "
+        },
+        {
+          "id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+          "name": "Zachary D Buchmann"
+        },
+        {
+          "id": "M1huGozNnQQnypAlKg44IZOXA533",
+          "name": "Jonathon Slifkin [Oracle]"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Hunter Mccaffrey[MEDCITY]",
+      "winner_id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+      "players": [
+        {
+          "id": "igcvLS37AnSDZQwh6flZbhIHpxJ3",
+          "name": "Cayden Ling"
+        },
+        {
+          "id": "ITX4QvG1wTes2Oq9hQz11InYjMd2",
+          "name": "Caleb Southerland"
+        },
+        {
+          "id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+          "name": "Hunter Mccaffrey[MEDCITY]"
+        },
+        {
+          "id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+          "name": "Errol a maher"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Colin Hofer",
+      "winner_id": "b5iyPOrXnZN9eCgJDfugYTxHbfy2",
+      "players": [
+        {
+          "id": "VmCJzHWvlzVkfJhzRdQnjJjORDi2",
+          "name": "Mark sha"
+        },
+        {
+          "id": "kACF10BPpXZsYWN0RYEVCLyFN903",
+          "name": "Ashton Brown [MEDCITY]"
+        },
+        {
+          "id": "b5iyPOrXnZN9eCgJDfugYTxHbfy2",
+          "name": "Colin Hofer"
+        },
+        {
+          "id": "XOoJpKtLYXOgVSM7g4MRXqdjxQx2",
+          "name": "Noah Rhodes"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 6,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "242sAKgQlNVlR6550m9XdaTUkq63",
+          "name": "Maxwell Hodapp"
+        },
+        {
+          "id": "yKVWD7OSnSYyFAez93cd8xAT9kf2",
+          "name": "Dan Cole (Kringle)"
+        },
+        {
+          "id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+          "name": "Fox"
+        },
+        {
+          "id": "HE8FhbGHvIfYmvdRvm7EQs80NMg1",
+          "name": "Aaron Nelson"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 7,
+      "status": "Completed",
+      "winner": "Johnathan Mcneil",
+      "winner_id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+      "players": [
+        {
+          "id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+          "name": "Johnathan Mcneil"
+        },
+        {
+          "id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+          "name": "Wilson Potts [HILL]"
+        },
+        {
+          "id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+          "name": "John Weinhandl"
+        },
+        {
+          "id": "aXQ5ZWsa57ecz7571wZCSJwcVKq2",
+          "name": "Russell Forrest"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 8,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "a32ZS4rkk3Xy58tg4Q39dlp8X5c2",
+          "name": "Donovan Dobler"
+        },
+        {
+          "id": "zCHiUdl2W7ge6PbaCAsVKr8h7Vp1",
+          "name": " [Bad MTG] Legend Thompson"
+        },
+        {
+          "id": "TiFm6o5Sf4YEtg8XTj93x6eXq1Y2",
+          "name": "Carson Hrusovsky"
+        },
+        {
+          "id": "8EFDwBGbODOaLDVhgSS9nFzV56x2",
+          "name": "Michael Vogt"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 9,
+      "status": "Completed",
+      "winner": "Corey Roles",
+      "winner_id": "D97CQDbo7xeOTUc9xdmokMbiCE23",
+      "players": [
+        {
+          "id": "D97CQDbo7xeOTUc9xdmokMbiCE23",
+          "name": "Corey Roles"
+        },
+        {
+          "id": "KMWK5uwARjWbe8nsJLrGxh2t44A3",
+          "name": "Tye Kuhn"
+        },
+        {
+          "id": "7oH4rUmZmwa9EnAwkTVfstlAPCn1",
+          "name": "Joshua Roles"
+        },
+        {
+          "id": "WX1UryAdeLW1D5kaz87PPmEMNU23",
+          "name": "Cameron Peterson"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 10,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "6rVtEzfqshSIUGOq2QKTnZf580y1",
+          "name": "Matt H [MEDCITY]"
+        },
+        {
+          "id": "5ztaX3JiekR0fMmLZMBtODhPUO82",
+          "name": "Matthew Heupel"
+        },
+        {
+          "id": "2iJirXDsu5RRfR0RMhZ8Vc2S9M03",
+          "name": "Tavyn DeBold [TRUKE]"
+        },
+        {
+          "id": "OHMaO9uqCFS3Zjq6NTFwVJ0TkUW2",
+          "name": "Brad Beck [Oracle]"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 11,
+      "status": "Completed",
+      "winner": "Bryce ",
+      "winner_id": "S4JPuXMZQqNVK3kDSsI00JhJ6Qx1",
+      "players": [
+        {
+          "id": "crjjFgcVC0hi4otJ6ls9Wf9EdGl1",
+          "name": "Gage Speidel"
+        },
+        {
+          "id": "ObzP9ojD0uTHgOjopUVGsHAlBr72",
+          "name": "Andy Malcolm "
+        },
+        {
+          "id": "lwMJ9CcwChVNHMwAYnaRcQmdjeP2",
+          "name": "Basil"
+        },
+        {
+          "id": "S4JPuXMZQqNVK3kDSsI00JhJ6Qx1",
+          "name": "Bryce "
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 12,
+      "status": "Completed",
+      "winner": "Monkey [Oracle]",
+      "winner_id": "KbktREMv0aWsmWdQpK4fcu9wnok2",
+      "players": [
+        {
+          "id": "GDmwZakOJpfcKdgZJMuUq8C06qK2",
+          "name": "Michael Bennett [TRUKE]"
+        },
+        {
+          "id": "KbktREMv0aWsmWdQpK4fcu9wnok2",
+          "name": "Monkey [Oracle]"
+        },
+        {
+          "id": "Q8Qmf0bQ1bf4i4H6U3R6v4wUOf43",
+          "name": "James McFarland"
+        },
+        {
+          "id": "K3ISChOtTDWTFhfabhW48SDJJns1",
+          "name": "Booster Vet [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 13,
+      "status": "Completed",
+      "winner": "Eduardo IL",
+      "winner_id": "PECCvLvX71OYZmX8twzPJSxhSNf2",
+      "players": [
+        {
+          "id": "PECCvLvX71OYZmX8twzPJSxhSNf2",
+          "name": "Eduardo IL"
+        },
+        {
+          "id": "Fu9MPNXQ68OnMB5dwiAeDnMxQrM2",
+          "name": "Ethan H"
+        },
+        {
+          "id": "uWvjNcZGwzMNAKURSlMaPoFK2RA2",
+          "name": "Brock Hanson "
+        },
+        {
+          "id": "HZkOsJ12wuMwgyqcigMGeAeusOp2",
+          "name": "Wayne Gubka [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 14,
+      "status": "Completed",
+      "winner": "Zadikai [Oracle]",
+      "winner_id": "tGzmRILzKagPsv8NeAziehy8Hbn2",
+      "players": [
+        {
+          "id": "QzLBJPxY6yYoU1ZsBG0qnDs9OcQ2",
+          "name": "Kregen [HILL]"
+        },
+        {
+          "id": "nVaLbwoNPoPodCHKlhzoUZUHsYr1",
+          "name": "BigChunky26 "
+        },
+        {
+          "id": "tGzmRILzKagPsv8NeAziehy8Hbn2",
+          "name": "Zadikai [Oracle]"
+        },
+        {
+          "id": "HX0zGLLRyBePcvRzHjKGyKrIXWS2",
+          "name": "Awu"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 15,
+      "status": "Completed",
+      "winner": "Don E [HILL]",
+      "winner_id": "p5HHsBpB0xg7h6R1RAvMEZ0sdPw1",
+      "players": [
+        {
+          "id": "iBENdEa9sphYQnaIqEjbDpeYgqH3",
+          "name": "Carter Cole"
+        },
+        {
+          "id": "oJxGQh0F4WcwxAfEOz7Kkpc813b2",
+          "name": "Saralynn"
+        },
+        {
+          "id": "drXkmqXjOXd5dZ4C4SPzmjD9w8m2",
+          "name": "Quintin Meyer"
+        },
+        {
+          "id": "p5HHsBpB0xg7h6R1RAvMEZ0sdPw1",
+          "name": "Don E [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 16,
+      "status": "Completed",
+      "winner": "BITE SIZED | smokes",
+      "winner_id": "OkUpr3JXbRSCxdS4FOnPdmDVS3g1",
+      "players": [
+        {
+          "id": "OkUpr3JXbRSCxdS4FOnPdmDVS3g1",
+          "name": "BITE SIZED | smokes"
+        },
+        {
+          "id": "h4Sy9xBITzW60P1uFXgw8PTdH5I3",
+          "name": "Joe Blake "
+        },
+        {
+          "id": "HjLhWk8GEBNMcZTq7ip0C2B17l32",
+          "name": "Pedro Ibarra"
+        },
+        {
+          "id": "Uvq1ghjKr3e7pNJNF27VK2TvUOq1",
+          "name": "Samuel Falk"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 17,
+      "status": "Completed",
+      "winner": "Shaun (Kittii)",
+      "winner_id": "AvZSn5lQycTlbzdjmG9XggoA92H3",
+      "players": [
+        {
+          "id": "xUwgRSd4d8URadJRCf5Ih0FyZbg2",
+          "name": "Blair Varner "
+        },
+        {
+          "id": "AvZSn5lQycTlbzdjmG9XggoA92H3",
+          "name": "Shaun (Kittii)"
+        },
+        {
+          "id": "Ei16fXtgvBe1O8xf1kNdXp0WvUj2",
+          "name": "Dahlton"
+        },
+        {
+          "id": "Nt9AEwZ8NxUldUePISxzms0F4wA3",
+          "name": "Matthew Rosendahl [TRUKE]"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "table": 18,
+      "status": "Completed",
+      "winner": "Will Harms",
+      "winner_id": "EBlxbb2eX3ZifFSRmRJozEPGdew1",
+      "players": [
+        {
+          "id": "EBlxbb2eX3ZifFSRmRJozEPGdew1",
+          "name": "Will Harms"
+        },
+        {
+          "id": "is95mLQNjgYoT7rjmjXLIdu6qp42",
+          "name": "Dalton Gravelle"
+        },
+        {
+          "id": "3pGPgdn5kWPuUPyKFzPUMKnDYBu2",
+          "name": "G! [MEDCITY]"
+        },
+        {
+          "id": "ZFqpZSFdfiaXDujnep35BUqpJ1j1",
+          "name": "Shawn Potts"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Eduardo IL",
+      "winner_id": "PECCvLvX71OYZmX8twzPJSxhSNf2",
+      "players": [
+        {
+          "id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+          "name": "Hunter Mccaffrey[MEDCITY]"
+        },
+        {
+          "id": "PECCvLvX71OYZmX8twzPJSxhSNf2",
+          "name": "Eduardo IL"
+        },
+        {
+          "id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+          "name": "Johnathan Mcneil"
+        },
+        {
+          "id": "KbktREMv0aWsmWdQpK4fcu9wnok2",
+          "name": "Monkey [Oracle]"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "S4JPuXMZQqNVK3kDSsI00JhJ6Qx1",
+          "name": "Bryce "
+        },
+        {
+          "id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+          "name": "Lillith Schade [SB]"
+        },
+        {
+          "id": "TiFm6o5Sf4YEtg8XTj93x6eXq1Y2",
+          "name": "Carson Hrusovsky"
+        },
+        {
+          "id": "yjYxM96teWXrjakkVOdc3LqfiyA2",
+          "name": "Matt M [North Star]"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Jonathon Slifkin [Oracle]",
+      "winner_id": "M1huGozNnQQnypAlKg44IZOXA533",
+      "players": [
+        {
+          "id": "M1huGozNnQQnypAlKg44IZOXA533",
+          "name": "Jonathon Slifkin [Oracle]"
+        },
+        {
+          "id": "MAC8cwsOigaaAtFZYohxmRi3lxc2",
+          "name": "Joey Spoden "
+        },
+        {
+          "id": "tGzmRILzKagPsv8NeAziehy8Hbn2",
+          "name": "Zadikai [Oracle]"
+        },
+        {
+          "id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+          "name": "Erik Carbonell [Monolith]"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Zachary D Buchmann",
+      "winner_id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+      "players": [
+        {
+          "id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+          "name": "Cory kommer"
+        },
+        {
+          "id": "XOoJpKtLYXOgVSM7g4MRXqdjxQx2",
+          "name": "Noah Rhodes"
+        },
+        {
+          "id": "8EFDwBGbODOaLDVhgSS9nFzV56x2",
+          "name": "Michael Vogt"
+        },
+        {
+          "id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+          "name": "Zachary D Buchmann"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 5,
+      "status": "Completed",
+      "winner": "Kieran Bihler",
+      "winner_id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+      "players": [
+        {
+          "id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+          "name": "Kieran Bihler"
+        },
+        {
+          "id": "b5iyPOrXnZN9eCgJDfugYTxHbfy2",
+          "name": "Colin Hofer"
+        },
+        {
+          "id": "p5HHsBpB0xg7h6R1RAvMEZ0sdPw1",
+          "name": "Don E [HILL]"
+        },
+        {
+          "id": "yTd4bzLeD6cFdZp4Xzp7WtZrrm03",
+          "name": "Daniel Tran"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 6,
+      "status": "Completed",
+      "winner": "Paul Reinen",
+      "winner_id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+      "players": [
+        {
+          "id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+          "name": "Errol a maher"
+        },
+        {
+          "id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+          "name": "Fox"
+        },
+        {
+          "id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+          "name": "Paul Reinen"
+        },
+        {
+          "id": "242sAKgQlNVlR6550m9XdaTUkq63",
+          "name": "Maxwell Hodapp"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 7,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "VmCJzHWvlzVkfJhzRdQnjJjORDi2",
+          "name": "Mark sha"
+        },
+        {
+          "id": "fHDAGXcJj5ZXF6Yihpa0lu5E8kp1",
+          "name": "Dolan Maloney "
+        },
+        {
+          "id": "OkUpr3JXbRSCxdS4FOnPdmDVS3g1",
+          "name": "BITE SIZED | smokes"
+        },
+        {
+          "id": "D97CQDbo7xeOTUc9xdmokMbiCE23",
+          "name": "Corey Roles"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 8,
+      "status": "Completed",
+      "winner": "John Weinhandl",
+      "winner_id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+      "players": [
+        {
+          "id": "HE8FhbGHvIfYmvdRvm7EQs80NMg1",
+          "name": "Aaron Nelson"
+        },
+        {
+          "id": "zCHiUdl2W7ge6PbaCAsVKr8h7Vp1",
+          "name": " [Bad MTG] Legend Thompson"
+        },
+        {
+          "id": "igcvLS37AnSDZQwh6flZbhIHpxJ3",
+          "name": "Cayden Ling"
+        },
+        {
+          "id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+          "name": "John Weinhandl"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 9,
+      "status": "Completed",
+      "winner": "Nathan Cole ",
+      "winner_id": "0yLuWIwYrmYigYJ57ggMkIrl9VU2",
+      "players": [
+        {
+          "id": "yKVWD7OSnSYyFAez93cd8xAT9kf2",
+          "name": "Dan Cole (Kringle)"
+        },
+        {
+          "id": "OHMaO9uqCFS3Zjq6NTFwVJ0TkUW2",
+          "name": "Brad Beck [Oracle]"
+        },
+        {
+          "id": "kACF10BPpXZsYWN0RYEVCLyFN903",
+          "name": "Ashton Brown [MEDCITY]"
+        },
+        {
+          "id": "0yLuWIwYrmYigYJ57ggMkIrl9VU2",
+          "name": "Nathan Cole "
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 10,
+      "status": "Completed",
+      "winner": "Caleb Southerland",
+      "winner_id": "ITX4QvG1wTes2Oq9hQz11InYjMd2",
+      "players": [
+        {
+          "id": "AvZSn5lQycTlbzdjmG9XggoA92H3",
+          "name": "Shaun (Kittii)"
+        },
+        {
+          "id": "aXQ5ZWsa57ecz7571wZCSJwcVKq2",
+          "name": "Russell Forrest"
+        },
+        {
+          "id": "ITX4QvG1wTes2Oq9hQz11InYjMd2",
+          "name": "Caleb Southerland"
+        },
+        {
+          "id": "6rVtEzfqshSIUGOq2QKTnZf580y1",
+          "name": "Matt H [MEDCITY]"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 11,
+      "status": "Completed",
+      "winner": "Wilson Potts [HILL]",
+      "winner_id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+      "players": [
+        {
+          "id": "HZkOsJ12wuMwgyqcigMGeAeusOp2",
+          "name": "Wayne Gubka [HILL]"
+        },
+        {
+          "id": "KMWK5uwARjWbe8nsJLrGxh2t44A3",
+          "name": "Tye Kuhn"
+        },
+        {
+          "id": "2iJirXDsu5RRfR0RMhZ8Vc2S9M03",
+          "name": "Tavyn DeBold [TRUKE]"
+        },
+        {
+          "id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+          "name": "Wilson Potts [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 12,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "lwMJ9CcwChVNHMwAYnaRcQmdjeP2",
+          "name": "Basil"
+        },
+        {
+          "id": "WX1UryAdeLW1D5kaz87PPmEMNU23",
+          "name": "Cameron Peterson"
+        },
+        {
+          "id": "EBlxbb2eX3ZifFSRmRJozEPGdew1",
+          "name": "Will Harms"
+        },
+        {
+          "id": "Q8Qmf0bQ1bf4i4H6U3R6v4wUOf43",
+          "name": "James McFarland"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 13,
+      "status": "Completed",
+      "winner": "Samuel Falk",
+      "winner_id": "Uvq1ghjKr3e7pNJNF27VK2TvUOq1",
+      "players": [
+        {
+          "id": "Ei16fXtgvBe1O8xf1kNdXp0WvUj2",
+          "name": "Dahlton"
+        },
+        {
+          "id": "uWvjNcZGwzMNAKURSlMaPoFK2RA2",
+          "name": "Brock Hanson "
+        },
+        {
+          "id": "Uvq1ghjKr3e7pNJNF27VK2TvUOq1",
+          "name": "Samuel Falk"
+        },
+        {
+          "id": "GDmwZakOJpfcKdgZJMuUq8C06qK2",
+          "name": "Michael Bennett [TRUKE]"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 14,
+      "status": "Completed",
+      "winner": "Booster Vet [HILL]",
+      "winner_id": "K3ISChOtTDWTFhfabhW48SDJJns1",
+      "players": [
+        {
+          "id": "K3ISChOtTDWTFhfabhW48SDJJns1",
+          "name": "Booster Vet [HILL]"
+        },
+        {
+          "id": "drXkmqXjOXd5dZ4C4SPzmjD9w8m2",
+          "name": "Quintin Meyer"
+        },
+        {
+          "id": "Fu9MPNXQ68OnMB5dwiAeDnMxQrM2",
+          "name": "Ethan H"
+        },
+        {
+          "id": "QzLBJPxY6yYoU1ZsBG0qnDs9OcQ2",
+          "name": "Kregen [HILL]"
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "table": 15,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "iBENdEa9sphYQnaIqEjbDpeYgqH3",
+          "name": "Carter Cole"
+        },
+        {
+          "id": "HjLhWk8GEBNMcZTq7ip0C2B17l32",
+          "name": "Pedro Ibarra"
+        },
+        {
+          "id": "Nt9AEwZ8NxUldUePISxzms0F4wA3",
+          "name": "Matthew Rosendahl [TRUKE]"
+        },
+        {
+          "id": "h4Sy9xBITzW60P1uFXgw8PTdH5I3",
+          "name": "Joe Blake "
+        }
+      ]
+    },
+    {
+      "round": "Top 16",
+      "table": 1,
+      "status": "Completed",
+      "winner": "Jonathon Slifkin [Oracle]",
+      "winner_id": "M1huGozNnQQnypAlKg44IZOXA533",
+      "players": [
+        {
+          "id": "M1huGozNnQQnypAlKg44IZOXA533",
+          "name": "Jonathon Slifkin [Oracle]"
+        },
+        {
+          "id": "L8IKd9aED7TUu0YQpOM2Yc8I7m63",
+          "name": "Johnathan Mcneil"
+        },
+        {
+          "id": "2uJQSV5OJBUUKNRZqAD6CAoQWyH3",
+          "name": "Paul Reinen"
+        },
+        {
+          "id": "0yLuWIwYrmYigYJ57ggMkIrl9VU2",
+          "name": "Nathan Cole "
+        }
+      ]
+    },
+    {
+      "round": "Top 16",
+      "table": 2,
+      "status": "Completed",
+      "winner": "Lillith Schade [SB]",
+      "winner_id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+      "players": [
+        {
+          "id": "zblxopjPJ5c1LTheqAQzhFmJyLH3",
+          "name": "Kieran Bihler"
+        },
+        {
+          "id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+          "name": "Lillith Schade [SB]"
+        },
+        {
+          "id": "Ld1iAEcpfnVRbsDxsO0rOvs8rUo1",
+          "name": "Cory kommer"
+        },
+        {
+          "id": "edmzo6dPanM6KlDZMK2OjaRgBq52",
+          "name": "Fox"
+        }
+      ]
+    },
+    {
+      "round": "Top 16",
+      "table": 3,
+      "status": "Completed",
+      "winner": "Erik Carbonell [Monolith]",
+      "winner_id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+      "players": [
+        {
+          "id": "NArmqlsHcoS5mgL1wE7DysDlrb93",
+          "name": "Zachary D Buchmann"
+        },
+        {
+          "id": "ZxTkiFIMccOulB4Es9CtIXUUxo03",
+          "name": "John Weinhandl"
+        },
+        {
+          "id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+          "name": "Erik Carbonell [Monolith]"
+        },
+        {
+          "id": "eWlWJrJ9MHdxWLG2bActuWbdmqi2",
+          "name": "Errol a maher"
+        }
+      ]
+    },
+    {
+      "round": "Top 16",
+      "table": 4,
+      "status": "Completed",
+      "winner": "Hunter Mccaffrey[MEDCITY]",
+      "winner_id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+      "players": [
+        {
+          "id": "yjYxM96teWXrjakkVOdc3LqfiyA2",
+          "name": "Matt M [North Star]"
+        },
+        {
+          "id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+          "name": "Hunter Mccaffrey[MEDCITY]"
+        },
+        {
+          "id": "PECCvLvX71OYZmX8twzPJSxhSNf2",
+          "name": "Eduardo IL"
+        },
+        {
+          "id": "CMxxHxW9PgMqIfWKstbwjCjY6O53",
+          "name": "Wilson Potts [HILL]"
+        }
+      ]
+    },
+    {
+      "round": "Top 4",
+      "table": 1,
+      "status": "Completed",
+      "winner": "Erik Carbonell [Monolith]",
+      "winner_id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+      "players": [
+        {
+          "id": "M1huGozNnQQnypAlKg44IZOXA533",
+          "name": "Jonathon Slifkin [Oracle]"
+        },
+        {
+          "id": "zHsZOU9BEtUHoygLvc9vt5F2CtG3",
+          "name": "Hunter Mccaffrey[MEDCITY]"
+        },
+        {
+          "id": "zXNQU0TFZzMAmpQPjL2ijpnTZYt2",
+          "name": "Lillith Schade [SB]"
+        },
+        {
+          "id": "k5lD1A6QZUhPJ6llNHXINhhZyXf1",
+          "name": "Erik Carbonell [Monolith]"
+        }
+      ]
+    }
+  ]
+}
