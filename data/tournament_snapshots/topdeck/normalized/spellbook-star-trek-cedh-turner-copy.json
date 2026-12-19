@@ -1,0 +1,815 @@
+{
+  "schema_version": 1,
+  "source": "topdeck.gg",
+  "attribution": {
+    "name": "TopDeck.gg",
+    "url": "https://topdeck.gg"
+  },
+  "pulled_at": "2026-12-19T21:39:47.676122Z",
+  "content_hash": "f237cb4fbb3e4caebbdfd24e462bc25ae0fc8c232bdc7cfcd55245fccf65aee8",
+  "tid": "spellbook-star-trek-cedh-turner-copy",
+  "name": "Spellbook Star Trek CEDH Turner (Copy)",
+  "game": "Magic: The Gathering",
+  "format": "EDH",
+  "start_date_unix": 1797678000,
+  "start_date_utc": "2026-12-19T11:00:00Z",
+  "swiss_rounds": 4,
+  "top_cut_size": 10,
+  "event_data": {
+    "lat": 52.623928,
+    "lng": 10.084616,
+    "city": "Celle",
+    "state": "Niedersachsen",
+    "country": "Germany",
+    "address": "Mauernstraße 19, 29221 Celle, Deutschland"
+  },
+  "field_size": 16,
+  "decklist_coverage": {
+    "submitted": 7,
+    "structured": 7,
+    "total": 16
+  },
+  "entries": [
+    {
+      "standing": 1,
+      "player_id": "7nr5Lq8LbgidRmYhhMtp",
+      "player_name": "Tom Hillmer",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 1,
+      "wins_bracket": 1,
+      "draws": 3,
+      "losses": 0,
+      "losses_swiss": 0,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": true,
+      "winner": true,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 2,
+      "player_id": "6ZXBjJcbOuUXt8Hw246LXdvtVZ33",
+      "player_name": "Justin",
+      "commanders": [
+        "Kinnan, Bonder Prodigy"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 3,
+      "player_id": "t092FcucUJBFJ4B0bak1",
+      "player_name": "Kasuri",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 1,
+      "wins_bracket": 1,
+      "draws": 3,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 4,
+      "player_id": "Pb2RrbJBBIZsbL2LqcHcQk2UFUa2",
+      "player_name": "Yannick Siegmund",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 2,
+      "wins_swiss": 1,
+      "wins_bracket": 1,
+      "draws": 2,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 5,
+      "player_id": "MpUFBlzwROT9b1UAk3og7jpUMEw2",
+      "player_name": "Martin Niederhausen",
+      "commanders": [
+        "Kinnan, Bonder Prodigy"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 2,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 6,
+      "player_id": "UxHPAucI3Zac7uMXfYUl29P6yKr1",
+      "player_name": "Alice-Lucy Hoffmann",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 7,
+      "player_id": "cAW7LfViwDhPdCWo1hhaW19Z8er1",
+      "player_name": "Patrick Hinsch ",
+      "commanders": [
+        "Kraum, Ludevic's Opus",
+        "Tymna the Weaver"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 8,
+      "player_id": "WTZCSrxIzqTdNmIjqtMkJIRdCfB2",
+      "player_name": "Halbi Deutsch",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 9,
+      "player_id": "4t8ROeTvBCWJmewhQ3q6DuIFPtf2",
+      "player_name": "Jonas Krause",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 1,
+      "losses_swiss": 0,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 10,
+      "player_id": "J1fgrY3niEQSRmp4d7vFa64EQAV2",
+      "player_name": "Markus Kramer",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 11,
+      "player_id": "gMCpdIaxWHRbR29bNEtuwsCpdG13",
+      "player_name": "Hendrik Zohrabian",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 4,
+      "losses": 0,
+      "losses_swiss": 0,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 12,
+      "player_id": "7vclGJ2AlfSfLuAReUEcaAgPftO2",
+      "player_name": "Sascha Becker",
+      "commanders": [
+        "Sisay, Weatherlight Captain"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 13,
+      "player_id": "b31FofbaTAgTHDsWUV1eAJQPGCl2",
+      "player_name": "Philipp Schillgalies ",
+      "commanders": [
+        "Kinnan, Bonder Prodigy"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 3,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 14,
+      "player_id": "f84DcHgOEMej06qfIDbcfE1xlFE3",
+      "player_name": "Julian ",
+      "commanders": [
+        "Winota, Joiner of Forces"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 15,
+      "player_id": "XLhFH9MtMSbyUoAvJe8YmpqFHcu2",
+      "player_name": "Filip Judycki",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 16,
+      "player_id": "K7tbqeexSowVEGudA7Ht",
+      "player_name": "Chris Gronau",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    }
+  ],
+  "pods": [
+    {
+      "round": 1,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "WTZCSrxIzqTdNmIjqtMkJIRdCfB2",
+          "name": "Halbi Deutsch"
+        },
+        {
+          "id": "XLhFH9MtMSbyUoAvJe8YmpqFHcu2",
+          "name": "Filip Judycki"
+        },
+        {
+          "id": "UxHPAucI3Zac7uMXfYUl29P6yKr1",
+          "name": "Alice-Lucy Hoffmann"
+        },
+        {
+          "id": "7nr5Lq8LbgidRmYhhMtp",
+          "name": "Tom Hillmer"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "J1fgrY3niEQSRmp4d7vFa64EQAV2",
+          "name": "Markus Kramer"
+        },
+        {
+          "id": "cAW7LfViwDhPdCWo1hhaW19Z8er1",
+          "name": "Patrick Hinsch "
+        },
+        {
+          "id": "t092FcucUJBFJ4B0bak1",
+          "name": "Kasuri"
+        },
+        {
+          "id": "7vclGJ2AlfSfLuAReUEcaAgPftO2",
+          "name": "Sascha Becker"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Justin",
+      "winner_id": "6ZXBjJcbOuUXt8Hw246LXdvtVZ33",
+      "players": [
+        {
+          "id": "f84DcHgOEMej06qfIDbcfE1xlFE3",
+          "name": "Julian "
+        },
+        {
+          "id": "Pb2RrbJBBIZsbL2LqcHcQk2UFUa2",
+          "name": "Yannick Siegmund"
+        },
+        {
+          "id": "6ZXBjJcbOuUXt8Hw246LXdvtVZ33",
+          "name": "Justin"
+        },
+        {
+          "id": "MpUFBlzwROT9b1UAk3og7jpUMEw2",
+          "name": "Martin Niederhausen"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "4t8ROeTvBCWJmewhQ3q6DuIFPtf2",
+          "name": "Jonas Krause"
+        },
+        {
+          "id": "K7tbqeexSowVEGudA7Ht",
+          "name": "Chris Gronau"
+        },
+        {
+          "id": "gMCpdIaxWHRbR29bNEtuwsCpdG13",
+          "name": "Hendrik Zohrabian"
+        },
+        {
+          "id": "b31FofbaTAgTHDsWUV1eAJQPGCl2",
+          "name": "Philipp Schillgalies "
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "6ZXBjJcbOuUXt8Hw246LXdvtVZ33",
+          "name": "Justin"
+        },
+        {
+          "id": "b31FofbaTAgTHDsWUV1eAJQPGCl2",
+          "name": "Philipp Schillgalies "
+        },
+        {
+          "id": "WTZCSrxIzqTdNmIjqtMkJIRdCfB2",
+          "name": "Halbi Deutsch"
+        },
+        {
+          "id": "J1fgrY3niEQSRmp4d7vFa64EQAV2",
+          "name": "Markus Kramer"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "7vclGJ2AlfSfLuAReUEcaAgPftO2",
+          "name": "Sascha Becker"
+        },
+        {
+          "id": "MpUFBlzwROT9b1UAk3og7jpUMEw2",
+          "name": "Martin Niederhausen"
+        },
+        {
+          "id": "UxHPAucI3Zac7uMXfYUl29P6yKr1",
+          "name": "Alice-Lucy Hoffmann"
+        },
+        {
+          "id": "4t8ROeTvBCWJmewhQ3q6DuIFPtf2",
+          "name": "Jonas Krause"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Kasuri",
+      "winner_id": "t092FcucUJBFJ4B0bak1",
+      "players": [
+        {
+          "id": "K7tbqeexSowVEGudA7Ht",
+          "name": "Chris Gronau"
+        },
+        {
+          "id": "XLhFH9MtMSbyUoAvJe8YmpqFHcu2",
+          "name": "Filip Judycki"
+        },
+        {
+          "id": "t092FcucUJBFJ4B0bak1",
+          "name": "Kasuri"
+        },
+        {
+          "id": "f84DcHgOEMej06qfIDbcfE1xlFE3",
+          "name": "Julian "
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "7nr5Lq8LbgidRmYhhMtp",
+          "name": "Tom Hillmer"
+        },
+        {
+          "id": "gMCpdIaxWHRbR29bNEtuwsCpdG13",
+          "name": "Hendrik Zohrabian"
+        },
+        {
+          "id": "Pb2RrbJBBIZsbL2LqcHcQk2UFUa2",
+          "name": "Yannick Siegmund"
+        },
+        {
+          "id": "cAW7LfViwDhPdCWo1hhaW19Z8er1",
+          "name": "Patrick Hinsch "
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "6ZXBjJcbOuUXt8Hw246LXdvtVZ33",
+          "name": "Justin"
+        },
+        {
+          "id": "UxHPAucI3Zac7uMXfYUl29P6yKr1",
+          "name": "Alice-Lucy Hoffmann"
+        },
+        {
+          "id": "t092FcucUJBFJ4B0bak1",
+          "name": "Kasuri"
+        },
+        {
+          "id": "gMCpdIaxWHRbR29bNEtuwsCpdG13",
+          "name": "Hendrik Zohrabian"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Yannick Siegmund",
+      "winner_id": "Pb2RrbJBBIZsbL2LqcHcQk2UFUa2",
+      "players": [
+        {
+          "id": "XLhFH9MtMSbyUoAvJe8YmpqFHcu2",
+          "name": "Filip Judycki"
+        },
+        {
+          "id": "7vclGJ2AlfSfLuAReUEcaAgPftO2",
+          "name": "Sascha Becker"
+        },
+        {
+          "id": "b31FofbaTAgTHDsWUV1eAJQPGCl2",
+          "name": "Philipp Schillgalies "
+        },
+        {
+          "id": "Pb2RrbJBBIZsbL2LqcHcQk2UFUa2",
+          "name": "Yannick Siegmund"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Tom Hillmer",
+      "winner_id": "7nr5Lq8LbgidRmYhhMtp",
+      "players": [
+        {
+          "id": "K7tbqeexSowVEGudA7Ht",
+          "name": "Chris Gronau"
+        },
+        {
+          "id": "7nr5Lq8LbgidRmYhhMtp",
+          "name": "Tom Hillmer"
+        },
+        {
+          "id": "J1fgrY3niEQSRmp4d7vFa64EQAV2",
+          "name": "Markus Kramer"
+        },
+        {
+          "id": "MpUFBlzwROT9b1UAk3og7jpUMEw2",
+          "name": "Martin Niederhausen"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "cAW7LfViwDhPdCWo1hhaW19Z8er1",
+          "name": "Patrick Hinsch "
+        },
+        {
+          "id": "f84DcHgOEMej06qfIDbcfE1xlFE3",
+          "name": "Julian "
+        },
+        {
+          "id": "4t8ROeTvBCWJmewhQ3q6DuIFPtf2",
+          "name": "Jonas Krause"
+        },
+        {
+          "id": "WTZCSrxIzqTdNmIjqtMkJIRdCfB2",
+          "name": "Halbi Deutsch"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "t092FcucUJBFJ4B0bak1",
+          "name": "Kasuri"
+        },
+        {
+          "id": "Pb2RrbJBBIZsbL2LqcHcQk2UFUa2",
+          "name": "Yannick Siegmund"
+        },
+        {
+          "id": "6ZXBjJcbOuUXt8Hw246LXdvtVZ33",
+          "name": "Justin"
+        },
+        {
+          "id": "7nr5Lq8LbgidRmYhhMtp",
+          "name": "Tom Hillmer"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "UxHPAucI3Zac7uMXfYUl29P6yKr1",
+          "name": "Alice-Lucy Hoffmann"
+        },
+        {
+          "id": "4t8ROeTvBCWJmewhQ3q6DuIFPtf2",
+          "name": "Jonas Krause"
+        },
+        {
+          "id": "WTZCSrxIzqTdNmIjqtMkJIRdCfB2",
+          "name": "Halbi Deutsch"
+        },
+        {
+          "id": "cAW7LfViwDhPdCWo1hhaW19Z8er1",
+          "name": "Patrick Hinsch "
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "7vclGJ2AlfSfLuAReUEcaAgPftO2",
+          "name": "Sascha Becker"
+        },
+        {
+          "id": "b31FofbaTAgTHDsWUV1eAJQPGCl2",
+          "name": "Philipp Schillgalies "
+        },
+        {
+          "id": "gMCpdIaxWHRbR29bNEtuwsCpdG13",
+          "name": "Hendrik Zohrabian"
+        },
+        {
+          "id": "J1fgrY3niEQSRmp4d7vFa64EQAV2",
+          "name": "Markus Kramer"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Martin Niederhausen",
+      "winner_id": "MpUFBlzwROT9b1UAk3og7jpUMEw2",
+      "players": [
+        {
+          "id": "MpUFBlzwROT9b1UAk3og7jpUMEw2",
+          "name": "Martin Niederhausen"
+        },
+        {
+          "id": "f84DcHgOEMej06qfIDbcfE1xlFE3",
+          "name": "Julian "
+        },
+        {
+          "id": "XLhFH9MtMSbyUoAvJe8YmpqFHcu2",
+          "name": "Filip Judycki"
+        },
+        {
+          "id": "K7tbqeexSowVEGudA7Ht",
+          "name": "Chris Gronau"
+        }
+      ]
+    },
+    {
+      "round": "Top 10",
+      "table": 1,
+      "status": "Completed",
+      "winner": "Kasuri",
+      "winner_id": "t092FcucUJBFJ4B0bak1",
+      "players": [
+        {
+          "id": "t092FcucUJBFJ4B0bak1",
+          "name": "Kasuri"
+        },
+        {
+          "id": "UxHPAucI3Zac7uMXfYUl29P6yKr1",
+          "name": "Alice-Lucy Hoffmann"
+        },
+        {
+          "id": "cAW7LfViwDhPdCWo1hhaW19Z8er1",
+          "name": "Patrick Hinsch "
+        },
+        {
+          "id": "J1fgrY3niEQSRmp4d7vFa64EQAV2",
+          "name": "Markus Kramer"
+        }
+      ]
+    },
+    {
+      "round": "Top 10",
+      "table": 2,
+      "status": "Completed",
+      "winner": "Yannick Siegmund",
+      "winner_id": "Pb2RrbJBBIZsbL2LqcHcQk2UFUa2",
+      "players": [
+        {
+          "id": "Pb2RrbJBBIZsbL2LqcHcQk2UFUa2",
+          "name": "Yannick Siegmund"
+        },
+        {
+          "id": "MpUFBlzwROT9b1UAk3og7jpUMEw2",
+          "name": "Martin Niederhausen"
+        },
+        {
+          "id": "WTZCSrxIzqTdNmIjqtMkJIRdCfB2",
+          "name": "Halbi Deutsch"
+        },
+        {
+          "id": "4t8ROeTvBCWJmewhQ3q6DuIFPtf2",
+          "name": "Jonas Krause"
+        }
+      ]
+    },
+    {
+      "round": "Top 4",
+      "table": 1,
+      "status": "Completed",
+      "winner": "Tom Hillmer",
+      "winner_id": "7nr5Lq8LbgidRmYhhMtp",
+      "players": [
+        {
+          "id": "6ZXBjJcbOuUXt8Hw246LXdvtVZ33",
+          "name": "Justin"
+        },
+        {
+          "id": "7nr5Lq8LbgidRmYhhMtp",
+          "name": "Tom Hillmer"
+        },
+        {
+          "id": "t092FcucUJBFJ4B0bak1",
+          "name": "Kasuri"
+        },
+        {
+          "id": "Pb2RrbJBBIZsbL2LqcHcQk2UFUa2",
+          "name": "Yannick Siegmund"
+        }
+      ]
+    }
+  ]
+}

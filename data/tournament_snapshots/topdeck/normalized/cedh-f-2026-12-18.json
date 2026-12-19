@@ -1,0 +1,728 @@
+{
+  "schema_version": 1,
+  "source": "topdeck.gg",
+  "attribution": {
+    "name": "TopDeck.gg",
+    "url": "https://topdeck.gg"
+  },
+  "pulled_at": "2026-12-19T21:39:47.676122Z",
+  "content_hash": "44f75462261ba26dd7a95f3317828c41e978d78c1ff3e4e0700f7c921972301b",
+  "tid": "cedh-f-2026-12-18",
+  "name": "cEDH FNM",
+  "game": "Magic: The Gathering",
+  "format": "EDH",
+  "start_date_unix": 1797642000,
+  "start_date_utc": "2026-12-19T01:00:00Z",
+  "swiss_rounds": 4,
+  "top_cut_size": 4,
+  "event_data": {
+    "lat": 36.598487,
+    "lng": -87.420358,
+    "city": "Clarksville",
+    "state": "Tennessee",
+    "country": "United States",
+    "address": "2051 Fort Campbell Blvd, Clarksville, TN 37042, USA"
+  },
+  "field_size": 16,
+  "decklist_coverage": {
+    "submitted": 2,
+    "structured": 2,
+    "total": 16
+  },
+  "entries": [
+    {
+      "standing": 1,
+      "player_id": "osQotAvIkAXuC3Tawj0bYEKMfdh1",
+      "player_name": "Christian Brunner",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 1,
+      "wins_bracket": 1,
+      "draws": 2,
+      "losses": 1,
+      "losses_swiss": 1,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": true,
+      "winner": true,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 2,
+      "player_id": "3FJHjSqsxIRXEsG7dRdIz5K44rB2",
+      "player_name": "[INFINITY] Eli ",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 3,
+      "player_id": "DiT0zzZvyFQ7eh6vAEQlyF5mbqY2",
+      "player_name": "Clayton Taylor",
+      "commanders": [],
+      "wins": 2,
+      "wins_swiss": 2,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 1,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 4,
+      "player_id": "OLMoExpTE6h7g8s5GtxIybtO7mq2",
+      "player_name": "Rafael Mendez ",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 2,
+      "losses_bracket": 1,
+      "byes": 0,
+      "top_cut": true,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 5,
+      "player_id": "tyzYtqlEnERmmcU9vSJGHHgydtY2",
+      "player_name": "John Tyler Biemesderfer",
+      "commanders": [
+        "Sisay, Weatherlight Captain"
+      ],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    },
+    {
+      "standing": 6,
+      "player_id": "ylhYYtTJLHWJ7ukOEkCUrxgnLvG2",
+      "player_name": "Cayden Billings",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 7,
+      "player_id": "ky8S6ZdhruN76AdzTJjJGV4XYvo1",
+      "player_name": "[INFINITY] Cory",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 8,
+      "player_id": "QmO2gpBfFbMjXuZeO29tBZCURAK2",
+      "player_name": "[INFINITY]Gary Lowther",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 9,
+      "player_id": "35gG2IeZziRLPGw8rfb8xPpf1fA3",
+      "player_name": "[INFINITY] Weston",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 10,
+      "player_id": "3Y8ijMQcYdPA7YaEYjLSVrIMtKO2",
+      "player_name": "Scott Phillips",
+      "commanders": [],
+      "wins": 1,
+      "wins_swiss": 1,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 11,
+      "player_id": "z2JmIuDRRQWsdtRpkIUlyGpLjji2",
+      "player_name": "Jon Martis",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 12,
+      "player_id": "WLPYAdCNnzb4nZMVrDIX1Ktilj43",
+      "player_name": "Ed Molloy",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 13,
+      "player_id": "ROsLVv0oa0Xevw0md7QgYNfY2Mz2",
+      "player_name": "Francisco Gonzalez Lima ",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 2,
+      "losses_swiss": 2,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 14,
+      "player_id": "1vVHN1PPZ7aCvp7rcv5CFQm9pLQ2",
+      "player_name": "Roger",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 1,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 15,
+      "player_id": "FxYLq8kUWmbYwhhzZCgPNWPdg333",
+      "player_name": "Korbin Gabiola",
+      "commanders": [],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": false,
+      "structured_deck_present": false
+    },
+    {
+      "standing": 16,
+      "player_id": "kbusT1U0E8XcuXHjxlboU0rWYpN2",
+      "player_name": "Michael Krisle",
+      "commanders": [
+        "Captain Sisay"
+      ],
+      "wins": 0,
+      "wins_swiss": 0,
+      "wins_bracket": 0,
+      "draws": 0,
+      "losses": 3,
+      "losses_swiss": 3,
+      "losses_bracket": 0,
+      "byes": 0,
+      "top_cut": false,
+      "winner": false,
+      "decklist_present": true,
+      "structured_deck_present": true
+    }
+  ],
+  "pods": [
+    {
+      "round": 1,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Christian Brunner",
+      "winner_id": "osQotAvIkAXuC3Tawj0bYEKMfdh1",
+      "players": [
+        {
+          "id": "osQotAvIkAXuC3Tawj0bYEKMfdh1",
+          "name": "Christian Brunner"
+        },
+        {
+          "id": "kbusT1U0E8XcuXHjxlboU0rWYpN2",
+          "name": "Michael Krisle"
+        },
+        {
+          "id": "1vVHN1PPZ7aCvp7rcv5CFQm9pLQ2",
+          "name": "Roger"
+        },
+        {
+          "id": "z2JmIuDRRQWsdtRpkIUlyGpLjji2",
+          "name": "Jon Martis"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Rafael Mendez ",
+      "winner_id": "OLMoExpTE6h7g8s5GtxIybtO7mq2",
+      "players": [
+        {
+          "id": "35gG2IeZziRLPGw8rfb8xPpf1fA3",
+          "name": "[INFINITY] Weston"
+        },
+        {
+          "id": "tyzYtqlEnERmmcU9vSJGHHgydtY2",
+          "name": "John Tyler Biemesderfer"
+        },
+        {
+          "id": "ky8S6ZdhruN76AdzTJjJGV4XYvo1",
+          "name": "[INFINITY] Cory"
+        },
+        {
+          "id": "OLMoExpTE6h7g8s5GtxIybtO7mq2",
+          "name": "Rafael Mendez "
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Clayton Taylor",
+      "winner_id": "DiT0zzZvyFQ7eh6vAEQlyF5mbqY2",
+      "players": [
+        {
+          "id": "DiT0zzZvyFQ7eh6vAEQlyF5mbqY2",
+          "name": "Clayton Taylor"
+        },
+        {
+          "id": "ROsLVv0oa0Xevw0md7QgYNfY2Mz2",
+          "name": "Francisco Gonzalez Lima "
+        },
+        {
+          "id": "3Y8ijMQcYdPA7YaEYjLSVrIMtKO2",
+          "name": "Scott Phillips"
+        },
+        {
+          "id": "QmO2gpBfFbMjXuZeO29tBZCURAK2",
+          "name": "[INFINITY]Gary Lowther"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "table": 4,
+      "status": "Completed",
+      "winner": "[INFINITY] Eli ",
+      "winner_id": "3FJHjSqsxIRXEsG7dRdIz5K44rB2",
+      "players": [
+        {
+          "id": "FxYLq8kUWmbYwhhzZCgPNWPdg333",
+          "name": "Korbin Gabiola"
+        },
+        {
+          "id": "ylhYYtTJLHWJ7ukOEkCUrxgnLvG2",
+          "name": "Cayden Billings"
+        },
+        {
+          "id": "WLPYAdCNnzb4nZMVrDIX1Ktilj43",
+          "name": "Ed Molloy"
+        },
+        {
+          "id": "3FJHjSqsxIRXEsG7dRdIz5K44rB2",
+          "name": "[INFINITY] Eli "
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "osQotAvIkAXuC3Tawj0bYEKMfdh1",
+          "name": "Christian Brunner"
+        },
+        {
+          "id": "3FJHjSqsxIRXEsG7dRdIz5K44rB2",
+          "name": "[INFINITY] Eli "
+        },
+        {
+          "id": "OLMoExpTE6h7g8s5GtxIybtO7mq2",
+          "name": "Rafael Mendez "
+        },
+        {
+          "id": "DiT0zzZvyFQ7eh6vAEQlyF5mbqY2",
+          "name": "Clayton Taylor"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Scott Phillips",
+      "winner_id": "3Y8ijMQcYdPA7YaEYjLSVrIMtKO2",
+      "players": [
+        {
+          "id": "3Y8ijMQcYdPA7YaEYjLSVrIMtKO2",
+          "name": "Scott Phillips"
+        },
+        {
+          "id": "kbusT1U0E8XcuXHjxlboU0rWYpN2",
+          "name": "Michael Krisle"
+        },
+        {
+          "id": "WLPYAdCNnzb4nZMVrDIX1Ktilj43",
+          "name": "Ed Molloy"
+        },
+        {
+          "id": "35gG2IeZziRLPGw8rfb8xPpf1fA3",
+          "name": "[INFINITY] Weston"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 3,
+      "status": "Completed",
+      "winner": "John Tyler Biemesderfer",
+      "winner_id": "tyzYtqlEnERmmcU9vSJGHHgydtY2",
+      "players": [
+        {
+          "id": "QmO2gpBfFbMjXuZeO29tBZCURAK2",
+          "name": "[INFINITY]Gary Lowther"
+        },
+        {
+          "id": "ylhYYtTJLHWJ7ukOEkCUrxgnLvG2",
+          "name": "Cayden Billings"
+        },
+        {
+          "id": "z2JmIuDRRQWsdtRpkIUlyGpLjji2",
+          "name": "Jon Martis"
+        },
+        {
+          "id": "tyzYtqlEnERmmcU9vSJGHHgydtY2",
+          "name": "John Tyler Biemesderfer"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "table": 4,
+      "status": "Completed",
+      "winner": "[INFINITY] Cory",
+      "winner_id": "ky8S6ZdhruN76AdzTJjJGV4XYvo1",
+      "players": [
+        {
+          "id": "ky8S6ZdhruN76AdzTJjJGV4XYvo1",
+          "name": "[INFINITY] Cory"
+        },
+        {
+          "id": "1vVHN1PPZ7aCvp7rcv5CFQm9pLQ2",
+          "name": "Roger"
+        },
+        {
+          "id": "ROsLVv0oa0Xevw0md7QgYNfY2Mz2",
+          "name": "Francisco Gonzalez Lima "
+        },
+        {
+          "id": "FxYLq8kUWmbYwhhzZCgPNWPdg333",
+          "name": "Korbin Gabiola"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 1,
+      "status": "Completed",
+      "winner": "Cayden Billings",
+      "winner_id": "ylhYYtTJLHWJ7ukOEkCUrxgnLvG2",
+      "players": [
+        {
+          "id": "1vVHN1PPZ7aCvp7rcv5CFQm9pLQ2",
+          "name": "Roger"
+        },
+        {
+          "id": "OLMoExpTE6h7g8s5GtxIybtO7mq2",
+          "name": "Rafael Mendez "
+        },
+        {
+          "id": "ylhYYtTJLHWJ7ukOEkCUrxgnLvG2",
+          "name": "Cayden Billings"
+        },
+        {
+          "id": "3Y8ijMQcYdPA7YaEYjLSVrIMtKO2",
+          "name": "Scott Phillips"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 2,
+      "status": "Completed",
+      "winner": "[INFINITY]Gary Lowther",
+      "winner_id": "QmO2gpBfFbMjXuZeO29tBZCURAK2",
+      "players": [
+        {
+          "id": "QmO2gpBfFbMjXuZeO29tBZCURAK2",
+          "name": "[INFINITY]Gary Lowther"
+        },
+        {
+          "id": "3FJHjSqsxIRXEsG7dRdIz5K44rB2",
+          "name": "[INFINITY] Eli "
+        },
+        {
+          "id": "ky8S6ZdhruN76AdzTJjJGV4XYvo1",
+          "name": "[INFINITY] Cory"
+        },
+        {
+          "id": "kbusT1U0E8XcuXHjxlboU0rWYpN2",
+          "name": "Michael Krisle"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 3,
+      "status": "Completed",
+      "winner": "[INFINITY] Weston",
+      "winner_id": "35gG2IeZziRLPGw8rfb8xPpf1fA3",
+      "players": [
+        {
+          "id": "z2JmIuDRRQWsdtRpkIUlyGpLjji2",
+          "name": "Jon Martis"
+        },
+        {
+          "id": "DiT0zzZvyFQ7eh6vAEQlyF5mbqY2",
+          "name": "Clayton Taylor"
+        },
+        {
+          "id": "FxYLq8kUWmbYwhhzZCgPNWPdg333",
+          "name": "Korbin Gabiola"
+        },
+        {
+          "id": "35gG2IeZziRLPGw8rfb8xPpf1fA3",
+          "name": "[INFINITY] Weston"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "table": 4,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "WLPYAdCNnzb4nZMVrDIX1Ktilj43",
+          "name": "Ed Molloy"
+        },
+        {
+          "id": "tyzYtqlEnERmmcU9vSJGHHgydtY2",
+          "name": "John Tyler Biemesderfer"
+        },
+        {
+          "id": "ROsLVv0oa0Xevw0md7QgYNfY2Mz2",
+          "name": "Francisco Gonzalez Lima "
+        },
+        {
+          "id": "osQotAvIkAXuC3Tawj0bYEKMfdh1",
+          "name": "Christian Brunner"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 1,
+      "status": "Completed",
+      "winner": "[INFINITY] Eli ",
+      "winner_id": "3FJHjSqsxIRXEsG7dRdIz5K44rB2",
+      "players": [
+        {
+          "id": "OLMoExpTE6h7g8s5GtxIybtO7mq2",
+          "name": "Rafael Mendez "
+        },
+        {
+          "id": "3FJHjSqsxIRXEsG7dRdIz5K44rB2",
+          "name": "[INFINITY] Eli "
+        },
+        {
+          "id": "osQotAvIkAXuC3Tawj0bYEKMfdh1",
+          "name": "Christian Brunner"
+        },
+        {
+          "id": "tyzYtqlEnERmmcU9vSJGHHgydtY2",
+          "name": "John Tyler Biemesderfer"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 2,
+      "status": "Completed",
+      "winner": "Clayton Taylor",
+      "winner_id": "DiT0zzZvyFQ7eh6vAEQlyF5mbqY2",
+      "players": [
+        {
+          "id": "35gG2IeZziRLPGw8rfb8xPpf1fA3",
+          "name": "[INFINITY] Weston"
+        },
+        {
+          "id": "DiT0zzZvyFQ7eh6vAEQlyF5mbqY2",
+          "name": "Clayton Taylor"
+        },
+        {
+          "id": "3Y8ijMQcYdPA7YaEYjLSVrIMtKO2",
+          "name": "Scott Phillips"
+        },
+        {
+          "id": "QmO2gpBfFbMjXuZeO29tBZCURAK2",
+          "name": "[INFINITY]Gary Lowther"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "table": 3,
+      "status": "Completed",
+      "winner": "Draw",
+      "winner_id": "Draw",
+      "players": [
+        {
+          "id": "z2JmIuDRRQWsdtRpkIUlyGpLjji2",
+          "name": "Jon Martis"
+        },
+        {
+          "id": "ylhYYtTJLHWJ7ukOEkCUrxgnLvG2",
+          "name": "Cayden Billings"
+        },
+        {
+          "id": "1vVHN1PPZ7aCvp7rcv5CFQm9pLQ2",
+          "name": "Roger"
+        },
+        {
+          "id": "ky8S6ZdhruN76AdzTJjJGV4XYvo1",
+          "name": "[INFINITY] Cory"
+        }
+      ]
+    },
+    {
+      "round": "Top 4",
+      "table": 1,
+      "status": "Completed",
+      "winner": "Christian Brunner",
+      "winner_id": "osQotAvIkAXuC3Tawj0bYEKMfdh1",
+      "players": [
+        {
+          "id": "3FJHjSqsxIRXEsG7dRdIz5K44rB2",
+          "name": "[INFINITY] Eli "
+        },
+        {
+          "id": "DiT0zzZvyFQ7eh6vAEQlyF5mbqY2",
+          "name": "Clayton Taylor"
+        },
+        {
+          "id": "osQotAvIkAXuC3Tawj0bYEKMfdh1",
+          "name": "Christian Brunner"
+        },
+        {
+          "id": "OLMoExpTE6h7g8s5GtxIybtO7mq2",
+          "name": "Rafael Mendez "
+        }
+      ]
+    }
+  ]
+}
