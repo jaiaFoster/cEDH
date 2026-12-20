@@ -1,0 +1,70 @@
+{
+  "anchor_moxfield_id": "nbsm-nQqKUKZ3OSD8RdL2Q",
+  "base_repository_commit": "e8cc4f763c9daf63d4225d254623fed0644f98a2",
+  "bootstrap_seed": 20261220,
+  "bootstrap_trials": 2000,
+  "broad_threshold": 0.7,
+  "commander_id": 16,
+  "dataset_path": "data/tournament_snapshots/tnt_slop_2026-12-20",
+  "deck_dataset_path": "data/decklists/tnt_slop_2026-12-20",
+  "end": "2026-12-20",
+  "exclude_event_regex": "\\b(?:casual|precon|budget|pauper|test|practice)\\b|bracket\\s*[1-4]\\b",
+  "focus_cards": [
+    "Survival of the Fittest",
+    "Notion Thief",
+    "Commandeer",
+    "Heartwood Storyteller",
+    "Flare of Denial",
+    "Delighted Halfling",
+    "Into the Flood Maw",
+    "Deathrite Shaman",
+    "Force of Vigor",
+    "King T'Challa // Black Panther, Hope Enduring",
+    "Faerie Mastermind",
+    "Endurance",
+    "Daze"
+  ],
+  "min_players": 32,
+  "personal_current_path": "data/deck_sources/moxfield/glacial-factory/current.json",
+  "personal_moxfield_id": "5YmiAS0ZqnKhDrlsb9TSMg",
+  "personal_snapshot": "data/deck_sources/moxfield/glacial-factory/history/2026-12-18_609eadb71976.json",
+  "personal_snapshot_sha256": "ed7a1b37c9d6722be1a20eb55aad15cea54bc144bea2324edc8c1a767300720b",
+  "results_path": "results/metagame/tnt_slop_2026-12-20",
+  "schema_version": 1,
+  "signature_packages": {
+    "compact_wins": [
+      "Hazel's Brewmaster",
+      "Devoted Druid",
+      "Gleaming Splendor",
+      "Finale of Devastation"
+    ],
+    "engine_replication": [
+      "Copy Enchantment",
+      "Mirrormade",
+      "Clever Impersonator",
+      "Mockingbird"
+    ],
+    "flash_development": [
+      "High Fae Trickster",
+      "Borne Upon a Wind",
+      "Emergence Zone",
+      "Teferi, Mage of Zhalfir"
+    ],
+    "reactive_interaction": [
+      "Misdirection",
+      "Subtlety",
+      "Dispel",
+      "Snapback"
+    ],
+    "resource_appropriation": [
+      "Gilded Drake",
+      "Volatile Stormdrake",
+      "Commandeer"
+    ]
+  },
+  "start": "2026-06-20",
+  "strict_threshold": 0.77,
+  "target_unique_broad": 100,
+  "task": "TNT-SLOP-001",
+  "ubiquitous_staple_threshold": 0.9
+}

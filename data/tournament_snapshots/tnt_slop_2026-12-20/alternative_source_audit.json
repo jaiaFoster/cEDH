@@ -1,0 +1,68 @@
+[
+  {
+    "admission": "not admitted",
+    "error": "{'url': 'https://topdeck.gg/deck/summer-classic-3/mf8RjdotXVTyUOXG5IenUp8DPFs1', 'status': 403, 'retrieved_at': '2026-12-20T19:21:26.200648Z', 'reason': 'HTTP Error 403: Forbidden'}",
+    "provider": "topdeck_public",
+    "url": "https://topdeck.gg/deck/summer-classic-3/mf8RjdotXVTyUOXG5IenUp8DPFs1"
+  },
+  {
+    "provider": "spellbinder_robots",
+    "retrieval": {
+      "bytes": 10836,
+      "content_type": "text/plain; charset=utf-8",
+      "file": "bodies/d4545ac4a8259dfe88cfbee53b53ae68d824e7c6e0ff7180f610380f874caf05.gz",
+      "method": "GET",
+      "retrieved_at": "2026-12-20T19:21:26.360501Z",
+      "sha256": "d4545ac4a8259dfe88cfbee53b53ae68d824e7c6e0ff7180f610380f874caf05",
+      "status": 200,
+      "url": "https://www.spellbinder.gg/robots.txt"
+    },
+    "status": 200,
+    "url": "https://www.spellbinder.gg/robots.txt"
+  },
+  {
+    "admission": "not admitted",
+    "error": "{'url': 'https://www.spellbinder.gg/events/summer-classic-3', 'status': 429, 'retrieved_at': '2026-12-20T19:21:34.724397Z', 'reason': 'HTTP Error 429: Too Many Requests'}",
+    "provider": "spellbinder_event",
+    "url": "https://www.spellbinder.gg/events/summer-classic-3"
+  },
+  {
+    "provider": "mtgcontent_robots",
+    "retrieval": {
+      "bytes": 2858,
+      "content_type": "text/plain; charset=utf-8",
+      "file": "bodies/578cdfc3a72c876c01cdb7feaa17e4f1cdf642f95071fb2578c6b2dd852b7b1d.gz",
+      "method": "GET",
+      "retrieved_at": "2026-12-20T19:21:35.113761Z",
+      "sha256": "578cdfc3a72c876c01cdb7feaa17e4f1cdf642f95071fb2578c6b2dd852b7b1d",
+      "status": 200,
+      "url": "https://www.mtgcontent.com/robots.txt"
+    },
+    "status": 200,
+    "url": "https://www.mtgcontent.com/robots.txt"
+  },
+  {
+    "admission": "not admitted: latest-player lookup alone cannot establish this missing July registration",
+    "provider": "mtgcontent_documented_api",
+    "retrieval": {
+      "bytes": 8802,
+      "content_type": "application/json",
+      "file": "bodies/13407746140e5892a000e4e6164f7d061e533642ae1910ea1ddbe75a95925358.gz",
+      "method": "GET",
+      "retrieved_at": "2026-12-20T19:21:45.598394Z",
+      "sha256": "13407746140e5892a000e4e6164f7d061e533642ae1910ea1ddbe75a95925358",
+      "status": 200,
+      "url": "https://www.mtgcontent.com/api/decklists/latest?player=Abhi+Sharma+%5BMonolith%5D&format=cedh"
+    },
+    "returned_metadata": {
+      "archetype": "Nick Fury, Agent of S.H.I.E.L.D.",
+      "deckUrl": "https://mtgcontent.com/decks/cmwnbpdjx1w0dp36fizgc64nc",
+      "eventDate": "2026-11-15T12:00:00.000Z",
+      "eventName": "1K+ - TGE Silver cEDH @ Total Gaming Experience (Chillicothe, OH)",
+      "player": null,
+      "sourceUrl": "mtgtop8:cedh:deck:913334"
+    },
+    "status": 200,
+    "url": "https://www.mtgcontent.com/api/decklists/latest?player=Abhi+Sharma+%5BMonolith%5D&format=cedh"
+  }
+]

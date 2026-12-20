@@ -1,0 +1,114 @@
+{
+  "anchor_hash": "d56a0cc5b9d2235b3f372ed35433999b4c6b8527631e18eb67b547ce8bb55bce",
+  "attribution": [
+    {
+      "name": "cEDHstats",
+      "url": "https://cedhstats.org"
+    },
+    {
+      "name": "TopDeck.gg",
+      "url": "https://topdeck.gg"
+    },
+    {
+      "name": "Scryfall",
+      "url": "https://scryfall.com"
+    }
+  ],
+  "base_repository_commit": "e8cc4f763c9daf63d4225d254623fed0644f98a2",
+  "code_sha256": {
+    "sim/analysis/build_deckbuild008_package_census.py": "42eb114e11e47adddc3d57298c029929ee1ce1fb63278be2d0efbda155c6bcb0",
+    "sim/analysis/report_tnt_slop.py": "7876a027174763da81e54123ed9b34efea68e4c15d05ba0b5a2c0fc70fc5b7a1",
+    "sim/analysis/tnt_slop.py": "8e970c1294e0213c3af069a1d30ecde1724dfa69d88cfa764d4675f18b5620b3",
+    "sim/ingestion/deck_identity.py": "b32b81197952ca7931e707b3e350bb502045ca96b9276cef5ef5f76015c0f0db",
+    "sim/ingestion/tnt_slop_acquire.py": "909a5e5fe8be845ab833f15c289563e4b04c8eb9932004cfa15997ff732e20fa"
+  },
+  "config": {
+    "anchor_moxfield_id": "nbsm-nQqKUKZ3OSD8RdL2Q",
+    "base_repository_commit": "e8cc4f763c9daf63d4225d254623fed0644f98a2",
+    "bootstrap_seed": 20261220,
+    "bootstrap_trials": 2000,
+    "broad_threshold": 0.7,
+    "commander_id": 16,
+    "dataset_path": "data/tournament_snapshots/tnt_slop_2026-12-20",
+    "deck_dataset_path": "data/decklists/tnt_slop_2026-12-20",
+    "end": "2026-12-20",
+    "exclude_event_regex": "\\b(?:casual|precon|budget|pauper|test|practice)\\b|bracket\\s*[1-4]\\b",
+    "focus_cards": [
+      "Survival of the Fittest",
+      "Notion Thief",
+      "Commandeer",
+      "Heartwood Storyteller",
+      "Flare of Denial",
+      "Delighted Halfling",
+      "Into the Flood Maw",
+      "Deathrite Shaman",
+      "Force of Vigor",
+      "King T'Challa // Black Panther, Hope Enduring",
+      "Faerie Mastermind",
+      "Endurance",
+      "Daze"
+    ],
+    "min_players": 32,
+    "personal_current_path": "data/deck_sources/moxfield/glacial-factory/current.json",
+    "personal_moxfield_id": "5YmiAS0ZqnKhDrlsb9TSMg",
+    "personal_snapshot": "data/deck_sources/moxfield/glacial-factory/history/2026-12-18_609eadb71976.json",
+    "personal_snapshot_sha256": "ed7a1b37c9d6722be1a20eb55aad15cea54bc144bea2324edc8c1a767300720b",
+    "results_path": "results/metagame/tnt_slop_2026-12-20",
+    "schema_version": 1,
+    "signature_packages": {
+      "compact_wins": [
+        "Hazel's Brewmaster",
+        "Devoted Druid",
+        "Gleaming Splendor",
+        "Finale of Devastation"
+      ],
+      "engine_replication": [
+        "Copy Enchantment",
+        "Mirrormade",
+        "Clever Impersonator",
+        "Mockingbird"
+      ],
+      "flash_development": [
+        "High Fae Trickster",
+        "Borne Upon a Wind",
+        "Emergence Zone",
+        "Teferi, Mage of Zhalfir"
+      ],
+      "reactive_interaction": [
+        "Misdirection",
+        "Subtlety",
+        "Dispel",
+        "Snapback"
+      ],
+      "resource_appropriation": [
+        "Gilded Drake",
+        "Volatile Stormdrake",
+        "Commandeer"
+      ]
+    },
+    "start": "2026-06-20",
+    "strict_threshold": 0.77,
+    "target_unique_broad": 100,
+    "task": "TNT-SLOP-001",
+    "ubiquitous_staple_threshold": 0.9
+  },
+  "evidence_type": "observational_tournament_decklists",
+  "personal_hash": "b296e7e68c390d2a2499986b38debffed8abc327408ca4f5ad73c0b4c0d488f3",
+  "run_class": "TOURNAMENT_CALIBRATION",
+  "runtime": {
+    "numpy": "2.5.1",
+    "python": "3.13.3"
+  },
+  "source_sha256": {
+    "data/decklists/tnt_slop_2026-12-20/anchor.json": "85cc111b404dfb925a1eec26548e41307b75c3afdce05d3309891041dc68a86f",
+    "data/decklists/tnt_slop_2026-12-20/glacial_factory.json": "57c1406a5f26142bcef85c36e533b12fec2142ab11534b5d5c0687731b0d737a",
+    "data/decklists/tnt_slop_2026-12-20/oracle_cards.json": "6ef3b51daca6564f327ef0a3d84e145810ea3ea8df438cbdd4c49c082ed1439e",
+    "data/decklists/tnt_slop_2026-12-20/unique_decks.json": "cd5bf52e35578de48b375f730c40be3d36b9a2f0c3e7bd9f93e8ae42bb9c9b60",
+    "data/tournament_snapshots/tnt_slop_2026-12-20/discovery_eligible.json": "f7894c5f7c4b9307da02ea911be3dfeba4306a798a5983912367774e3b1d23ef"
+  },
+  "task": "TNT-SLOP-001",
+  "window": [
+    "2026-06-20",
+    "2026-12-20"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "all_canonical_maindeck_cards_covered": 99,
+  "as_of": "2026-12-20",
+  "base_repository_commit": "e8cc4f763c9daf63d4225d254623fed0644f98a2",
+  "broad": 402,
+  "canonical_source_unchanged": true,
+  "checks": [
+    "complete decks and pairing",
+    "Oracle identity and composition hashes",
+    "date and size eligibility",
+    "cohort membership and boundaries",
+    "all unique-card numerators and denominators",
+    "nonfinite-value rejection",
+    "canonical Glacial coverage",
+    "discovery/extraction accounting",
+    "HTTP cache checksums",
+    "focused unit tests"
+  ],
+  "schema_version": 1,
+  "strict": 231,
+  "tests_passed": true,
+  "tests_run": 23,
+  "validated_unique_tnt": 627
+}
