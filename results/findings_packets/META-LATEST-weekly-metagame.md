@@ -1,5 +1,7 @@
-# Latest weekly cEDH metagame report
+# Latest weekly metagame report
 
-Current report: [META-012 — Tucson December 2026 tournament metagame prep — 2026-12-05](META-012-tucson-december-2026-tournament-prep-2026-12-05.md)
+Current report: [META-013 — Bay Area Win-a-Dual tournament prep — 2026-12-19](META-013-bay-area-win-a-dual-tournament-prep-2026-12-19.md)
 
-This stable pointer was updated 2026-12-05. The dated report is immutable; future weekly runs should advance the META number and update only this pointer.
+Target event: Win-a-Dual cEDH Tournament, The Reserved List, Santa Rosa, California (December 27, 2026 per TopDeck-derived calendar index).
+
+Updated: 2026-12-19.

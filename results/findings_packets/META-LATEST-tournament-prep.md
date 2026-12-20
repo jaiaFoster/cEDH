@@ -1,7 +1,7 @@
-# Latest tournament-prep metagame report
+# Latest tournament-prep report
 
-Current report: [META-012 — Tucson December 2026 tournament metagame prep — 2026-12-05](META-012-tucson-december-2026-tournament-prep-2026-12-05.md)
+Current report: [META-013 — Bay Area Win-a-Dual tournament prep — 2026-12-19](META-013-bay-area-win-a-dual-tournament-prep-2026-12-19.md)
 
-Target event: December cEDH Tournament, The Arcanum Sanctorum, Tucson, Arizona — Sunday, 2026-12-06.
+Target event: Win-a-Dual cEDH Tournament, The Reserved List, Santa Rosa, California (December 27, 2026 per TopDeck-derived calendar index).
 
-This stable pointer was updated 2026-12-05. The dated report is immutable; future tournament-prep reports should advance the META number and update only this pointer.
+Updated: 2026-12-19.
