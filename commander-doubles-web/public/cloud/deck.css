@@ -46,7 +46,7 @@ nav{touch-action:none}@media(max-width:374px){nav button{padding:0 7px}#draw{pad
 textarea,input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:9px 10px;width:100%}textarea{height:220px;resize:vertical}
 label{display:block;margin:12px 0 4px;font-weight:700}.go{background:var(--accent);color:#1c2415;font-weight:700;border-radius:8px;padding:0 20px;margin-top:14px}.go:disabled{opacity:.45}
 .soft{color:var(--soft)}
-#say{min-height:22px}
+#say{min-height:22px}#body p>svg,#body h3>svg{vertical-align:-1px}
 .tags{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
 .tags span,.row{display:flex;align-items:center;gap:7px}
 .row{width:100%;border-bottom:1px solid var(--line);justify-content:space-between;gap:10px}
