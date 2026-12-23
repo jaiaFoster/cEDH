@@ -1,4 +1,4 @@
-// VIZ-001 rough keep rule. Uses only the seven cards in hand, never future draws.
+// VIZ-001 rough keep rule. Uses only the cards in hand, never future draws.
 //   1. at least one land
 //   2. three mana reachable on turn 2 (small exhaustive search over turn 1 and turn 2 plays)
 //   3. an engine, tutor or combo piece (nonland)
@@ -114,4 +114,22 @@ function judgeHand(hand) {
   ];
   return {keep: checks.every(c => c.ok), checks};
 }
-if (typeof module !== 'undefined') module.exports = {judgeHand, bestTurnTwoMana, isLand, isPayoff};
+// Which n cards to bottom: try every choice. Best is the hand that passes most checks, then has
+// closest to 2-3 lands, then a payoff (two at most), then turn-2 mana up to 4, then the cheapest cards.
+function suggestBottom(hand, n) {
+  const mv = c => (c.cost.split(' // ')[0].match(/{[^}]+}/g) || [])
+    .reduce((s, p) => s + (p === '{X}' ? 0 : +p.slice(1, -1) || (p === '{0}' ? 0 : 1)), 0);
+  let best = null;
+  const tryOut = (out, from) => {
+    if (out.length < n) { for (let i = from; i < hand.length; i++) tryOut([...out, i], i + 1); return; }
+    const left = hand.filter((_, i) => !out.includes(i)), {checks} = judgeHand(left);
+    const lands = left.filter(isLand).length, mana = parseInt(checks[1].text);
+    const score = [checks.filter(c => c.ok).length, -Math.max(2 - lands, lands - 3, 0),
+      Math.min(2, left.filter(isPayoff).length), Math.min(4, mana), -left.reduce((s, c) => s + mv(c), 0)];
+    const d = best ? score.map((v, i) => v - best.score[i]).find(v => v) : 1;
+    if (d > 0) best = {out, score};
+  };
+  tryOut([], 0);
+  return best.out;
+}
+if (typeof module !== 'undefined') module.exports = {judgeHand, suggestBottom, bestTurnTwoMana, isLand, isPayoff};

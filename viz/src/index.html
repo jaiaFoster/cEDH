@@ -48,6 +48,12 @@ footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-are
 .pic span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:6px;font-size:14px;line-height:1.2}
 .card .pic{width:38%;max-width:170px;flex:none}
 .hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.steps{list-style:none;display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:0 0 4px;padding:0}
+.steps li{padding:0}.steps li::before{content:none}.steps .on{color:var(--accent);font-weight:700}.steps .off{text-decoration:line-through}
+.acts{display:flex;gap:8px;margin:10px 0}
+.acts button{flex:1;text-align:center;border-radius:8px;font-weight:700;padding:0 10px;box-shadow:inset 0 0 0 1px var(--soft)}
+.acts .main{background:var(--accent);color:#1c2415;box-shadow:none}.acts button:disabled{opacity:.45;cursor:default}
+.pic[aria-pressed=true] img{opacity:.22}.pic[aria-pressed=true]::after{content:"Bottom";position:absolute;inset:auto 0 8px;text-align:center;font-weight:700;color:var(--accent)}
 .srcs{font-size:14px;color:var(--soft)}
 dialog{border:0;padding:0;margin:auto;background:none;color:inherit;max-width:none;max-height:none}
 dialog::backdrop{background:#081214e6}
@@ -59,6 +65,7 @@ dialog::backdrop{background:#081214e6}
 ul{list-style:none;margin:8px 0;padding:0}li{padding:3px 0 3px 26px;position:relative}
 li::before{content:"✓";position:absolute;left:4px;font-weight:700}li.no::before{content:"✕"}
 li small{display:block;font-size:14px;color:var(--soft)}
+@media(max-width:859px){.run #panel{height:64%}.run #legend,.run header p{display:none}.run #body{padding-top:8px}}
 @media(min-width:860px){
  body{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 380px}
  header,#legend,#stage{grid-column:1}#legend{flex-wrap:wrap}#panel{grid-column:2;grid-row:1/4;height:auto}footer{grid-column:1/3}
@@ -105,6 +112,7 @@ const spinBy = (ax, ay) => { // rotate about the screen's own axes, so dragging 
   R = [a.map((v, i) => cy * v + sy * c2[i]), b2, a.map((v, i) => -sy * v + cy * c2[i])];
   dirty = true;
 };
+const roll = t => { const [a, b, c] = R, m = Math.cos(t), n = Math.sin(t); R = [a.map((v, i) => m * v + n * b[i]), b.map((v, i) => m * v - n * a[i]), c]; dirty = true; };
 const project = q => { const [x, y, z] = R.map(r => r[0] * q[0] + r[1] * q[1] + r[2] * q[2]);
   const k = 3.2 / (3.2 - z), s = Math.min(W * .56, H * .57) * zoom; return {x: W / 2 + x * k * s, y: H / 2 - y * k * s, z, k}; };
 const mid = {};
@@ -160,20 +168,27 @@ document.fonts?.ready.then(() => dirty = true);
 let last = 0;
 requestAnimationFrame(function loop(t) { if (spin && !document.hidden) spinBy(0, Math.min(50, t - last) * .00012); last = t; if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); });
 
-const ptr = new Map(); let moved = 0, gap = 0;
-const spread = () => { const [a, b] = [...ptr.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+const ptr = new Map(); let moved = 0;
 const setZoom = z => { zoom = Math.max(.6, Math.min(5, z)); dirty = true; };
-cv.addEventListener('pointerdown', e => { spin = false; try { cv.setPointerCapture(e.pointerId); } catch {} if (!ptr.size) moved = 0; ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { gap = spread(); moved = 99; } });
+const turn = (dx, dy) => { const k = .008 / Math.max(1, zoom); spinBy(dy * k, dx * k); }; // slower when zoomed in, so it stays under the finger
+const two = () => { const [a, b] = [...ptr.values()]; return {gap: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, t: Math.atan2(b[1] - a[1], b[0] - a[0])}; };
+cv.addEventListener('pointerdown', e => { spin = false; try { cv.setPointerCapture(e.pointerId); } catch {}
+  if (e.isPrimary) { ptr.clear(); moved = 0; } // a missed lift must not leave a ghost finger behind
+  ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size > 1) moved = 99; });
 cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return;
-  const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]);
-  if (ptr.size === 2) { const s = spread(); if (gap) setZoom(zoom * s / gap); gap = s; }
-  else if (ptr.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) spinBy(dy * .008, dx * .008); } });
+  const was = ptr.size === 2 && two(); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (was) { const now = two(), d = now.t - was.t; // two fingers: pinch zooms, moving together spins, twisting turns
+    if (was.gap > 10) setZoom(zoom * now.gap / was.gap); turn(now.x - was.x, now.y - was.y); roll(Math.atan2(Math.sin(d), Math.cos(d))); }
+  else if (ptr.size === 1) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) turn(dx, dy); } });
 const up = e => { const had = ptr.delete(e.pointerId); if (!had || e.type !== 'pointerup' || moved > 6 || ptr.size) return;
   const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, bd = 26;
   P.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y) - p.z * 3 + (lit(i) ? 0 : 10); if (d < bd) { bd = d; best = i; } });
   best < 0 ? clearSel() : pick(best); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('wheel', e => { e.preventDefault(); spin = false; setZoom(zoom * Math.exp(-e.deltaY * .0015)); }, {passive: false});
+cv.addEventListener('wheel', e => { e.preventDefault(); spin = false; setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); }, {passive: false}); // a trackpad pinch arrives as a small wheel step with ctrlKey
+let from = 1; // Safari's own pinch events: used on a Mac trackpad, only silenced on a phone
+cv.addEventListener('gesturestart', e => { e.preventDefault(); from = zoom; });
+cv.addEventListener('gesturechange', e => { e.preventDefault(); if (!ptr.size) { spin = false; setZoom(from * e.scale); } });
 $('reset').onclick = () => { R = START.map(r => r.slice()); zoom = 1; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(null); intro(); };
 
 /* ---- panel ---- */
@@ -186,10 +201,11 @@ const zoomBox = $('zoom');
 function enlarge(i) { $('faces').innerHTML = cards[i].img.map((_, f) => pic(i, 'data-shut', f)).join(''); zoomBox.showModal(); }
 zoomBox.onclick = () => zoomBox.close();
 const notes = DATA.notes, srcOf = n => n.s.map(k => { const q = DATA.sources[k], t = esc(q.by); return q.url ? `<a href="${esc(q.url)}">${t}</a>` : t; }).join('; ');
-const show = (v, html) => { view = v; $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-about').setAttribute('aria-pressed', v === 'about'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
+const show = (v, html) => { view = v; document.body.classList.toggle('run', v === 'hand' || v === 'card' && hand.length > 0); $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-about').setAttribute('aria-pressed', v === 'about'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
 const intro = () => show('intro', `<h2>Drag to spin, pinch to zoom, tap a card</h2>
+<p>Two fingers can zoom, spin and twist at once.</p>
 <p>Cards that show up in the same tournament lists sit close together, with a pull toward their package. Tap a package name above the map to see it alone.</p>
-<p class="soft">Lines join cards that travel together most. Draw 7 lights up a hand and gives a rough keep or ship call.</p>`);
+<p class="soft">Lines join cards that travel together most. Draw 7 starts a mulligan run: two sevens, then six, five, four.</p>`);
 function pick(i) { sel = i; spin = false; if (only && !cards[i].packages.includes(only)) setOnly(null);
   const c = cards[i], note = notes[short(c.name)], more = DATA.lines.filter(v => v.cards.includes(i)), mine = DATA.combos.filter(v => v.cards.includes(i)), cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
   show('card', `<div class="card">${pic(i, 'data-zoom')}<div><h2>${esc(c.name)}</h2><p class="soft">${esc(c.type)}${cost ? ', ' + esc(cost) : ''}</p>
@@ -202,24 +218,55 @@ ${mine.length + more.length ? '<h3>Combos in this deck</h3>' + mine.map(v => `<d
   : '<p class="soft">No strong partners. Its place on the map comes mostly from its package.</p>'}
 ${hand.length ? '<button id="back">Back to the hand</button>' : ''}`); }
 function clearSel() { if (sel < 0) return; sel = -1; hand.length ? showHand() : intro(); }
-function showHand() { sel = -1; const v = judgeHand(hand.map(i => cards[i]));
-  show('hand', `<div class="verdict"><b>${v.keep ? 'Keep' : 'Ship'}</b><span class="soft">A rough rule, not a verdict</span></div>
-<div class="hand">${hand.map(i => pic(i, 'data-card')).join('')}</div>
-<ul>${v.checks.map(c => `<li class="${c.ok ? '' : 'no'}">${esc(c.text)}${c.line && c.line.length ? `<small>${esc(c.line.map(short).join('. '))}</small>` : ''}</li>`).join('')}</ul>`); }
-$('draw').onclick = () => { const d = cards.map((_, i) => i);
+// One mulligan run. London mulligan with a free first one: always draw seven, then bottom down to size.
+const SIZES = [7, 7, 6, 5, 4, 3, 2, 1], stepName = i => ['1st 7', '2nd 7'][i] || String(SIZES[i]);
+let run = null; // {step, drawn, bottom: [], phase: 'look' | 'bottom' | 'kept'}
+const names = l => l.map(i => esc(short(cards[i].name))).join(', ');
+const checksOf = v => `<ul>${v.checks.map(c => `<li class="${c.ok ? '' : 'no'}">${esc(c.text)}${c.line && c.line.length ? `<small>${esc(c.line.map(short).join('. '))}</small>` : ''}</li>`).join('')}</ul>`;
+function deal(step) { const d = cards.map((_, i) => i);
   for (let i = 0; i < 7; i++) { const j = i + Math.floor(Math.random() * (d.length - i)); [d[i], d[j]] = [d[j], d[i]]; }
-  hand = d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])); setOnly(null); $('draw').textContent = 'Draw again'; showHand(); };
+  run = {step, drawn: d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])), bottom: [], phase: 'look'};
+  run.tip = suggestBottom(run.drawn.map(i => cards[i]), 7 - SIZES[step]).map(k => run.drawn[k]);
+  setOnly(null); $('draw').textContent = 'New run'; showHand(); }
+function showHand() { sel = -1; const {step, drawn, bottom, phase, tip} = run, size = SIZES[step], need = 7 - size, left = need - bottom.length;
+  const judge = out => judgeHand(drawn.filter(i => !out.includes(i)).map(i => cards[i]));
+  hand = drawn.filter(i => !bottom.includes(i));
+  const top = `<ol class="steps" aria-label="Mulligans">${SIZES.slice(0, Math.max(5, step + 1)).map((_, i) => `<li class="${i === step ? 'on' : i < step ? 'off' : ''}"${i === step ? ' aria-current="step"' : ''}>${stepName(i)}</li>`).join('')}</ol>`;
+  const head = (word, sub) => `<div class="verdict"><b>${word}</b><span class="soft">${sub}</span></div>`;
+  const pics = (l, attr) => `<div class="hand">${l.map(i => pic(i, attr)).join('')}</div>`;
+  const y = $('body').scrollTop, again = view === 'hand' && run.shown === phase; run.shown = phase;
+  if (phase === 'look') { const v = judge(tip);
+    show('hand', top + head(v.keep ? 'Keep' : 'Ship', 'A rough rule, not a verdict')
+      + `<div class="acts"><button data-act="keep">Keep ${size}</button>${size > 1 ? `<button data-act="mull">Mulligan to ${stepName(step + 1).replace('2nd 7', 'a new 7')}</button>` : ''}</div>`
+      + pics(drawn, 'data-card') + (need ? `<p class="soft">Judged as the best ${size} of these seven. You choose what to bottom after you keep.</p>` : '') + checksOf(v)); }
+  else if (phase === 'bottom') {
+    show('hand', top + head('Bottom ' + need, left ? `Tap ${left}${bottom.length ? ' more' : ''}` : 'Tap a card to change it')
+      + `<div class="acts"><button data-act="done" class="main"${left ? ' disabled' : ''}>Keep these ${size}</button><button data-act="undo">Go back</button></div>` + pics(drawn, 'data-put')
+      + `<p class="soft">The rule would bottom ${names(tip)}.</p>` + (left ? '' : checksOf(judge(bottom))));
+    drawn.forEach(i => document.querySelector(`[data-put="${i}"]`).setAttribute('aria-pressed', bottom.includes(i)));
+    if (again) $('body').scrollTop = y; }
+  else { const v = judge(bottom);
+    show('hand', top + head('Kept ' + size, v.keep ? 'The rule agrees' : 'The rule would ship this')
+      + pics(hand, 'data-card') + (need ? `<p>On the bottom: ${names(bottom)}.</p>` : '') + checksOf(v)); } }
+const ACT = {keep: () => run.phase = SIZES[run.step] < 7 ? 'bottom' : 'kept', mull: () => deal(run.step + 1),
+  undo: () => { run.phase = 'look'; run.bottom = []; }, done: () => run.phase = 'kept'};
+$('draw').onclick = () => deal(0);
 $('t-cards').onclick = () => { show('cards', packages.map(p => { const m = cards.map((c, i) => i).filter(i => cards[i].packages[0] === p.id);
   return `<h3>${esc(p.name)}, ${m.length}</h3>` + m.map(i => row(i, cards[i].packages.length > 1 ? esc('also ' + cards[i].packages.slice(1).map(q => pk[q].name).join(', ')) : '')).join(''); }).join('')); };
 $('t-about').onclick = () => show('about', `<h2>How to read this map</h2>
 <p>Distance blends two things: how often two cards appear in the same Thrasios and Tymna lists (75%), and whether they share a package (25%). It squeezes many dimensions into three, so treat near and far as a guide.</p>
 <p>Cards nearly everyone plays, such as Sol Ring, give no pairing signal. Their package places them.</p>
 <p>Data: ${T.lists} distinct lists from ${T.players} players at ${T.events} events, ${T.from} to ${T.to}, without the deck owner's lists. Deck: <a href="${esc(deck.url)}">Moxfield version ${deck.moxfield_version}</a>, ${deck.updated}.</p>
-<h3>The keep rule</h3><p>At least one land, three mana reachable by turn 2, and a nonland engine, tutor or combo piece. It looks only at the seven cards, ignores Mox Amber, and does not weigh colors, interaction or seat.</p>
+<h3>The keep rule</h3><p>At least one land, three mana reachable by turn 2, and a nonland engine, tutor or combo piece. It looks only at the cards in hand, ignores Mox Amber, and does not weigh colors, interaction or seat.</p>
+<h3>Mulligans</h3><p>The first mulligan is free. After that you always see seven and bottom down to six, five, four. The bottom suggestion tries every choice and keeps the one that passes the rule best. It prefers two or three lands, then an engine or tutor, then cheap cards. It does not yet plan what a tutor would fetch.</p>
 <h3>Packages</h3><p>Packages come from public sources, not hand picks: <a href="https://scryfall.com/docs/tagger-tags">Scryfall Tagger</a> community tags (${DATA.labels.scryfall_tags_updated}) say what each card does, and <a href="https://commanderspellbook.com">Commander Spellbook</a> lists the ${DATA.combos.length} combos this deck completes. Cards with no matching tag go to Toolbox.</p>
 <h3>Card notes</h3><p>Short notes on what each card does here, written from public primers and cEDH articles, with sources linked. They are opinions, and people disagree.</p>
 <p class="soft">Card images from <a href="https://scryfall.com">Scryfall</a>, © Wizards of the Coast. Unofficial fan content. Not affiliated with Wizards of the Coast or any site above.</p>`);
-$('body').addEventListener('click', e => { if (e.target.closest('#back')) return showHand(); const z = e.target.closest('[data-zoom]'); if (z) return enlarge(+z.dataset.zoom); const b = e.target.closest('[data-card]'); if (b) pick(+b.dataset.card); });
+$('body').addEventListener('click', e => { if (e.target.closest('#back')) return showHand(); const z = e.target.closest('[data-zoom]'); if (z) return enlarge(+z.dataset.zoom); const act = e.target.closest('[data-act]'); if (act) { ACT[act.dataset.act](); return showHand(); }
+  const put = e.target.closest('[data-put]'); if (put) { const i = +put.dataset.put, at = run.bottom.indexOf(i);
+    if (at >= 0) run.bottom.splice(at, 1); else if (run.bottom.length < 7 - SIZES[run.step]) run.bottom.push(i);
+    showHand(); return document.querySelector(`[data-put="${i}"]`).focus({preventScroll: true}); }
+  const b = e.target.closest('[data-card]'); if (b) pick(+b.dataset.card); });
 function setOnly(id) { only = id; document.querySelectorAll('#legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === id)); dirty = true; }
 $('legend').innerHTML = packages.map(p => `<button data-p="${p.id}" aria-pressed="false">${icon(p.id)}${esc(p.name)} <i>${cards.filter(c => c.packages[0] === p.id).length}</i></button>`).join('');
 $('legend').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.p; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(only === id ? null : id); intro(); };

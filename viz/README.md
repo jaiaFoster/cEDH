@@ -49,6 +49,18 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
 - Emiel the Blessed is missing from `data/cards_cache/`; its cost and type (from Scryfall) sit in
   `packages.json`.
 
+## Next: hands with a plan (owner's request, 2026-12-23)
+
+The keep rule only counts mana and payoffs. The owner wants every kept hand to have a gameplan, with
+tutors aimed at the card that makes the hand work.
+
+- Owner's example: two lands, Vampiric Tutor and Smothering Tithe is a turn-two Tithe. Vampiric on
+  turn 1 finds Mana Vault. Turn 2: land, Vault with one land, then Tithe off Vault and the other land.
+- The owner also named Dark Ritual as the target. It works the same way but is not in deck version 23.
+- Needs colors in the mana search, each tutor's legal targets and timing, and a ranked list of payoffs.
+- Start from the repo's own planner behind `results/solo_baseline/primer_mulligan_packet_v4.md`, which
+  already names a best line and destination per hand.
+
 Not built yet: other decks, paste-text import, winning-list overlay.
 
 Tournament data provided by [TopDeck.gg](https://topdeck.gg).
