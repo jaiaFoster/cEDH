@@ -76,36 +76,28 @@ async function shapeDeck(db, combos, lists, main, cmd, pause = () => null) {
   return {cards, combos: found, stress: +Math.sqrt(best.stress).toFixed(3), commanders: cmd.map(i => cardOf(db.cards[i]))};
 }
 
-// How far apart a deck's cards are on one yardstick that is the same for every deck: a sample of all commanders' lists.
-// Typical (root mean square) distance between two of its cards, by the same formula as shapeDeck. Low means the field plays these cards as a set.
-function spread(db, field, cards) {
-  const ids = numbers(db), c = cards.filter(x => x.copy === undefined), n = c.length, N = field.length, at = new Map(c.map((x, i) => [ids.get(plain(x.name.split(' // ')[0])), i])); at.delete(undefined);
-  const cnt = new Float64Array(n), both = Array.from({length: n}, () => new Float64Array(n));
-  for (const l of field) { const h = []; for (const id of l) { const i = at.get(id); if (i !== undefined) h.push(i); } for (const i of h) { cnt[i]++; for (const j of h) both[i][j]++; } }
-  const vec = c.map(x => { const v = ORDER.map(p => { const k = x.packages.indexOf(p); return k < 0 ? 0 : k ? .6 : 1; }), s = Math.hypot(...v); return v.map(y => y / s); });
-  let sum = 0; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) { const p = cnt[i] / N, q = cnt[j] / N, d = Math.sqrt(p * (1 - p) * q * (1 - q)), few = Math.min(cnt[i], N - cnt[i], cnt[j], N - cnt[j]);
-    const phi = d > 0 ? (both[i][j] / N - p * q) / d * few / (few + 25) : 0; sum += (.75 * (1 - phi) + .25 * (1 - vec[i].reduce((t, y, k) => t + y * vec[j][k], 0))) ** 2; }
-  return Math.sqrt(sum / (n * (n - 1) / 2));
-}
-
-// Two whole clouds in one space. a stays exactly where it was. b keeps its own shape, is centered on a, turned so the cards
-// and packages they share line up, and sized by spread() so the bigger cloud really is the looser deck. A shared card is in both.
-function overlayDeck(db, field, a, b) {
-  const key = c => plain(c.name.split(' // ')[0]), first = a.cards.length, size = [spread(db, field, a.cards), spread(db, field, b.cards)];
-  const one = d => d.cards.filter(c => c.copy === undefined), mean = l => [0, 1, 2].map(k => l.reduce((s, c) => s + c.xyz[k], 0) / l.length);
-  const A = one(a), B = one(b), ca = mean(A), cb = mean(B), less = (p, c) => p.map((v, k) => v - c[k]);
-  const wide = l => { let s = 0; for (const x of l) for (const y of l) s += (x.xyz[0] - y.xyz[0]) ** 2 + (x.xyz[1] - y.xyz[1]) ** 2 + (x.xyz[2] - y.xyz[2]) ** 2; return Math.sqrt(s / (l.length * (l.length - 1))); };
-  const scale = wide(A) / wide(B) * size[1] / size[0];
-  // best rotation or mirror image: the orthogonal part of the shared cards' cross product, by Newton steps
-  const where = new Map(a.cards.map((c, i) => [key(c), i])), pairs = B.filter(c => where.has(key(c))).map(c => [less(a.cards[where.get(key(c))].xyz, ca), less(c.xyz, cb), 1]);
-  for (const p of ORDER) { const x = A.filter(c => c.packages[0] === p), y = B.filter(c => c.packages[0] === p); if (x.length && y.length) pairs.push([less(mean(x), ca), less(mean(y), cb), Math.min(x.length, y.length)]); }
-  let M = [0, 1, 2].map(r => [0, 1, 2].map(c => pairs.reduce((s, [x, y, w]) => s + w * x[r] * y[c], 0) + (r === c ? 1e-6 : 0)));
-  const cof = m => [0, 1, 2].map(r => [0, 1, 2].map(c => m[(r + 1) % 3][(c + 1) % 3] * m[(r + 2) % 3][(c + 2) % 3] - m[(r + 1) % 3][(c + 2) % 3] * m[(r + 2) % 3][(c + 1) % 3]));
-  for (let it = 0; it < 60; it++) { const C = cof(M), det = M[0].reduce((s, v, k) => s + v * C[0][k], 0) || 1e-12, g = Math.cbrt(1 / Math.abs(det)); M = M.map((r, i) => r.map((v, j) => (g * v + C[i][j] / det / g) / 2)); }
-  const put = p => { const v = less(p, cb); return M.map((r, k) => +(ca[k] + scale * r.reduce((s, x, i) => s + x * v[i], 0)).toFixed(4)); };
-  const cards = [...a.cards.map(c => ({...c, in: 'a'})), ...b.cards.map(c => ({...c, in: 'b', xyz: put(c.xyz), near: c.near.map(j => j + first), pairs: c.pairs.map(q => ({...q, card: q.card + first})), ...(c.copy !== undefined && {copy: c.copy + first})}))];
-  b.cards.forEach((c, i) => { const j = where.get(key(c)); if (j !== undefined) { cards[j].twin = first + i; cards[first + i].twin = j; } });
-  return {cards, size, combos: [...a.combos, ...b.combos.map(v => ({...v, cards: v.cards.map(i => i + first)}))]};
+// Two decks compared package by package. Every package has one cloud per deck, sharing a center; a cloud's area is its number of
+// cards, so the bigger color puts more cards there. Each card counts once, in its main package. Returns a's cards first, in order.
+const SPOT = {land: [-.55, .55], cardeng: [.05, .85], fast: [.6, .5], answer: [-.05, 0], tutor: [-.75, -.35], manaeng: [.75, -.2], combo: [-.4, -.85], oracle: [.1, -.8], toolbox: [.55, -.75]};
+function overlayDeck(a, b) {
+  const key = c => plain(c.name.split(' // ')[0]), cards = a.cards.map(c => ({...c, in: 'a', near: []})), at = new Map(cards.map((c, i) => [key(c), i])), to = [];
+  b.cards.forEach((c, i) => { const j = at.get(key(c)); if (j !== undefined) { cards[j].in = 'ab'; cards[j].lists2 = c.lists; to[i] = j; } else { to[i] = cards.length; cards.push({...c, in: 'b', near: [], lists2: c.lists, from: i}); } });
+  for (const c of cards) if (c.from !== undefined) { c.pairs = c.pairs.map(q => ({...q, card: to[q.card]})); if (c.copy !== undefined) c.copy = to[c.copy]; delete c.from; }
+  // A shared card uses the open deck's label, so it can never count for two packages.
+  const packs = ORDER.map((id, n) => { const m = cards.map((_, i) => i).filter(i => cards[i].packages[0] === id), count = s => m.filter(i => cards[i].in.includes(s)).length;
+    return {id, m, a: count('a'), b: count('b'), xyz: [...SPOT[id], n % 2 ? .15 : -.15]}; }).filter(p => p.m.length);
+  const R = p => Math.sqrt(Math.max(p.a, p.b)), unit = .085, gap = 1.5; for (const p of packs) { p.xyz[0] /= unit; p.xyz[1] /= unit; }
+  for (let it = 0; it < 900; it++) { for (const p of packs) { p.xyz[0] *= .99; p.xyz[1] *= .99; } // squeeze together, but never let two clouds touch
+    for (const p of packs) for (const q of packs) { if (p === q) continue; const x = p.xyz[0] - q.xyz[0], y = p.xyz[1] - q.xyz[1], d = Math.hypot(x, y) || 1e-9, push = (R(p) + R(q) + gap - d) / 2;
+      if (push > 0) { p.xyz[0] += x / d * push; p.xyz[1] += y / d * push; q.xyz[0] -= x / d * push; q.xyz[1] -= y / d * push; } } }
+  const box = [0, 1].map(k => [Math.min(...packs.map(p => p.xyz[k] - R(p))), Math.max(...packs.map(p => p.xyz[k] + R(p) + (k ? gap : 0)))]), size = 2 / Math.max(...box.map(([x, y]) => y - x));
+  for (const p of packs) { for (const k of [0, 1]) p.xyz[k] = (p.xyz[k] - (box[k][0] + box[k][1]) / 2) * size; p.ra = Math.sqrt(p.a) * size; p.rb = Math.sqrt(p.b) * size;
+    // shared cards in the middle, then each deck's own cards out to the edge of its own cloud
+    const core = Math.min(p.ra, p.rb) * Math.sqrt(p.m.filter(i => cards[i].in === 'ab').length / p.m.length), seen = {ab: 0, a: 0, b: 0}, many = {ab: 0, a: 0, b: 0}; for (const i of p.m) many[cards[i].in]++;
+    p.m.sort((x, y) => cards[y].in.length - cards[x].in.length).forEach((i, n) => { const who = cards[i].in, f = (seen[who]++ + .5) / many[who], [lo, hi] = who === 'ab' ? [0, core] : [core, (who === 'a' ? p.ra : p.rb)], end = hi * .9;
+      const r = Math.sqrt(lo * lo + f * Math.max(0, end * end - lo * lo)), t = n * 2.39996, z = Math.sqrt(Math.max(0, end * end - r * r)) * .8 * (n % 2 ? 1 : -1);
+      cards[i].xyz = [p.xyz[0] + r * Math.cos(t), p.xyz[1] + r * Math.sin(t), p.xyz[2] + z]; }); }
+  return {cards, packs, combos: [...a.combos, ...b.combos.filter(v => !a.combos.some(w => w.id === v.id)).map(v => ({...v, cards: v.cards.map(i => to[i]), over: true}))]};
 }
 
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
