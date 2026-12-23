@@ -23,7 +23,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 #legend button[aria-pressed=true]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--accent)}
 #legend i{font-style:normal;color:var(--soft)}
 svg{width:14px;height:14px;flex:none}
-#panel{background:var(--panel);display:flex;flex-direction:column;height:43%}
+#panel{background:var(--panel);display:flex;flex-direction:column;height:50%}
 nav{display:flex;gap:4px;padding:8px 12px;align-items:center;border-bottom:1px solid var(--line)}
 nav button{padding:0 12px;border-radius:8px;font-weight:500}
 nav button[aria-pressed=true]{background:var(--bg)}
@@ -39,6 +39,20 @@ footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-are
 .combo{border-bottom:1px solid var(--line);padding:4px 0}.combo p{margin:0}.combo button{padding:0;text-decoration:underline;text-underline-offset:3px}
 .verdict{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .verdict b{font:600 34px/1 Alegreya,Georgia,serif}
+.card{display:flex;gap:14px;align-items:flex-start}.card>div{flex:1}
+.pic{display:block;padding:0;min-height:0;position:relative;aspect-ratio:488/680;border-radius:4.8%/3.45%;overflow:hidden;background:var(--bg)}
+.pic img{position:absolute;inset:0;width:100%;height:100%}
+.pic span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:6px;font-size:14px;line-height:1.2}
+.card .pic{width:38%;max-width:170px;flex:none}
+.hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.srcs{font-size:14px;color:var(--soft)}
+dialog{border:0;padding:0;margin:auto;background:none;color:inherit;max-width:none;max-height:none}
+dialog::backdrop{background:#081214e6}
+#zoom button{display:block}
+#faces{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#faces .pic{width:min(92vw,58vh,488px)}
+#faces .pic:not(:only-child){width:min(92vw,30vh,400px)}
+#shut{margin:8px auto 0;padding:0 24px;border-radius:8px;background:var(--panel);font-weight:500}
 ul{list-style:none;margin:8px 0;padding:0}li{padding:3px 0 3px 26px;position:relative}
 li::before{content:"✓";position:absolute;left:4px;font-weight:700}li.no::before{content:"✕"}
 li small{display:block;font-size:14px;color:var(--soft)}
