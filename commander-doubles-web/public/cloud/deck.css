@@ -32,7 +32,7 @@ nav button[aria-pressed=true]{background:var(--bg)}
 footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
 #deck{display:flex;align-items:center;gap:8px;padding:0}#deck::after{content:"";width:9px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);flex:none;margin:0 6px}
 #grip{height:26px;min-height:0;width:100%;flex:none;touch-action:none;cursor:grab;display:grid;place-items:center}#grip::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--soft)}
-nav{touch-action:none}
+nav{touch-action:none}@media(max-width:374px){nav button{padding:0 7px}#draw{padding:0 12px}}
 .down #panel{height:calc(34px + env(safe-area-inset-bottom,0px))!important}.down #grip{height:34px}.down nav,.down #body,.down footer{display:none}
 .tall #panel{height:86%!important}.sliding #panel{transition:none}#panel{transition:height .18s ease-out}
 #decks{background:var(--panel);width:min(560px,100vw);height:min(760px,100dvh);border-radius:12px;padding:0;overflow:hidden}
