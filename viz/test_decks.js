@@ -1,6 +1,6 @@
 // node viz/test_decks.js   Every built deck, the planner on each, and the list reader.
 const assert = require('assert'), fs = require('fs'), zlib = require('zlib');
-const {readDeckText, slugOf} = require('./src/shape.js'), {planHand} = require('./src/plan.js');
+const {readDeckText, slugOf, overlayDeck, readLists} = require('./src/shape.js'), {planHand} = require('./src/plan.js');
 const D = __dirname + '/dist/cloud/data/', db = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'cards.json.gz')));
 let s = 42; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
 for (const f of fs.readdirSync(D + 'decks')) {
@@ -20,4 +20,14 @@ r = R('Commander (1)\n1 Kinnan, Bonder Prodigy\n\nDeck\n1 Basalt Monolith\n\nMay
 r = R('1 Basalt Monolith\n\nSIDEBOARD:\n1 Kinnan, Bonder Prodigy'); assert.deepStrictEqual(r.cmd, ['Kinnan, Bonder Prodigy']); // MTGO
 r = R('1x Kinnan, Bonder Prodigy (iko) 192 [Commander{top}] ^Have,#37d67a^\n1x Basalt Monolith (3ed) 233 [Ramp]\n1x Mox Opal (som) 179 [Maybeboard{noDeck}{noPrice}]'); assert.deepStrictEqual([r.cmd, r.main], [['Kinnan, Bonder Prodigy'], {'Basalt Monolith': 1}]); // Archidekt
 assert.strictEqual(slugOf(['Tymna the Weaver', "Kraum, Ludevic's Opus"]), 'kraum-ludevics-opus-tymna-the-weaver'); assert(db.lists['kraum-ludevics-opus-tymna-the-weaver']);
+// Overlay: the deck underneath must not move, nothing may be lost, and the new cards need room to be tapped.
+const deckOf = n => n === 'home' ? {...require('./data/creature_factory.json')} : JSON.parse(fs.readFileSync(D + `decks/${n}.json`));
+for (const [x, y, file] of [['home', 'kraum-tymna', 'kraum-ludevics-opus-tymna-the-weaver'], ['home', 'thrasios-tymna', 'thrasios-triton-hero-tymna-the-weaver'], ['magda-brazen-outlaw', 'etali-primal-conqueror-etali-primal-sickness', 'etali-primal-conqueror'], ['kinnan-bonder-prodigy', 'home', 'thrasios-triton-hero-tymna-the-weaver']]) {
+  const a = deckOf(x), b = deckOf(y), raw = fs.readFileSync(D + `lists/${file}.bin`), t = performance.now(), u = overlayDeck(db, readLists(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), a, b), ms = performance.now() - t;
+  const n = s => u.cards.filter(c => c.in === s).length; a.cards.forEach((c, i) => assert.deepStrictEqual([u.cards[i].name, u.cards[i].xyz], [c.name, c.xyz]));
+  assert.strictEqual(n('a') + n('ab'), a.cards.length); assert.strictEqual(n('b') + n('ab'), b.cards.length);
+  let gap = 9, out = 0; const one = u.cards.filter(c => c.copy === undefined); one.forEach(c => { if (c.in !== 'b') return; out = Math.max(out, Math.hypot(...c.xyz)); one.forEach(o => { if (o !== c) gap = Math.min(gap, Math.hypot(...c.xyz.map((v, k) => v - o.xyz[k]))); }); });
+  for (const c of u.cards) { assert(c.xyz.every(Number.isFinite)); for (const k of [...c.near, ...c.pairs.map(p => p.card)]) assert(u.cards[k]); } for (const v of u.combos) assert(v.cards.every(i => u.cards[i]));
+  for (const c of u.cards) if (c.in === 'b') assert(c.pairs.every(p => u.cards[p.card].in !== 'a'), c.name);
+  assert(gap > .1 && out < 1.4, `${x} ${y} gap ${gap} out ${out}`); console.log(`${y} over ${x}: ${n('ab')} shared, +${n('b')}, closest ${gap.toFixed(2)}, farthest ${out.toFixed(2)}, ${ms.toFixed(0)}ms`); }
 console.log('ok');

@@ -35,7 +35,7 @@ nav button[aria-pressed=true]{background:var(--bg)}
 footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
 #deck{display:flex;align-items:center;gap:8px;padding:0}#deck::after{content:"";width:9px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);flex:none;margin:0 6px}
 #grip{height:26px;min-height:0;width:100%;flex:none;touch-action:none;cursor:grab;display:grid;place-items:center}#grip::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--soft)}
-nav{touch-action:none}
+nav{touch-action:none}@media(max-width:374px){nav button{padding:0 7px}#draw{padding:0 12px}}
 .down #panel{height:calc(34px + env(safe-area-inset-bottom,0px))!important}.down #grip{height:34px}.down nav,.down #body,.down footer{display:none}
 .tall #panel{height:86%!important}.sliding #panel{transition:none}#panel{transition:height .18s ease-out}
 #decks{background:var(--panel);width:min(560px,100vw);height:min(760px,100dvh);border-radius:12px;padding:0;overflow:hidden}
@@ -100,7 +100,7 @@ li small{display:block;font-size:14px;color:var(--soft)}
 <header><div><button id="deck" aria-haspopup="dialog"><h1 id="name">Deck shape</h1></button><p id="sub"></p></div></header>
 <div id="legend" role="group" aria-label="Show one package"></div>
 <div id="stage"><canvas id="map" role="img" aria-label="3D map of the deck. Use the Cards list for the same information as text."></canvas><button id="reset">Reset view</button></div>
-<section id="panel"><button id="grip" aria-label="Slide the panel" aria-expanded="true"></button><nav><button id="draw">Draw 7</button><button id="t-cards">Cards</button><button id="t-about">About</button></nav><div id="body" aria-live="polite"></div></section>
+<section id="panel"><button id="grip" aria-label="Slide the panel" aria-expanded="true"></button><nav><button id="draw">Draw 7</button><button id="t-over">Overlay</button><button id="t-cards">Cards</button><button id="t-about">About</button></nav><div id="body" aria-live="polite"></div></section>
 <footer>Data: <a href="https://topdeck.gg">TopDeck.gg</a>, <a href="https://cedhstats.org">cedhstats</a>, <a href="https://scryfall.com">Scryfall</a>, <a href="https://commanderspellbook.com">Commander Spellbook</a></footer>
 <dialog id="decks" aria-label="Choose a deck"><div id="list"></div></dialog>
 <dialog id="zoom" aria-label="Card image"><div id="faces"></div><button id="shut">Close</button></dialog>
@@ -109,7 +109,7 @@ li small{display:block;font-size:14px;color:var(--soft)}
 const DATA = /*DATA*/null;
 /*PLAN*/
 /*SHAPE*/
-const packages = DATA.packages; let cards = [], T = {}, deck = {}, combos = [], notes = {}, lines = [], ranked = false;
+const packages = DATA.packages; let own = [], over = null, cards = [], T = {}, deck = {}, combos = [], notes = {}, lines = [], ranked = false;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const short = n => n.split(' // ')[0].replace(/ #\d+$/, '');
@@ -122,7 +122,9 @@ const poly = (n, r, a = -90) => Array.from({length: n}, (_, i) => { const t = (a
 const SHAPE = {square: poly(4, 1.2, 45), tri: poly(3, 1.3), diamond: poly(4, 1.3), down: poly(3, 1.3, 90), hex: poly(6, 1.12),
   star: poly(10, 1).map(([x, y], i) => i % 2 ? [x * .65, y * .65] : [x * 1.45, y * 1.45]),
   plus: [[-.4,-1.2],[.4,-1.2],[.4,-.4],[1.2,-.4],[1.2,.4],[.4,.4],[.4,1.2],[-.4,1.2],[-.4,.4],[-1.2,.4],[-1.2,-.4],[-.4,-.4]]};
-const icon = id => { const [c, s] = LOOK[id];
+// With a second deck laid over, color says which deck and shape still says which package.
+const SIDE = {a: '#f2a541', b: '#4ea1f5', ab: '#cfd9d6'}, tint = c => c.in && SIDE[c.in];
+const icon = (id, paint) => { const [own_, s] = LOOK[id], c = paint || own_;
   return '<svg viewBox="-1.6 -1.6 3.2 3.2" aria-hidden="true">' + (SHAPE[s] ? `<polygon points="${SHAPE[s].map(p => p.map(v => v.toFixed(2)).join()).join(' ')}" fill="${c}"/>`
     : `<circle r="${s === 'ring' ? .85 : 1}" ${s === 'ring' ? `fill="none" stroke-width=".6" stroke="${c}"` : `fill="${c}"`}/>`) + '</svg>'; };
 
@@ -146,18 +148,19 @@ const project = q => { const [x, y, z] = R.map(r => r[0] * q[0] + r[1] * q[1] + 
 let mid = {}, links = [];
 function settle() { // whatever depends on the deck but not on the view
   mid = {}; links = []; const seen = new Set();
-  for (const p of packages) { const m = cards.filter(c => c.packages[0] === p.id && c.copy === undefined); if (!m.length) continue; // name sits on the package's most central card, so it never floats in an empty gap
+  for (const p of packages) { const all = cards.filter(c => c.packages[0] === p.id && c.copy === undefined), mine = all.filter(c => c.in !== 'b'), m = mine.length ? mine : all; if (!m.length) continue; // name sits on the package's most central card, so it never floats in an empty gap
     const cost = c => m.reduce((s, o) => s + Math.sqrt(Math.hypot(...c.xyz.map((v, i) => v - o.xyz[i]))), 0);
     mid[p.id] = m.reduce((a, b) => cost(b) < cost(a) ? b : a).xyz; }
   cards.forEach((c, i) => c.copy === undefined && c.pairs.forEach(q => { const k = Math.min(i, q.card) + '-' + Math.max(i, q.card);
     if (q.phi >= .35 && !seen.has(k)) { seen.add(k); links.push([i, q.card, q.phi]); } })); }
 
-const mark = (id, x, y, r) => { const [c, s] = LOOK[id]; g.beginPath();
+const mark = (id, x, y, r, paint) => { const [own_, s] = LOOK[id], c = paint || own_; g.beginPath();
   if (SHAPE[s]) { SHAPE[s].forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](x + a * r, y + b * r)); g.closePath(); }
   else g.arc(x, y, r * (s === 'ring' ? .85 : 1), 0, 7);
   if (s === 'ring') { g.fillStyle = '#0f1f22'; g.fill(); g.strokeStyle = c; g.lineWidth = r * .6; g.stroke(); } else { g.fillStyle = c; g.fill(); } };
+const fits = i => !only || (only.startsWith('in:') ? cards[i].in === only.slice(3) : cards[i].packages.includes(only));
 const lit = i => sel >= 0 ? i === sel || cards[sel].near.includes(i) || hand.includes(i)
-  : hand.length ? hand.includes(i) : !only || cards[i].packages.includes(only);
+  : hand.length ? hand.includes(i) : fits(i);
 function draw() {
   g.clearRect(0, 0, W, H);
   P = cards.map(c => project(c.xyz));
@@ -171,10 +174,10 @@ function draw() {
   const base = 5.2 * Math.min(1.5, Math.sqrt(zoom));
   for (const i of cards.map((_, i) => i).sort((a, b) => P[a].z - P[b].z)) {
     if (cards[i].copy !== undefined && !hand.includes(i)) continue;
-    const p = P[i], on = lit(i), r = p.r = base * p.k ** 1.6 * (i === sel ? 1.5 : focus && on ? 1.25 : 1);
+    const p = P[i], on = lit(i), r = p.r = base * p.k ** 1.6 * (cards[i].in === 'ab' ? .8 : 1) * (i === sel ? 1.5 : focus && on ? 1.25 : 1);
     g.globalAlpha = on ? Math.min(1, .72 + .35 * p.z) : .16;
     if (on) g.globalAlpha = Math.max(g.globalAlpha, focus ? 1 : .45);
-    mark(cards[i].packages[0], p.x, p.y, r);
+    mark(cards[i].packages[0], p.x, p.y, r, tint(cards[i]));
     if (hand.includes(i) || i === sel) { g.globalAlpha = 1; g.strokeStyle = '#f0e2b6'; g.lineWidth = i === sel ? 2.5 : 1.5; g.beginPath(); g.arc(p.x, p.y, r * 1.9, 0, 7); g.stroke(); }
   }
   g.globalAlpha = 1; g.textBaseline = 'middle'; g.lineJoin = 'round';
@@ -187,9 +190,9 @@ function draw() {
   if (sel >= 0) { name(sel, 700); cards[sel].near.forEach(j => name(j, 500)); }
   else hand.forEach(i => name(i, 500));
   if (sel < 0 && !hand.length) {
-    for (const p of packages) if (mid[p.id] && (!only || only === p.id)) { const m = project(mid[p.id]);
+    for (const p of packages) if (mid[p.id] && (!only || only === p.id || only.startsWith('in:'))) { const m = project(mid[p.id]);
       label(nameOf(p), m.x, m.y, 10, '600 17px Alegreya,Georgia,serif', '#f0e2b6'); }
-    if (only || zoom > 1.7) cards.forEach((c, i) => c.copy === undefined && lit(i) && name(i, 500));
+    if (only && !only.startsWith('in:') || zoom > 1.7) cards.forEach((c, i) => c.copy === undefined && lit(i) && name(i, 500));
   }
 }
 function size() { const d = Math.min(3, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); dirty = true; }
@@ -222,7 +225,7 @@ cv.addEventListener('gesturechange', e => { e.preventDefault(); if (!ptr.size) {
 $('reset').onclick = () => { R = START.map(r => r.slice()); zoom = 1; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(null); intro(); };
 
 /* ---- panel ---- */
-const row = (i, right = '') => `<button class="row" data-card="${i}"><span>${icon(cards[i].packages[0])}${esc(short(cards[i].name))}</span><span>${right}</span></button>`;
+const row = (i, right = '') => `<button class="row" data-card="${i}"><span>${icon(cards[i].packages[0], tint(cards[i]))}${esc(short(cards[i].name))}</span><span>${right}</span></button>`;
 const pct = v => Math.round(v * 100) + '%';
 // The name sits under the image, so a card still reads if its image is slow or blocked.
 const pic = (i, attr, f = 0) => `<button class="pic" ${attr}="${i}" aria-label="${esc(short(cards[i].name))}"><span>${esc(cards[i].name.split(' // ')[f] || cards[i].name)}</span>${cards[i].img[f] ? `<img src="${esc(cards[i].img[f])}" alt="" draggable="false">` : ''}</button>`;
@@ -231,25 +234,28 @@ const zoomBox = $('zoom');
 function enlarge(i) { $('faces').innerHTML = cards[i].img.map((_, f) => pic(i, 'data-shut', f)).join(''); zoomBox.showModal(); }
 zoomBox.onclick = () => zoomBox.close();
 const srcOf = n => n.s.map(k => { const q = DATA.sources[k], t = esc(q.by); return q.url ? `<a href="${esc(q.url)}">${t}</a>` : t; }).join('; ');
-const show = (v, html) => { view = v; document.body.classList.toggle('run', v === 'hand' || v === 'card' && hand.length > 0); document.body.classList.toggle('low', v === 'hand' && !!bottoming()); $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-about').setAttribute('aria-pressed', v === 'about'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
+const show = (v, html) => { view = v; $('t-over').setAttribute('aria-pressed', v === 'over'); document.body.classList.toggle('run', v === 'hand' || v === 'card' && hand.length > 0); document.body.classList.toggle('low', v === 'hand' && !!bottoming()); $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-about').setAttribute('aria-pressed', v === 'about'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
 const day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const about = () => deck.rep ? `<p>A real list: ${nth(deck.place)} of ${deck.field} at <a href="${esc(deck.url)}">${esc(deck.rep)}</a>, ${day(deck.date)}. Of ${deck.from} top finishes on <a href="https://cedhstats.org">cedhstats</a>, it shares the most cards with the rest, ${deck.shared} on average.</p>`
   : deck.mine ? `<p>Your list, saved on this device only.${deck.missing.length ? ` Not found in the card data: ${esc(deck.missing.join(', '))}.` : ''}</p>` : '';
-const intro = () => show('intro', `<h2>Drag to spin, pinch to zoom, tap a card</h2>${about()}
+const intro = () => over ? compare() : show('intro', `<h2>Drag to spin, pinch to zoom, tap a card</h2>${about()}
 <p>Cards that show up in the same tournament lists sit close together, with a pull toward their package. Tap a package name above the map to see it alone.</p>
 <p class="soft">Lines join cards that travel together most. Draw 7 deals a hand and finds its gameplan. Slide this panel down to see the whole map.</p>`);
-function pick(i) { if (cards[i].copy !== undefined && view !== 'hand') i = cards[i].copy; slide(document.body.classList.contains('tall') ? 'tall' : ''); sel = i; spin = false; if (only && !cards[i].packages.includes(only)) setOnly(null);
+const played = (n, t, d) => `<p>Played in ${n} of ${t.lists} ${t.shared ? 'lists from the whole field' : over ? esc(lead(d)) + ' lists' : 'lists'} (${pct(n / t.lists)}).</p>`;
+const usual = (c, side) => side === 'b' ? c.lists2 / over.T.lists : c.lists / T.lists;
+function pick(i) { if (cards[i].copy !== undefined && view !== 'hand') i = cards[i].copy; slide(document.body.classList.contains('tall') ? 'tall' : ''); sel = i; spin = false; if (!fits(i)) setOnly(null);
   const c = cards[i], note = notes[short(c.name)], more = lines.filter(v => v.cards.includes(i)), mine = combos.filter(v => v.cards.includes(i)), cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
   const at = bottoming() && run.drawn.includes(i) && run.bottom.includes(i);
   show('card', `${hand.length ? `<div class="acts"><button id="back">Back to the hand</button>${bottoming() && run.drawn.includes(i) ? `<button data-move="${i}">${at ? 'Return to hand' : 'Put on the bottom'}</button>` : ''}</div>` : ''}<div class="card">${c.img.length ? pic(i, 'data-zoom') : ''}<div><h2>${esc(c.name.replace(/ #\d+$/, ''))}</h2><p class="soft">${esc(c.type)}${cost ? ', ' + esc(cost) : ''}</p>
-<div class="tags">${c.packages.map(p => `<span>${icon(p)}${esc(nameOf(pk[p]))}</span>`).join('')}</div>${note ? `<p>${esc(note.n)}</p>` : ''}</div></div>
+<div class="tags">${c.packages.map(p => `<span>${icon(p, tint(c))}${esc(nameOf(pk[p]))}</span>`).join('')}</div>${note ? `<p>${esc(note.n)}</p>` : ''}</div></div>
 ${note ? `<p class="srcs">Note based on ${srcOf(note)}</p>` : ''}
-<p>Played in ${c.lists} of ${T.lists} ${T.shared ? 'lists from the whole field' : 'lists'} (${pct(c.lists / T.lists)}).</p>
-${mine.length + more.length ? '<h3>Combos in this deck</h3>' + mine.slice(0, 6).map(v => { const w = [...v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`), ...(v.zone || []).map(n => esc(short(n)))];
-  return `<div class="combo"><p>${w.length ? 'With ' : ''}${w.join(' + ')}</p><p class="soft">${esc(v.result.includes('Win the game') ? 'Win the game' : v.result.slice(0, 2).join(', '))}. <a href="https://commanderspellbook.com/combo/${esc(v.id)}/">See the steps</a></p></div>`; }).join('') + (mine.length > 6 ? `<p class="soft">And ${mine.length - 6} more.</p>` : '') + more.map(v => `<div class="combo"><p>With ${v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`).join(' + ')}</p><p class="soft">${esc(v.n)} From ${srcOf(v)}</p></div>`).join('') : ''}
+${over ? `<p><b>${c.in === 'ab' ? 'In both decks' : 'Only in ' + esc(c.in === 'b' ? over.deck.name : deck.name)}.</b></p>` : ''}
+${(c.in || 'a').includes('a') ? played(c.lists, T, deck) : ''}${(c.in || 'a').includes('b') ? played(c.lists2, over.T, over.deck) : ''}
+${mine.length + more.length ? '<h3>Combos' + (over ? '' : ' in this deck') + '</h3>' + mine.slice(0, 6).map(v => { const w = [...v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`), ...(v.zone || []).map(n => esc(short(n)))];
+  return `<div class="combo"><p>${w.length ? 'With ' : ''}${w.join(' + ')}</p><p class="soft">${esc(v.result.includes('Win the game') ? 'Win the game' : v.result.slice(0, 2).join(', '))}${v.over ? ', in ' + esc(over.deck.name) : ''}. <a href="https://commanderspellbook.com/combo/${esc(v.id)}/">See the steps</a></p></div>`; }).join('') + (mine.length > 6 ? `<p class="soft">And ${mine.length - 6} more.</p>` : '') + more.map(v => `<div class="combo"><p>With ${v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`).join(' + ')}</p><p class="soft">${esc(v.n)} From ${srcOf(v)}</p></div>`).join('') : ''}
 <h3>Closest on the map</h3>${c.near.map(j => row(j, esc(nameOf(pk[cards[j].packages[0]])))).join('')}
-<h3>Travels with</h3>${c.pairs.length ? `<p class="soft">Share of ${esc(short(c.name))} lists that also play it, against all lists.</p>` + c.pairs.map(q => row(q.card, pct(q.with) + ' vs ' + pct(cards[q.card].lists / T.lists))).join('')
+<h3>Travels with</h3>${c.pairs.length ? `<p class="soft">Share of ${esc(short(c.name))} lists that also play it, against all lists.</p>` + c.pairs.map(q => row(q.card, pct(q.with) + ' vs ' + pct(usual(cards[q.card], c.in)))).join('')
   : '<p class="soft">No strong partners. Its place on the map comes mostly from its package.</p>'}`); }
 function clearSel() { if (sel < 0) return; sel = -1; hand.length ? showHand() : intro(); }
 // One mulligan run. London mulligan with a free first one: always draw seven, then bottom down to size.
@@ -257,14 +263,14 @@ const SIZES = [7, 7, 6, 5, 4, 3, 2, 1], stepName = i => ['1st 7', '2nd 7'][i] ||
 let run = null; // {step, drawn, bottom: [], kept, plans: cache of planHand results}
 const need = () => 7 - SIZES[run.step], bottoming = () => run && hand.length && !run.kept && need() > 0;
 const names = l => l.map(i => esc(short(cards[i].name))).join(', ');
-function deal(step) { const d = cards.map((_, i) => i);
+function deal(step) { const d = own.map((_, i) => i); // always from your deck, never from the one laid over it
   for (let i = 0; i < 7; i++) { const j = i + Math.floor(Math.random() * (d.length - i)); [d[i], d[j]] = [d[j], d[i]]; }
   run = {step, drawn: d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])), bottom: [], kept: false, plans: {}};
   setOnly(null); $('draw').textContent = 'New hand'; showHand(); $('body').scrollTop = 0; }
 // Judge the cards you chose once the bottom is full; until then, the best cards to keep out of the seven.
 function plan() { const full = run.bottom.length === need(), l = full ? run.drawn.filter(i => !run.bottom.includes(i)) : run.drawn, key = l.join();
   if (run.plans[key]) return run.plans[key];
-  const mine = run; setTimeout(() => { const p = planHand(l.map(i => cards[i]), SIZES[mine.step], cards, deck.commanders, ranked); p.tip = p.bottom.map(k => l[k]);
+  const mine = run; setTimeout(() => { const p = planHand(l.map(i => cards[i]), SIZES[mine.step], own, deck.commanders, ranked); p.tip = p.bottom.map(k => l[k]);
     mine.plans[key] = p; if (run === mine && view === 'hand') showHand(); }, 30); }
 function planText(p) { const G = p.goal, size = SIZES[run.step];
   const why = !G ? `<p>${p.stuck.length ? `${p.stuck.map(esc).join(' and ')} cannot land by turn 3 with this mana.` : 'No engine or win here, and no tutor that lands one by turn 3.'}</p>` : `<h3>Gameplan</h3><dl class="plan">${p.turns.map(([t, l]) => `<dt>Turn ${t}</dt><dd>${esc(l.join('. ').replace(/(^|\. )([a-z])/g, (_, a, b) => a + b.toUpperCase()))}</dd>`).join('')}</dl>`
@@ -297,13 +303,14 @@ const letGo = e => { if (!lift || e.pointerId !== lift.id) return; const {ghost,
   ghost.remove(); el.classList.remove('lift'); if (e.type === 'pointerup') move(i, overTray(e)); else $('tray')?.classList.remove('over'); };
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
 $('draw').onclick = () => deal(0);
-$('t-cards').onclick = () => { show('cards', packages.map(p => { const m = cards.map((c, i) => i).filter(i => cards[i].packages[0] === p.id); if (!m.length) return '';
+$('t-cards').onclick = () => { show('cards', packages.map(p => { const m = own.map((c, i) => i).filter(i => cards[i].packages[0] === p.id); if (!m.length) return '';
   return `<h3>${esc(nameOf(p))}, ${m.length}</h3>` + m.filter(i => cards[i].copy === undefined).map(i => row(i, m.some(j => cards[j].copy === i) ? 'x' + (1 + m.filter(j => cards[j].copy === i).length) : cards[i].packages.length > 1 ? esc('also ' + cards[i].packages.slice(1).map(q => nameOf(pk[q])).join(', ')) : '')).join(''); }).join('')); };
 $('t-about').onclick = () => show('about', `<h2>How to read this map</h2>
 <p>Distance blends two things: how often two cards appear in the same ${T.shared ? 'tournament' : esc(deck.commanders.map(c => short(c.name)).join(' and '))} lists (75%), and whether they share a package (25%). It squeezes many dimensions into three, so treat near and far as a guide.</p>
 <p>Cards nearly everyone plays, such as Sol Ring, give no pairing signal. Their package places them.</p>
 <p>Data: ${T.lists} ${T.shared ? 'lists sampled from every commander, because this one has too few of its own' : 'distinct lists'}, ${day(T.from)} to ${day(T.to)}, from TopDeck.gg events with 16 or more players.${deck.home ? ` Without the deck owner's lists. Deck: <a href="${esc(deck.url)}">Moxfield version ${deck.moxfield_version}</a>, ${deck.updated}.` : ''}</p>${about()}
 <h3>The deck menu</h3><p>The ${DATA.meta.decks.length} most played commanders on <a href="https://cedhstats.org/commanders">cedhstats</a> over six months, read ${day(DATA.meta.retrieved)}. Each is one real tournament list, not a blend. Lists you import are built on your device and never uploaded.</p>
+<h3>Overlay</h3><p>Lays a second deck over this one. Your cards keep their places. Cards only the other deck plays are placed by how its own tournament lists pair them. Color then shows which deck, and shape still shows the package. Draw 7 keeps drawing from ${esc(deck.name)}.</p>
 <h3>Gameplans</h3><p>Draw 7 plays out turns 1 to 3 with real colors, using only your hand and what its tutors can fetch. It finds the best engine or win you can land, then grades it on the deck owner's own table: how strong the engine is, and how early it lands. A turn-two Smothering Tithe is an S. A turn-three Rhystic Study is a C+.</p>
 <p>Keep or ship is only for Thrasios and Tymna decks, because the table was written for them. Other decks show their best line without a call.</p>
 <p>Keep at C or better on seven cards, D or better on six or five, anything on four. A plan loses a step if nothing backs it up, and several if it needs a land off the top.</p>
@@ -322,7 +329,7 @@ $('legend').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 /* ---- sliding panel ---- */
 const slide = to => { document.body.classList.toggle('down', to === 'down'); document.body.classList.toggle('tall', to === 'tall'); $('panel').style.height = ''; $('grip').setAttribute('aria-expanded', to !== 'down'); };
 let pull = null;
-for (const el of [$('grip'), document.querySelector('nav')]) el.addEventListener('pointerdown', e => { if (e.isPrimary && innerWidth < 860) pull = {y: e.clientY, h: $('panel').offsetHeight, id: e.pointerId, t: e.timeStamp, on: false}; });
+for (const el of [$('grip'), document.querySelector('nav')]) el.addEventListener('touchmove', e => { if (pull) e.preventDefault(); }, {passive: false}), el.addEventListener('pointerdown', e => { swallow = false; if (e.isPrimary && innerWidth < 860) pull = {y: e.clientY, h: $('panel').offsetHeight, id: e.pointerId, t: e.timeStamp, on: false}; });
 addEventListener('pointermove', e => { if (!pull || e.pointerId !== pull.id) return; const d = pull.y - e.clientY; if (!pull.on && Math.abs(d) < 8) return;
   if (!pull.on) { pull.on = true; document.body.classList.add('sliding'); document.body.classList.remove('down', 'tall'); }
   $('panel').style.height = Math.max(34, Math.min(innerHeight * .86, pull.h + d)) + 'px'; });
@@ -335,29 +342,47 @@ $('grip').onclick = () => slide(document.body.classList.contains('down') ? '' : 
 /* ---- choosing a deck ---- */
 const HOME = {deck: {...DATA.deck, home: true}, tournaments: DATA.tournaments, combos: DATA.combos, cards: DATA.cards, notes: DATA.notes, lines: DATA.lines};
 const box = $('decks'), store = {get all() { try { return JSON.parse(localStorage.getItem('decks')) || []; } catch { return []; } }, set all(v) { localStorage.setItem('decks', JSON.stringify(v)); }};
-function open(d, id) { ({deck, cards, combos} = d); T = d.tournaments; notes = d.notes || {}; lines = d.lines || []; sel = -1; hand = []; run = null; zoom = 1; R = START.map(r => r.slice()); spin = !calm;
+const lead = d => d.commanders.map(c => d.commanders.length > 1 ? c.name.split(/[ ,]/)[0] : short(c.name)).join(' and ');
+let base = null; // {d, id} of the deck underneath
+const address = () => history.replaceState(null, '', base.id === 'home' && !over ? location.pathname : '#' + base.id + (over ? '+' + over.id : ''));
+function open(d, id) { base = {d, id}; over = null; own = d.cards; ({deck, cards, combos} = d); T = d.tournaments; notes = d.notes || {}; lines = d.lines || []; sel = -1; hand = []; run = null; zoom = 1; R = START.map(r => r.slice()); spin = !calm;
   ranked = deck.commanders.map(c => c.name).sort().join() === 'Thrasios, Triton Hero,Tymna the Weaver';
-  const lead = deck.commanders.map(c => deck.commanders.length > 1 ? c.name.split(/[ ,]/)[0] : short(c.name)).join(' and ');
-  $('name').textContent = deck.name; $('sub').textContent = (lead === deck.name ? '' : lead + ', ') + cards.length + ' cards'; document.title = deck.name + ' deck shape'; $('draw').textContent = 'Draw 7';
-  settle(); $('legend').innerHTML = packages.filter(p => mid[p.id]).map(p => `<button data-p="${p.id}" aria-pressed="false">${icon(p.id)}${esc(nameOf(p))} <i>${cards.filter(c => c.packages[0] === p.id).length}</i></button>`).join('');
-  $('legend').scrollLeft = 0; history.replaceState(null, '', id === 'home' ? location.pathname : '#' + id); setOnly(null); slide(''); intro(); if (box.open) box.close(); }
+  $('name').textContent = deck.name; $('sub').textContent = (lead(deck) === deck.name ? '' : lead(deck) + ', ') + cards.length + ' cards'; document.title = deck.name + ' deck shape'; $('draw').textContent = 'Draw 7';
+  refresh(); }
+const chip = (id, mark, name, n) => `<button data-p="${id}" aria-pressed="false">${mark}${esc(name)} <i>${n}</i></button>`, side = s => cards.filter(c => c.in === s).length;
+const dot = s => `<svg viewBox="-1.6 -1.6 3.2 3.2" aria-hidden="true"><circle r="1.2" fill="${SIDE[s]}"/></svg>`;
+function refresh() { settle(); $('legend').innerHTML = (over ? chip('in:ab', dot('ab'), 'Both', side('ab')) + chip('in:a', dot('a'), 'Only ' + deck.name, side('a')) + chip('in:b', dot('b'), 'Only ' + over.deck.name, side('b')) : '')
+    + packages.filter(p => mid[p.id]).map(p => chip(p.id, icon(p.id, over && SIDE.ab), nameOf(p), cards.filter(c => c.packages[0] === p.id).length)).join('');
+  $('legend').scrollLeft = 0; address(); setOnly(null); slide(''); intro(); if (box.open) box.close(); }
+// Lay a second deck over the open one
+async function lay(d, id) { db ||= await file('cards.json.gz', true); const key = slugOf(d.deck.commanders.map(c => c.name));
+  const lists = readLists(await (await file(`lists/${db.lists[key] ? key : '_all'}.bin`)).arrayBuffer()), under = base.d, u = overlayDeck(db, lists, under, d);
+  ({cards, combos} = u); over = {d, id, deck: d.deck, T: d.tournaments}; notes = {...d.notes, ...under.notes}; sel = -1; hand = []; run = null; $('draw').textContent = 'Draw 7';
+  $('sub').textContent = `with ${d.deck.name} laid over it, ${side('ab')} cards shared`; refresh(); }
+function compare() { const list = (s, title, right) => { const m = cards.map((_, i) => i).filter(i => cards[i].in === s), seen = new Map(); for (const i of m) { const k = short(cards[i].name); seen.has(k) ? seen.get(k).n++ : seen.set(k, {i, n: 1}); }
+    return `<h3>${dot(s)} ${esc(title)}, ${m.length}</h3>` + [...seen.values()].sort((x, y) => usual(cards[y.i], s) - usual(cards[x.i], s)).map(({i, n}) => row(i, (n > 1 ? `x${n}, ` : '') + right(cards[i]))).join(''); };
+  show('over', `<h2>${esc(deck.name)} and ${esc(over.deck.name)}</h2><p>${side('ab')} cards in both. ${side('a')} only in ${esc(deck.name)}, ${side('b')} only in ${esc(over.deck.name)}.</p>
+<div class="acts"><button data-act="swap">Swap</button><button data-act="other">Change</button><button data-act="lift">Remove</button></div>
+<p class="soft">Percentages are how many ${over.T.shared ? 'lists from the whole field' : esc(lead(over.deck)) + ' lists'} play the card${over.T.lists === T.lists && lead(deck) === lead(over.deck) ? '' : `, or ${T.shared ? 'of the whole field' : esc(lead(deck)) + ' lists'} for cards only in ${esc(deck.name)}`}.</p>`
+    + list('b', 'Only in ' + over.deck.name, c => pct(usual(c, 'b'))) + list('a', 'Only in ' + deck.name, c => pct(usual(c, 'a'))) + list('ab', 'In both', c => pct(usual(c, 'b')))); }
+Object.assign(ACT, {swap: async () => { const under = base, o = over; open(o.d, o.id); await lay(under.d, under.id).catch(() => {}); }, other: () => menu(true), lift: () => open(base.d, base.id)});
+$('t-over').onclick = () => { if (!over) return menu(true); sel = -1; hand = []; $('draw').textContent = 'Draw 7'; compare(); };
 const file = async (name, zip) => { const r = await fetch('/cloud/data/' + name); if (!r.ok) throw Error(name); return !zip ? r : new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(); };
-async function go(id) {
-  if (id === 'home') return open(HOME, 'home');
-  const own = store.all.find(d => d.id === id); if (own) return open(own, id);
-  if (!DATA.meta.decks.some(d => d.slug === id)) return open(HOME, 'home');
-  open(await (await file(`decks/${id}.json`)).json(), id); }
+const load = async id => id === 'home' ? HOME : store.all.find(d => d.id === id) || (DATA.meta.decks.some(d => d.slug === id) ? (await file(`decks/${id}.json`)).json() : null);
+// address: '#deck' or '#deck+deck laid over it'
+async function go(to) { const [id, top] = to.split('+'), d = await load(id); open(d || HOME, d ? id : 'home'); const o = top && top !== id && await load(top); if (o) await lay(o, top); }
 const now = () => location.hash.slice(1) || 'home', pips_ = c => `<span class="pips">${[...(c || 'C')].map(k => `<i class="p${k}"></i>`).join('')}</span>`;
-const entry = (id, name, colors, sub, num = '') => `<button class="pick" data-deck="${esc(id)}" aria-current="${id === now()}"><b>${pips_(colors)}${esc(name)}</b><small>${esc(sub)}</small>${num ? `<span class="num">${num}</span>` : ''}</button>`;
+const entry = (id, name, colors, sub, num = '') => `<button class="pick" data-deck="${esc(id)}" aria-current="${!laying && id === base.id}"><b>${pips_(colors)}${esc(name)}</b><small>${esc(sub)}</small>${num ? `<span class="num">${num}</span>` : ''}</button>`;
 const wubrg = l => [...'WUBRG'].filter(k => l.some(c => (c.colors || c.cost || '').includes(k))).join('');
-function menu() { const own = store.all;
-  $('list').innerHTML = `<div class="top"><h2>Choose a deck</h2><button data-x>Close</button></div>
-<h3>Your decks</h3>${entry('home', 'Creature Factory', 'WUBG', 'Thrasios and Tymna')}${own.map(d => `<div class="mine">${entry(d.id, d.deck.name, wubrg(d.deck.commanders), d.deck.commanders.map(c => short(c.name)).join(' and '))}<button data-del="${esc(d.id)}" aria-label="Remove ${esc(d.deck.name)}">Remove</button></div>`).join('')}
+let laying = false; // the menu is choosing what to lay over the open deck
+function menu(top = false) { laying = top === true; const mine = store.all.filter(d => !laying || d.id !== base.id);
+  $('list').innerHTML = `<div class="top"><h2>${laying ? 'Lay a deck over ' + esc(deck.name) : 'Choose a deck'}</h2><button data-x>Close</button></div>
+<h3>Your decks</h3>${laying && base.id === 'home' ? '' : entry('home', 'Creature Factory', 'WUBG', 'Thrasios and Tymna')}${mine.map(d => `<div class="mine">${entry(d.id, d.deck.name, wubrg(d.deck.commanders), d.deck.commanders.map(c => short(c.name)).join(' and '))}<button data-del="${esc(d.id)}" aria-label="Remove ${esc(d.deck.name)}">Remove</button></div>`).join('')}
 <button class="go" data-import>Import a deck</button>
 <h3>Most played in cEDH</h3><p class="soft">Six months to ${day(DATA.meta.retrieved)}, from <a href="https://cedhstats.org/commanders">cedhstats</a>. Share of the field, then points per game. An average deck scores about 1.19.</p>
-${DATA.meta.decks.map(d => entry(d.slug, d.nick || (d.name.includes(' / ') ? d.name.split(' / ').map(n => n.split(/[ ,]/)[0]).join(' and ') : d.name.split(/ \/\/ |,/)[0]), d.colors, d.name.split(' / ').map(n => n.split(' // ')[0]).join(' and '), `${esc(d.share)}<br>${d.ppg.toFixed(2)}`)).join('')}`;
+${DATA.meta.decks.filter(d => !laying || d.slug !== base.id).map(d => entry(d.slug, d.nick || (d.name.includes(' / ') ? d.name.split(' / ').map(n => n.split(/[ ,]/)[0]).join(' and ') : d.name.split(/ \/\/ |,/)[0]), d.colors, d.name.split(' / ').map(n => n.split(' // ')[0]).join(' and '), `${esc(d.share)}<br>${d.ppg.toFixed(2)}`)).join('')}`;
   $('list').scrollTop = 0; if (!box.open) box.showModal(); }
-$('deck').onclick = menu;
+$('deck').onclick = () => menu();
 
 /* ---- importing ---- */
 let db = null, book = null, read = null;
@@ -388,12 +413,12 @@ async function build(btn) { const cmd = [...new Set([$('c1').value, $('c2').valu
     const lists = readLists(await (await file(`lists/${own ? key : '_all'}.bin`)).arrayBuffer()), d = await shapeDeck(db, book, lists, use, cmd, () => new Promise(r => setTimeout(r)));
     const saved = {id: 'mine-' + Date.now().toString(36), deck: {name, commanders: d.commanders, mine: true, missing: read.missing}, tournaments: {lists: count, from, to, shared: !own}, combos: d.combos, cards: d.cards};
     let kept = true; try { store.all = [saved, ...store.all]; } catch { kept = false; }
-    open(saved, kept ? saved.id : 'home'); if (!kept) $('sub').textContent += ', not saved because storage is full';
+    if (laying) await lay(saved, saved.id); else open(saved, kept ? saved.id : 'home'); if (!kept) $('sub').textContent += ', not saved because storage is full';
   } catch (e) { btn.disabled = false; say('That did not work. Check your connection and try again.'); console.error(e); } }
 box.onclick = async e => { if (e.target === box) return box.close(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if ('x' in d) box.close(); else if ('menu' in d) menu(); else if ('import' in d) importer(); else if ('again' in d) importer(read.text); else if ('read' in d) readList(b); else if ('build' in d) build(b);
-  else if (d.del) { if (b.textContent === 'Remove') { b.textContent = 'Tap again to remove'; return; } store.all = store.all.filter(x => x.id !== d.del); if (now() === d.del) { open(HOME, 'home'); } menu(); }
-  else if (d.deck) { b.disabled = true; try { await go(d.deck); } catch { b.disabled = false; b.querySelector('small').textContent = 'Could not load. Tap to try again.'; } } };
+  if ('x' in d) box.close(); else if ('menu' in d) menu(laying); else if ('import' in d) importer(); else if ('again' in d) importer(read.text); else if ('read' in d) readList(b); else if ('build' in d) build(b);
+  else if (d.del) { if (b.textContent === 'Remove') { b.textContent = 'Tap again to remove'; return; } store.all = store.all.filter(x => x.id !== d.del); if (base.id === d.del) open(HOME, 'home'); else if (over && over.id === d.del) open(base.d, base.id); menu(laying); }
+  else if (d.deck) { b.disabled = true; const s = b.querySelector('small'); s.textContent = 'Loading'; try { const t = await load(d.deck); if (laying) await lay(t, d.deck); else open(t, d.deck); } catch { b.disabled = false; s.textContent = 'Could not load. Tap to try again.'; } } };
 addEventListener('hashchange', () => go(now()).catch(() => {}));
 const first = now(); open(HOME, 'home'); if (first !== 'home') go(first).catch(() => {});
 }

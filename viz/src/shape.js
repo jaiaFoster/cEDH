@@ -76,10 +76,47 @@ async function shapeDeck(db, combos, lists, main, cmd, pause = () => null) {
   return {cards, combos: found, stress: +Math.sqrt(best.stress).toFixed(3), commanders: cmd.map(i => cardOf(db.cards[i]))};
 }
 
+// Lays deck b over deck a. Everything in a stays exactly where it was. Cards only b plays are placed among them
+// by how b's own tournament lists pair them up, with the same distances as shapeDeck. a and b: {cards, combos}.
+function overlayDeck(db, lists, a, b) {
+  const key = c => plain(c.name.split(' // ')[0]), cards = a.cards.map(c => ({...c, in: 'a'})), at = new Map(cards.map((c, i) => [key(c), i])), to = [];
+  b.cards.forEach((c, i) => { const k = key(c), j = at.get(k); if (j !== undefined) { cards[j].in = 'ab'; cards[j].lists2 = c.lists; to[i] = j; }
+    else { to[i] = cards.length; at.set(k, cards.length); cards.push({...c, in: 'b', lists2: c.lists}); } });
+  const first = a.cards.length, all = cards.map((_, i) => i).filter(i => cards[i].copy === undefined || i >= first && b.cards[to.indexOf(i)].copy === undefined), fresh = all.filter(i => i >= first);
+  const n = cards.length, N = lists.length, cnt = new Float64Array(n), both = Array.from({length: n}, () => new Float64Array(n)), slot = new Map(), ids = numbers(db);
+  for (const i of all) { const id = ids.get(key(cards[i])); if (id !== undefined) slot.set(id, i); }
+  for (const l of lists) { const h = []; for (const id of l) { const i = slot.get(id); if (i !== undefined) h.push(i); } for (const i of h) { cnt[i]++; for (const j of h) both[i][j]++; } }
+  const vec = cards.map(c => { const v = ORDER.map(p => { const k = c.packages.indexOf(p); return k < 0 ? 0 : k ? .6 : 1; }), s = Math.hypot(...v); return v.map(x => x / s); });
+  const far = (i, j) => { const p = cnt[i] / N, q = cnt[j] / N, d = Math.sqrt(p * (1 - p) * q * (1 - q)), few = Math.min(cnt[i], N - cnt[i], cnt[j], N - cnt[j]);
+    return .75 * (1 - (d > 0 ? (both[i][j] / N - p * q) / d * few / (few + 25) : 0)) + .25 * (1 - vec[i].reduce((s, x, k) => s + x * vec[j][k], 0)); };
+  const P = cards.map(c => c.xyz.slice()), gap = (i, j) => Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1], P[i][2] - P[j][2]);
+  // one scale for "how far apart in the lists" to "how far apart on this map", read off the cards already placed
+  const fixed = all.filter(i => i < first); let top = 0, low = 0; for (const i of fixed) for (const j of fixed) if (i < j) { const d = far(i, j); top += d * gap(i, j); low += d * d; }
+  const want = new Map(fresh.map(i => [i, all.map(j => j === i ? 0 : far(i, j) * top / low)]));
+  for (const i of fresh) { const near = fixed.slice().sort((x, y) => far(i, x) - far(i, y)).slice(0, 4); P[i] = [0, 1, 2].map(k => near.reduce((s, j) => s + P[j][k], 0) / near.length + .01 * Math.sin(i * (k + 2))); }
+  for (let it = 0; it < 300; it++) { let most = 0;
+    for (const i of fresh) { const w = want.get(i), q = [0, 0, 0]; all.forEach((j, m) => { if (j === i) return; const r = w[m] / (gap(i, j) || 1e-9); for (let k = 0; k < 3; k++) q[k] += P[j][k] + r * (P[i][k] - P[j][k]); });
+      for (let k = 0; k < 3; k++) { q[k] /= all.length - 1; most = Math.max(most, Math.abs(q[k] - P[i][k])); } P[i] = q; }
+    if (most < 1e-4) break; }
+  for (let it = 0; it < 400; it++) { let worst = 0; // only the new cards make room
+    for (const i of fresh) for (const j of all) { if (i === j) continue; const d = gap(i, j), push = .14 - d; if (push <= 0) continue; worst = Math.max(worst, push);
+      for (let k = 0; k < 3; k++) P[i][k] += push * (d > 1e-9 ? (P[i][k] - P[j][k]) / d : k === i % 3 ? 1 : 0); }
+    if (worst < 1e-3) break; }
+  for (const i of fresh) { const c = cards[i], own = b.cards[to.indexOf(i)]; c.xyz = P[i].map(v => +v.toFixed(4)); c.pairs = own.pairs.map(q => ({...q, card: to[q.card]}));
+    c.near = all.filter(j => j !== i).sort((x, y) => gap(i, x) - gap(i, y)).slice(0, 4); }
+  b.cards.forEach((c, i) => { if (to[i] >= first && c.copy !== undefined) { const k = to[c.copy]; Object.assign(cards[to[i]], {copy: k, xyz: cards[k].xyz, near: cards[k].near, pairs: cards[k].pairs}); } });
+  const have = new Set(a.combos.map(v => v.id));
+  return {cards, combos: [...a.combos, ...b.combos.filter(v => !have.has(v.id)).map(v => ({...v, cards: v.cards.map(i => to[i]), over: true}))]};
+}
+
+const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+function numbers(db) { // card number by full name and by front face
+  if (!db.byName) { db.byName = new Map(); db.cards.forEach((c, i) => { const k = plain(c[0]), f = plain(c[0].split(' // ')[0]); if (!db.byName.has(k)) db.byName.set(k, i); if (!db.byName.has(f)) db.byName.set(f, i); }); }
+  return db.byName; }
+
 // Reads the text exports of Moxfield, Archidekt, MTGO, Arena and plain "1 Card Name" lists.
 function readDeckText(text, db) {
-  const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
-  if (!db.byName) { db.byName = new Map(); db.cards.forEach((c, i) => { const k = plain(c[0]), f = plain(c[0].split(' // ')[0]); if (!db.byName.has(k)) db.byName.set(k, i); if (!db.byName.has(f)) db.byName.set(f, i); }); }
+  numbers(db);
   const main = new Map(), cmd = [], missing = []; let part = 'main';
   const put = (name, q, isCmd) => { const id = db.byName.get(plain(name)) ?? db.byName.get(plain(name.split(/\s*\/\/?\s*/)[0])), key = id ?? name;
     if (id === undefined) missing.push(name);
@@ -107,4 +144,4 @@ function readDeckText(text, db) {
   return {main, commanders: named, guess, missing, legends: [...ids].filter(lead)};
 }
 const slugOf = names => names.map(n => n.split(' // ')[0]).sort().join(' ').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-if (typeof module !== 'undefined') module.exports = {readLists, shapeDeck, readDeckText, slugOf, cardOf};
+if (typeof module !== 'undefined') module.exports = {readLists, shapeDeck, overlayDeck, readDeckText, slugOf, cardOf};
