@@ -78,6 +78,7 @@ async function shapeDeck(db, combos, lists, main, cmd, pause = () => null) {
 
 // Two decks compared package by package. Every package has one cloud per deck, sharing a center; a cloud's area is its number of
 // cards, so the bigger color puts more cards there. Each card counts once, in its main package. Returns a's cards first, in order.
+// xyz is the exploded view, flat on with nothing hidden. home is the same cards on one sphere.
 const SPOT = {land: [-.55, .55], cardeng: [.05, .85], fast: [.6, .5], answer: [-.05, 0], tutor: [-.75, -.35], manaeng: [.75, -.2], combo: [-.4, -.85], oracle: [.1, -.8], toolbox: [.55, -.75]};
 function overlayDeck(a, b) {
   const key = c => plain(c.name.split(' // ')[0]), cards = a.cards.map(c => ({...c, in: 'a', near: []})), at = new Map(cards.map((c, i) => [key(c), i])), to = [];
@@ -97,7 +98,23 @@ function overlayDeck(a, b) {
     p.m.sort((x, y) => cards[y].in.length - cards[x].in.length).forEach((i, n) => { const who = cards[i].in, f = (seen[who]++ + .5) / many[who], [lo, hi] = who === 'ab' ? [0, core] : [core, (who === 'a' ? p.ra : p.rb)], end = hi * .9;
       const r = Math.sqrt(lo * lo + f * Math.max(0, end * end - lo * lo)), t = n * 2.39996, z = Math.sqrt(Math.max(0, end * end - r * r)) * .8 * (n % 2 ? 1 : -1);
       cards[i].xyz = [p.xyz[0] + r * Math.cos(t), p.xyz[1] + r * Math.sin(t), p.xyz[2] + z]; }); }
+  if (b.cards.length) globe(cards, packs);
   return {cards, packs, combos: [...a.combos, ...b.combos.filter(v => !a.combos.some(w => w.id === v.id)).map(v => ({...v, cards: v.cards.map(i => to[i]), over: true}))]};
+}
+
+// One true sphere for both decks: evenly spaced places, and each package holds a patch as big as its number of cards.
+// Inside a patch, shared cards take the middle and the two decks take opposite sides, so each color forms its own area.
+function globe(cards, packs) {
+  const n = cards.length, dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], unit = v => { const m = Math.hypot(...v) || 1; return v.map(x => x / m); };
+  const ring = (n, i) => { const y = 1 - 2 * (i + .5) / n, w = Math.sqrt(1 - y * y), t = i * 2.39996; return [w * Math.cos(t), y, w * Math.sin(t)]; }, spots = Array.from({length: n}, (_, i) => ring(n, i));
+  const hub = packs.map((_, i) => ring(packs.length, i)), of = Array(n).fill(-1), left = packs.map(p => p.m.length);
+  for (const [i, k] of spots.flatMap((s, i) => hub.map((h, k) => [i, k, dot(s, h)])).sort((x, y) => y[2] - x[2])) if (of[i] < 0 && left[k]) { of[i] = k; left[k]--; }
+  for (let round = 0; round < 12; round++) { let moved = 0; // trade places until every patch is in one piece
+    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (of[i] !== of[j] && dot(spots[i], hub[of[j]]) + dot(spots[j], hub[of[i]]) > dot(spots[i], hub[of[i]]) + dot(spots[j], hub[of[j]]) + 1e-9) { [of[i], of[j]] = [of[j], of[i]]; moved++; }
+    hub.forEach((_, k) => { hub[k] = unit(spots.reduce((s, v, i) => of[i] === k ? s.map((x, q) => x + v[q]) : s, [0, 0, 0])); }); if (!moved) break; }
+  packs.forEach((p, k) => { const h = hub[k], e = unit(Math.abs(h[1]) < .9 ? [h[2], 0, -h[0]] : [1, 0, 0]), side = unit(e.map((v, q) => v - dot(e, h) * h[q])), who = w => p.m.filter(i => cards[i].in === w);
+    const near = spots.filter((_, i) => of[i] === k).sort((x, y) => dot(y, h) - dot(x, h)), both = who('ab'), rest = near.slice(both.length).sort((x, y) => dot(x, side) - dot(y, side)); p.home = h;
+    both.forEach((i, q) => cards[i].home = near[q]); [...who('a'), ...who('b')].forEach((i, q) => cards[i].home = rest[q]); });
 }
 
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();

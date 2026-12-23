@@ -22,12 +22,14 @@ r = R('1x Kinnan, Bonder Prodigy (iko) 192 [Commander{top}] ^Have,#37d67a^\n1x B
 assert.strictEqual(slugOf(['Tymna the Weaver', "Kraum, Ludevic's Opus"]), 'kraum-ludevics-opus-tymna-the-weaver'); assert(db.lists['kraum-ludevics-opus-tymna-the-weaver']);
 // Overlay: cloud area is the card count, every card is counted once, sits inside its own cloud, and no two packages touch.
 const deckOf = n => n === 'home' ? {...require('./data/creature_factory.json')} : JSON.parse(fs.readFileSync(D + `decks/${n}.json`)), every = ['home', ...fs.readdirSync(D + 'decks').map(f => f.slice(0, -5))];
-let pairs = 0, tight = 9; for (const x of every) for (const y of every) { const a = deckOf(x), b = deckOf(y), u = overlayDeck(a, b), sum = k => u.packs.reduce((s, p) => s + p[k], 0), n = s => u.cards.filter(c => c.in === s).length; pairs++;
+let pairs = 0, tight = 9, worst = 1; for (const x of every) for (const y of every) { const a = deckOf(x), b = deckOf(y), u = overlayDeck(a, b), sum = k => u.packs.reduce((s, p) => s + p[k], 0), n = s => u.cards.filter(c => c.in === s).length; pairs++;
   a.cards.forEach((c, i) => assert.strictEqual(u.cards[i].name, c.name)); assert.strictEqual(sum('a'), a.cards.length); assert.strictEqual(sum('b'), b.cards.length); assert.strictEqual(n('b') + n('ab'), b.cards.length); if (x === y) assert.strictEqual(n('ab'), a.cards.length);
   const per = u.packs.find(p => p.a).ra ** 2 / u.packs.find(p => p.a).a;
   for (const p of u.packs) { assert(Math.abs(p.ra ** 2 - per * p.a) < 1e-9 && Math.abs(p.rb ** 2 - per * p.b) < 1e-9);
     for (const i of p.m) { const c = u.cards[i], r = Math.hypot(...c.xyz.map((v, k) => v - p.xyz[k])), room = Math.min(c.in.includes('a') ? p.ra : 9, c.in.includes('b') ? p.rb : 9); assert(r <= room + 1e-9, `${x} ${y} ${c.name} ${r} ${room}`); }
     for (const q of u.packs) if (p !== q) tight = Math.min(tight, Math.hypot(p.xyz[0] - q.xyz[0], p.xyz[1] - q.xyz[1]) - Math.max(p.ra, p.rb) - Math.max(q.ra, q.rb)); }
+  // sphere: everything on the surface, nothing sharing a place, and almost every card beside one from its own package
+  let kin = 0; u.cards.forEach((c, i) => { assert(Math.abs(Math.hypot(...c.home) - 1) < 1e-9); let best = 9, who; u.cards.forEach((o, j) => { if (i === j) return; const d = Math.hypot(...c.home.map((v, k) => v - o.home[k])); assert(d > .05); if (d < best) { best = d; who = o; } }); kin += who.packages[0] === c.packages[0]; }); worst = Math.min(worst, kin / u.cards.length);
   for (const c of u.cards) for (const q of c.pairs) assert(u.cards[q.card]); for (const v of u.combos) assert(v.cards.every(i => u.cards[i])); }
-assert(tight > .01); console.log(`${pairs} overlays checked, closest two clouds ${tight.toFixed(3)} apart`);
+assert(tight > .01 && worst > .6); console.log(`${pairs} overlays checked, closest two clouds ${tight.toFixed(3)} apart, sphere patches ${Math.round(worst * 100)}% whole at worst`);
 console.log('ok');

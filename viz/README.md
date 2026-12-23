@@ -65,6 +65,9 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
   A commander with fewer than 40 stored lists uses a sample of the whole field.
 - **No keep or ship call** outside Thrasios and Tymna. Other decks have no engine ranking, so they show their
   best line only. The strengths used to choose that line are placeholders.
+- **Sphere and explode:** every deck and overlay opens as one sphere. Explode moves the same cards into one cloud per
+  package, area by card count. A single deck's sphere is its co-play map; an overlay's is an
+  even sphere with one patch per package.
 - **Overlay** (`overlayDeck` in `src/shape.js`) compares two decks package by package. Each package has one cloud per
   deck, in the deck's color, sharing a center. Area is the number of cards; each card counts once, in its main package.
   Packages keep about the same spot in every overlay. Address: `/cloud#home+kraum-tymna`. Draw 7 always draws from the
