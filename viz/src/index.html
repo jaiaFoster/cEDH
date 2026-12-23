@@ -264,6 +264,8 @@ addEventListener('pointermove', e => { if (!lift || e.pointerId !== lift.id) ret
   if (!lift.ghost) { if (Math.hypot(e.clientX - lift.x, e.clientY - lift.y) < 8) return;
     lift.ghost = lift.el.cloneNode(true); lift.ghost.classList.add('ghost'); lift.ghost.removeAttribute('data-card'); document.body.append(lift.ghost); lift.el.classList.add('lift'); dragged = true; }
   lift.ghost.style.transform = `translate(${e.clientX - 46}px,${e.clientY - 90}px)`; $('tray').classList.toggle('over', overTray(e)); });
+// Without this a quick flick counts as a scroll, and the browser swallows the next tap.
+$('body').addEventListener('touchmove', e => { if (lift) e.preventDefault(); }, {passive: false});
 const letGo = e => { if (!lift || e.pointerId !== lift.id) return; const {ghost, i, el} = lift; lift = null; if (!ghost) return;
   ghost.remove(); el.classList.remove('lift'); if (e.type === 'pointerup') move(i, overTray(e)); else $('tray')?.classList.remove('over'); };
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
