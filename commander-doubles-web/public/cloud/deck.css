@@ -45,6 +45,12 @@ footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-are
 .pic span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:6px;font-size:14px;line-height:1.2}
 .card .pic{width:38%;max-width:170px;flex:none}
 .hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.steps{list-style:none;display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:0 0 4px;padding:0}
+.steps li{padding:0}.steps li::before{content:none}.steps .on{color:var(--accent);font-weight:700}.steps .off{text-decoration:line-through}
+.acts{display:flex;gap:8px;margin:10px 0}
+.acts button{flex:1;text-align:center;border-radius:8px;font-weight:700;padding:0 10px;box-shadow:inset 0 0 0 1px var(--soft)}
+.acts .main{background:var(--accent);color:#1c2415;box-shadow:none}.acts button:disabled{opacity:.45;cursor:default}
+.pic[aria-pressed=true] img{opacity:.22}.pic[aria-pressed=true]::after{content:"Bottom";position:absolute;inset:auto 0 8px;text-align:center;font-weight:700;color:var(--accent)}
 .srcs{font-size:14px;color:var(--soft)}
 dialog{border:0;padding:0;margin:auto;background:none;color:inherit;max-width:none;max-height:none}
 dialog::backdrop{background:#081214e6}
@@ -56,6 +62,7 @@ dialog::backdrop{background:#081214e6}
 ul{list-style:none;margin:8px 0;padding:0}li{padding:3px 0 3px 26px;position:relative}
 li::before{content:"✓";position:absolute;left:4px;font-weight:700}li.no::before{content:"✕"}
 li small{display:block;font-size:14px;color:var(--soft)}
+@media(max-width:859px){.run #panel{height:64%}.run #legend,.run header p{display:none}.run #body{padding-top:8px}}
 @media(min-width:860px){
  body{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 380px}
  header,#legend,#stage{grid-column:1}#legend{flex-wrap:wrap}#panel{grid-column:2;grid-row:1/4;height:auto}footer{grid-column:1/3}
