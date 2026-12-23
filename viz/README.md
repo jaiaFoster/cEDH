@@ -14,7 +14,8 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `build_layout.py` | Computes the 3D map from tournament lists (numpy, fixed seed) and saves it |
 | `data/creature_factory.json` | The saved map. No player names or ids |
 | `src/index.html`, `src/keep_rule.js` | The page and the rough keep rule |
-| `data/card_notes.json` | What each card does here, with sources (not on the page yet) |
+| `data/card_notes.json` | What each card does here, with sources |
+| `fetch_images.py`, `data/card_images.json` | Scryfall image links for the deck's own printings; the page loads them from Scryfall |
 | `build_notes.py`, `CARD_NOTES.md` | Checks the notes and writes the readable version |
 | `read_text.py` | Works out jobs from rules text alone, as a second opinion on the packages |
 | `build_page.py` | Builds `dist/deck-shape.html` and `dist/cloud/` (the live-site version) |

@@ -16,6 +16,15 @@ from pathlib import Path
 VIZ = Path(__file__).resolve().parent
 page = (VIZ / "src/index.html").read_text(encoding="utf-8")
 data = json.loads((VIZ / "data/creature_factory.json").read_text(encoding="utf-8"))
+images = json.loads((VIZ / "data/card_images.json").read_text(encoding="utf-8"))
+for c in data["cards"]:
+    c["img"] = images[c["name"]]
+known = json.loads((VIZ / "data/card_notes.json").read_text(encoding="utf-8"))
+index = {c["name"].split(" // ")[0]: i for i, c in enumerate(data["cards"])}
+data["notes"] = known["notes"]
+data["lines"] = [{**x, "cards": [index[n] for n in x["cards"]]} for x in known["extra_lines"]]
+data["sources"] = {k: {"by": "Deck owner's own testing"} if k == "own" else {"by": s["by"], "url": s["url"]}
+                   for k, s in known["sources"].items()}
 rule = (VIZ / "src/keep_rule.js").read_text(encoding="utf-8").split("if (typeof module")[0]
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 for mark, text in (("/*DATA*/null", blob), ("/*KEEP_RULE*/", rule)):

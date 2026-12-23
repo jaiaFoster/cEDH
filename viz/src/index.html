@@ -26,7 +26,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 #legend button[aria-pressed=true]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--accent)}
 #legend i{font-style:normal;color:var(--soft)}
 svg{width:14px;height:14px;flex:none}
-#panel{background:var(--panel);display:flex;flex-direction:column;height:43%}
+#panel{background:var(--panel);display:flex;flex-direction:column;height:50%}
 nav{display:flex;gap:4px;padding:8px 12px;align-items:center;border-bottom:1px solid var(--line)}
 nav button{padding:0 12px;border-radius:8px;font-weight:500}
 nav button[aria-pressed=true]{background:var(--bg)}
@@ -42,6 +42,20 @@ footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-are
 .combo{border-bottom:1px solid var(--line);padding:4px 0}.combo p{margin:0}.combo button{padding:0;text-decoration:underline;text-underline-offset:3px}
 .verdict{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .verdict b{font:600 34px/1 Alegreya,Georgia,serif}
+.card{display:flex;gap:14px;align-items:flex-start}.card>div{flex:1}
+.pic{display:block;padding:0;min-height:0;position:relative;aspect-ratio:488/680;border-radius:4.8%/3.45%;overflow:hidden;background:var(--bg)}
+.pic img{position:absolute;inset:0;width:100%;height:100%}
+.pic span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:6px;font-size:14px;line-height:1.2}
+.card .pic{width:38%;max-width:170px;flex:none}
+.hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.srcs{font-size:14px;color:var(--soft)}
+dialog{border:0;padding:0;margin:auto;background:none;color:inherit;max-width:none;max-height:none}
+dialog::backdrop{background:#081214e6}
+#zoom button{display:block}
+#faces{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#faces .pic{width:min(92vw,58vh,488px)}
+#faces .pic:not(:only-child){width:min(92vw,30vh,400px)}
+#shut{margin:8px auto 0;padding:0 24px;border-radius:8px;background:var(--panel);font-weight:500}
 ul{list-style:none;margin:8px 0;padding:0}li{padding:3px 0 3px 26px;position:relative}
 li::before{content:"✓";position:absolute;left:4px;font-weight:700}li.no::before{content:"✕"}
 li small{display:block;font-size:14px;color:var(--soft)}
@@ -56,6 +70,7 @@ li small{display:block;font-size:14px;color:var(--soft)}
 <div id="stage"><canvas id="map" role="img" aria-label="3D map of the deck. Use the Cards list for the same information as text."></canvas><button id="reset">Reset view</button></div>
 <section id="panel"><nav><button id="draw">Draw 7</button><button id="t-cards">Cards</button><button id="t-about">About</button></nav><div id="body" aria-live="polite"></div></section>
 <footer>Data: <a href="https://topdeck.gg">TopDeck.gg</a>, <a href="https://scryfall.com">Scryfall</a>, <a href="https://commanderspellbook.com">Commander Spellbook</a></footer>
+<dialog id="zoom" aria-label="Card image"><div id="faces"></div><button id="shut">Close</button></dialog>
 <script>
 {
 const DATA = /*DATA*/null;
@@ -109,7 +124,7 @@ const lit = i => sel >= 0 ? i === sel || cards[sel].near.includes(i) || hand.inc
 function draw() {
   g.clearRect(0, 0, W, H);
   P = cards.map(c => project(c.xyz));
-  const focus = sel >= 0 || hand.length || only, boxes = [];
+  const focus = sel >= 0 || hand.length || only, boxes = [[W - 96, H - 48, W, H]]; // keep labels off Reset view
   g.lineWidth = 1;
   for (const [a, b, w] of links) { const on = !focus || lit(a) && lit(b);
     g.strokeStyle = '#a9bdbc'; g.globalAlpha = on ? .12 + (w - .35) * .55 : .04;
@@ -164,16 +179,24 @@ $('reset').onclick = () => { R = START.map(r => r.slice()); zoom = 1; sel = -1; 
 /* ---- panel ---- */
 const row = (i, right = '') => `<button class="row" data-card="${i}"><span>${icon(cards[i].packages[0])}${esc(short(cards[i].name))}</span><span>${right}</span></button>`;
 const pct = v => Math.round(v * 100) + '%';
+// The name sits under the image, so a card still reads if its image is slow or blocked.
+const pic = (i, attr, f = 0) => `<button class="pic" ${attr}="${i}" aria-label="${esc(short(cards[i].name))}"><span>${esc(cards[i].name.split(' // ')[f] || cards[i].name)}</span><img src="${esc(cards[i].img[f])}" alt=""></button>`;
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+const zoomBox = $('zoom');
+function enlarge(i) { $('faces').innerHTML = cards[i].img.map((_, f) => pic(i, 'data-shut', f)).join(''); zoomBox.showModal(); }
+zoomBox.onclick = () => zoomBox.close();
+const notes = DATA.notes, srcOf = n => n.s.map(k => { const q = DATA.sources[k], t = esc(q.by); return q.url ? `<a href="${esc(q.url)}">${t}</a>` : t; }).join('; ');
 const show = (v, html) => { view = v; $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-about').setAttribute('aria-pressed', v === 'about'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
 const intro = () => show('intro', `<h2>Drag to spin, pinch to zoom, tap a card</h2>
 <p>Cards that show up in the same tournament lists sit close together, with a pull toward their package. Tap a package name above the map to see it alone.</p>
 <p class="soft">Lines join cards that travel together most. Draw 7 lights up a hand and gives a rough keep or ship call.</p>`);
 function pick(i) { sel = i; spin = false; if (only && !cards[i].packages.includes(only)) setOnly(null);
-  const c = cards[i], mine = DATA.combos.filter(v => v.cards.includes(i)), cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
-  show('card', `<h2>${esc(c.name)}</h2><p class="soft">${esc(c.type)}${cost ? ', ' + esc(cost) : ''}</p>
-<div class="tags">${c.packages.map(p => `<span>${icon(p)}${esc(pk[p].name)}</span>`).join('')}</div>
+  const c = cards[i], note = notes[short(c.name)], more = DATA.lines.filter(v => v.cards.includes(i)), mine = DATA.combos.filter(v => v.cards.includes(i)), cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
+  show('card', `<div class="card">${pic(i, 'data-zoom')}<div><h2>${esc(c.name)}</h2><p class="soft">${esc(c.type)}${cost ? ', ' + esc(cost) : ''}</p>
+<div class="tags">${c.packages.map(p => `<span>${icon(p)}${esc(pk[p].name)}</span>`).join('')}</div>${note ? `<p>${esc(note.n)}</p>` : ''}</div></div>
+${note ? `<p class="srcs">Note based on ${srcOf(note)}</p>` : ''}
 <p>Played in ${c.lists} of ${T.lists} lists (${pct(c.lists / T.lists)}).</p>
-${mine.length ? '<h3>Combos in this deck</h3>' + mine.map(v => `<div class="combo"><p>${v.cards.length === 1 ? '' : 'With '}${v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`).join(' + ')}</p><p class="soft">${esc(v.result.includes('Win the game') ? 'Win the game' : v.result.slice(0, 2).join(', '))}. <a href="https://commanderspellbook.com/combo/${esc(v.id)}/">See the steps</a></p></div>`).join('') : ''}
+${mine.length + more.length ? '<h3>Combos in this deck</h3>' + mine.map(v => `<div class="combo"><p>${v.cards.length === 1 ? '' : 'With '}${v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`).join(' + ')}</p><p class="soft">${esc(v.result.includes('Win the game') ? 'Win the game' : v.result.slice(0, 2).join(', '))}. <a href="https://commanderspellbook.com/combo/${esc(v.id)}/">See the steps</a></p></div>`).join('') + more.map(v => `<div class="combo"><p>With ${v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`).join(' + ')}</p><p class="soft">${esc(v.n)} From ${srcOf(v)}</p></div>`).join('') : ''}
 <h3>Closest on the map</h3>${c.near.map(j => row(j, esc(pk[cards[j].packages[0]].name))).join('')}
 <h3>Travels with</h3>${c.pairs.length ? `<p class="soft">Share of ${esc(short(c.name))} lists that also play it, against all lists.</p>` + c.pairs.map(q => row(q.card, pct(q.with) + ' vs ' + pct(cards[q.card].lists / T.lists))).join('')
   : '<p class="soft">No strong partners. Its place on the map comes mostly from its package.</p>'}
@@ -181,8 +204,8 @@ ${hand.length ? '<button id="back">Back to the hand</button>' : ''}`); }
 function clearSel() { if (sel < 0) return; sel = -1; hand.length ? showHand() : intro(); }
 function showHand() { sel = -1; const v = judgeHand(hand.map(i => cards[i]));
   show('hand', `<div class="verdict"><b>${v.keep ? 'Keep' : 'Ship'}</b><span class="soft">A rough rule, not a verdict</span></div>
-<ul>${v.checks.map(c => `<li class="${c.ok ? '' : 'no'}">${esc(c.text)}${c.line && c.line.length ? `<small>${esc(c.line.map(short).join('. '))}</small>` : ''}</li>`).join('')}</ul>
-${hand.map(i => row(i, esc(pk[cards[i].packages[0]].name))).join('')}`); }
+<div class="hand">${hand.map(i => pic(i, 'data-card')).join('')}</div>
+<ul>${v.checks.map(c => `<li class="${c.ok ? '' : 'no'}">${esc(c.text)}${c.line && c.line.length ? `<small>${esc(c.line.map(short).join('. '))}</small>` : ''}</li>`).join('')}</ul>`); }
 $('draw').onclick = () => { const d = cards.map((_, i) => i);
   for (let i = 0; i < 7; i++) { const j = i + Math.floor(Math.random() * (d.length - i)); [d[i], d[j]] = [d[j], d[i]]; }
   hand = d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])); setOnly(null); $('draw').textContent = 'Draw again'; showHand(); };
@@ -194,8 +217,9 @@ $('t-about').onclick = () => show('about', `<h2>How to read this map</h2>
 <p>Data: ${T.lists} distinct lists from ${T.players} players at ${T.events} events, ${T.from} to ${T.to}, without the deck owner's lists. Deck: <a href="${esc(deck.url)}">Moxfield version ${deck.moxfield_version}</a>, ${deck.updated}.</p>
 <h3>The keep rule</h3><p>At least one land, three mana reachable by turn 2, and a nonland engine, tutor or combo piece. It looks only at the seven cards, ignores Mox Amber, and does not weigh colors, interaction or seat.</p>
 <h3>Packages</h3><p>Packages come from public sources, not hand picks: <a href="https://scryfall.com/docs/tagger-tags">Scryfall Tagger</a> community tags (${DATA.labels.scryfall_tags_updated}) say what each card does, and <a href="https://commanderspellbook.com">Commander Spellbook</a> lists the ${DATA.combos.length} combos this deck completes. Cards with no matching tag go to Toolbox.</p>
-<p class="soft">Unofficial fan content. Not affiliated with Wizards of the Coast or any site above.</p>`);
-$('body').addEventListener('click', e => { if (e.target.closest('#back')) return showHand(); const b = e.target.closest('[data-card]'); if (b) pick(+b.dataset.card); });
+<h3>Card notes</h3><p>Short notes on what each card does here, written from public primers and cEDH articles, with sources linked. They are opinions, and people disagree.</p>
+<p class="soft">Card images from <a href="https://scryfall.com">Scryfall</a>, © Wizards of the Coast. Unofficial fan content. Not affiliated with Wizards of the Coast or any site above.</p>`);
+$('body').addEventListener('click', e => { if (e.target.closest('#back')) return showHand(); const z = e.target.closest('[data-zoom]'); if (z) return enlarge(+z.dataset.zoom); const b = e.target.closest('[data-card]'); if (b) pick(+b.dataset.card); });
 function setOnly(id) { only = id; document.querySelectorAll('#legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === id)); dirty = true; }
 $('legend').innerHTML = packages.map(p => `<button data-p="${p.id}" aria-pressed="false">${icon(p.id)}${esc(p.name)} <i>${cards.filter(c => c.packages[0] === p.id).length}</i></button>`).join('');
 $('legend').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.p; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(only === id ? null : id); intro(); };
