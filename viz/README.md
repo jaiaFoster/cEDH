@@ -65,9 +65,10 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
   A commander with fewer than 40 stored lists uses a sample of the whole field.
 - **No keep or ship call** outside Thrasios and Tymna. Other decks have no engine ranking, so they show their
   best line only. The strengths used to choose that line are placeholders.
-- **Overlay** (`overlayDeck` in `src/shape.js`) keeps the open deck's saved places and fits the second deck's
-  extra cards around them, using the second deck's own tournament lists. Color shows the deck, shape the package.
-  Address: `/cloud#home+kraum-tymna`. Draw 7 always draws from the deck underneath.
+- **Overlay** (`overlayDeck` in `src/shape.js`) draws two whole clouds, one color per deck, sharing a center. Each keeps
+  its own shape; the second is turned to line up shared cards and packages. Size is real: `spread()` measures both decks on
+  the same 1,200 lists from all commanders (Creature Factory .87, Blue Farm .80, widest Etali .91). Single maps are all
+  stretched to one size. Address: `/cloud#home+kraum-tymna`. Draw 7 always draws from the deck underneath.
 - `fallback` tags in `packages.json` label staples like Dark Ritual. They never change Creature Factory.
 
 ## Gameplans and tutors
