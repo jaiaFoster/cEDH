@@ -24,6 +24,7 @@ for c in data["cards"]:
     c.update({k: extra[x] for k, x in (("mana", "m"), ("tapped", "t"), ("dork", "d"), ("rock", "r")) if x in extra})
 data["deck"]["commanders"] = [{"name": n, "cost": facts[n][1], "colors": facts[n][5]["c"]} for n in data["deck"]["commanders"]]
 reps = json.loads((VIZ / "data/reps.json").read_text(encoding="utf-8"))
+data.update(json.loads((VIZ / "data/creature_factory_links.json").read_text(encoding="utf-8")))
 data["meta"] = {"retrieved": reps["retrieved"], "decks": [{k: d[k] for k in ("slug", "nick", "name", "colors", "share", "ppg")} for d in reps["decks"]]}
 known = json.loads((VIZ / "data/card_notes.json").read_text(encoding="utf-8"))
 index = {c["name"].split(" // ")[0]: i for i, c in enumerate(data["cards"])}

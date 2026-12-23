@@ -73,7 +73,19 @@ async function shapeDeck(db, combos, lists, main, cmd, pause = () => null) {
   });
   // Extra copies of a basic: same spot on the map, but their own card when drawing hands
   main.forEach(([, copies], i) => { for (let k = 2; k <= copies; k++) cards.push({...cards[i], name: `${cards[i].name} #${k}`, copy: i}); });
-  return {cards, combos: found, stress: +Math.sqrt(best.stress).toFixed(3), commanders: cmd.map(i => cardOf(db.cards[i]))};
+  return {cards, combos: found, ...interactions(db, combos, cards, found, cmd.map(i => db.cards[i][0])), stress: +Math.sqrt(best.stress).toFixed(3), commanders: cmd.map(i => cardOf(db.cards[i]))};
+}
+
+// What a line on the map means: these two cards do something together, according to Commander Spellbook.
+// links: [card, card, known combos holding both, 1 if this deck has every piece of one]. lead: known combos with a commander, by card.
+function interactions(db, book, cards, found, commanders) {
+  const ids = numbers(db), of = n => ids.get(plain(n.split(' // ')[0])), at = new Map(), seen = new Map(), lead = {}, key = (i, j) => Math.min(i, j) + '-' + Math.max(i, j);
+  cards.forEach((c, i) => { const id = of(c.name); if (c.copy === undefined && id !== undefined) at.set(id, i); }); const boss = new Map(commanders.map(n => [of(n), n.split(' // ')[0]]));
+  for (const [, l] of book.combos) { const all = [...new Set(l.map(i => i < 0 ? -i - 1 : i))], mine = all.filter(i => at.has(i)).map(i => at.get(i));
+    mine.forEach((i, k) => { for (const j of mine.slice(k + 1)) seen.set(key(i, j), (seen.get(key(i, j)) || 0) + 1); });
+    for (const b of all) if (boss.has(b)) for (const i of mine) { const o = lead[i] ||= {}; o[boss.get(b)] = (o[boss.get(b)] || 0) + 1; } }
+  const whole = new Set(); for (const v of found) v.cards.forEach((i, k) => { for (const j of v.cards.slice(k + 1)) if (i !== j) whole.add(key(i, j)); });
+  return {links: [...new Set([...seen.keys(), ...whole])].map(k => [...k.split('-').map(Number), Math.max(seen.get(k) || 0, 1), +whole.has(k)]), lead};
 }
 
 // Two decks compared package by package. Every package has one cloud per deck, sharing a center; a cloud's area is its number of
@@ -99,7 +111,10 @@ function overlayDeck(a, b) {
       const r = Math.sqrt(lo * lo + f * Math.max(0, end * end - lo * lo)), t = n * 2.39996, z = Math.sqrt(Math.max(0, end * end - r * r)) * .8 * (n % 2 ? 1 : -1);
       cards[i].xyz = [p.xyz[0] + r * Math.cos(t), p.xyz[1] + r * Math.sin(t), p.xyz[2] + z]; }); }
   if (b.cards.length) globe(cards, packs);
-  return {cards, packs, combos: [...a.combos, ...b.combos.filter(v => !a.combos.some(w => w.id === v.id)).map(v => ({...v, cards: v.cards.map(i => to[i]), over: true}))]};
+  // lines: a's, then b's; one that both decks have is drawn once
+  const lines = new Map(); (a.links || []).forEach(([i, j, n, full]) => lines.set(i + '-' + j, {i, j, n, full, in: 'a'}));
+  (b.links || []).forEach(([x, y, n, full]) => { const i = Math.min(to[x], to[y]), j = Math.max(to[x], to[y]), old = lines.get(i + '-' + j); if (old) { old.in = 'ab'; old.full ||= full; } else lines.set(i + '-' + j, {i, j, n, full, in: 'b'}); });
+  return {cards, packs, links: [...lines.values()], combos: [...a.combos, ...b.combos.filter(v => !a.combos.some(w => w.id === v.id)).map(v => ({...v, cards: v.cards.map(i => to[i]), over: true}))]};
 }
 
 // One true sphere for both decks: evenly spaced places, and each package holds a patch as big as its number of cards.
@@ -152,4 +167,4 @@ function readDeckText(text, db) {
   return {main, commanders: named, guess, missing, legends: [...ids].filter(lead)};
 }
 const slugOf = names => names.map(n => n.split(' // ')[0]).sort().join(' ').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-if (typeof module !== 'undefined') module.exports = {readLists, shapeDeck, overlayDeck, readDeckText, slugOf, cardOf};
+if (typeof module !== 'undefined') module.exports = {interactions, readLists, shapeDeck, overlayDeck, readDeckText, slugOf, cardOf};

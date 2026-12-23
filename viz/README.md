@@ -21,6 +21,7 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `build_cards.py`, `data/reps.json` | Card table, combos and tournament lists the page loads; picks one real list per commander |
 | `src/shape.js` | Reads a pasted decklist and builds its map, in the browser or in `build_decks.js` |
 | `build_decks.js` | Builds the maps of the meta decks |
+| `data/creature_factory_links.json` | The deck's lines, written by `build_decks.js` |
 | `test_plan.js`, `test_decks.js` | Checks for the planner, every deck and the list reader |
 
 ```
@@ -68,6 +69,10 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
 - **Sphere and explode:** every deck and overlay opens as one sphere. Explode moves the same cards into one cloud per
   package, area by card count. A single deck's sphere is its co-play map; an overlay's is an
   even sphere with one patch per package.
+- **Lines** (`interactions` in `src/shape.js`): package means a card's job, a line means two cards work together. The source is
+  Commander Spellbook: some known combo of two or three cards uses both. Bright if the deck holds the whole combo. Exploded,
+  lines gather into bands between packages. Being played by the same lists only sets closeness and never draws a line.
+  Not covered: tutors and their targets, rituals, longer combos. Vivi, which works mostly through its commander, shows one line.
 - **Overlay** (`overlayDeck` in `src/shape.js`) compares two decks package by package. Each package has one cloud per
   deck, in the deck's color, sharing a center. Area is the number of cards; each card counts once, in its main package.
   Packages keep about the same spot in every overlay. Address: `/cloud#home+kraum-tymna`. Draw 7 always draws from the

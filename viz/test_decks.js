@@ -2,7 +2,7 @@
 const assert = require('assert'), fs = require('fs'), zlib = require('zlib');
 const {readDeckText, slugOf, overlayDeck} = require('./src/shape.js'), {planHand} = require('./src/plan.js');
 const D = __dirname + '/dist/cloud/data/', db = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'cards.json.gz')));
-let s = 42; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const short = n => n.split(' // ')[0]; let s = 42; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
 for (const f of fs.readdirSync(D + 'decks')) {
   const {cards, deck, combos} = JSON.parse(fs.readFileSync(D + 'decks/' + f)); assert.strictEqual(cards.length + deck.commanders.length, 100, f);
   for (const c of cards) { assert(c.xyz.every(Number.isFinite) && Math.hypot(...c.xyz) <= 1.001 && c.packages.length && c.img.length, f + c.name); assert(c.near.every(i => cards[i])); }
@@ -32,4 +32,10 @@ let pairs = 0, tight = 9, worst = 1; for (const x of every) for (const y of ever
   let kin = 0; u.cards.forEach((c, i) => { assert(Math.abs(Math.hypot(...c.home) - 1) < 1e-9); let best = 9, who; u.cards.forEach((o, j) => { if (i === j) return; const d = Math.hypot(...c.home.map((v, k) => v - o.home[k])); assert(d > .05); if (d < best) { best = d; who = o; } }); kin += who.packages[0] === c.packages[0]; }); worst = Math.min(worst, kin / u.cards.length);
   for (const c of u.cards) for (const q of c.pairs) assert(u.cards[q.card]); for (const v of u.combos) assert(v.cards.every(i => u.cards[i])); }
 assert(tight > .01 && worst > .6); console.log(`${pairs} overlays checked, closest two clouds ${tight.toFixed(3)} apart, sphere patches ${Math.round(worst * 100)}% whole at worst`);
+// Lines: every one must be a real Commander Spellbook pair, and a bright one a combo the deck holds
+const book = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'combos.json.gz'))), {interactions} = require('./src/shape.js');
+for (const x of every) { const d = deckOf(x), {links} = interactions(db, book, d.cards, d.combos, []), stored = x === 'home' ? require('./data/creature_factory_links.json').links : d.links; assert.deepStrictEqual(links, stored, x);
+  for (const [i, j, n, full] of links) { const [p, q] = [i, j].map(k => short(d.cards[k].name)); assert(i < j && n > 0); assert.strictEqual(!!full, d.combos.some(v => v.cards.includes(i) && v.cards.includes(j)), p + q);
+    if (!full) assert.strictEqual(book.combos.filter(([, l]) => [p, q].every(m => l.some(c => short(db.cards[c < 0 ? -c - 1 : c][0]) === m))).length, n, p + q); }
+  console.log(`${x}: ${links.length} lines, ${links.filter(l => l[3]).length} bright, ${links.filter(([i, j]) => d.cards[i].packages[0] !== d.cards[j].packages[0]).length} between packages`); }
 console.log('ok');
