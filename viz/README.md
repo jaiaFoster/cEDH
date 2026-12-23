@@ -4,8 +4,6 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 
 **Live:** https://cedh-production.up.railway.app/cloud
 
-**Offline:** `viz/dist/deck-shape.html` is one self-contained file. Open it in any browser.
-
 | File | What it is |
 |---|---|
 | `packages.json` | Package list and the tag rules that assign cards to packages |
@@ -18,14 +16,23 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `fetch_images.py`, `data/card_images.json` | Scryfall image links for the deck's own printings; the page loads them from Scryfall |
 | `build_notes.py`, `CARD_NOTES.md` | Checks the notes and writes the readable version |
 | `read_text.py` | Works out jobs from rules text alone, as a second opinion on the packages |
-| `build_page.py` | Builds `dist/deck-shape.html` and `dist/cloud/` (the live-site version) |
-| `test_plan.js` | Hand checks for the planner |
+| `build_page.py` | Builds the page into `dist/cloud/` |
+| `fetch_meta.py`, `data/meta.json` | The most played commanders on cedhstats and their top finishes |
+| `build_cards.py`, `data/reps.json` | Card table, combos and tournament lists the page loads; picks one real list per commander |
+| `src/shape.js` | Reads a pasted decklist and builds its map, in the browser or in `build_decks.js` |
+| `build_decks.js` | Builds the maps of the meta decks |
+| `test_plan.js`, `test_decks.js` | Checks for the planner, every deck and the list reader |
 
 ```
 python3 viz/fetch_labels.py    # only when the deck or its labels should refresh
 python3 viz/build_layout.py    # only when the map itself should change
 python3 viz/build_page.py      # after any page edit
-node viz/test_plan.js
+node viz/test_plan.js & node viz/test_decks.js
+
+# refresh the meta decks, about once a month
+python3 viz/fetch_meta.py 16                   # no pipe, takes about a minute
+python3 viz/build_cards.py <bulk data folder>  # the three files named at its top
+node viz/build_decks.js && python3 viz/build_page.py
 ```
 
 ## Updating the live page
@@ -49,6 +56,17 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
 - Emiel the Blessed is missing from `data/cards_cache/`; its cost and type (from Scryfall) sit in
   `packages.json`.
 
+## Other decks
+
+- **Meta decks** are the 16 commanders with the most entries on [cedhstats](https://cedhstats.org) over six
+  months, in events of 16 or more players. Each is shown as one real list: of that commander's top finishes,
+  the one sharing the most cards with the others. No player names are stored.
+- **Imports** are pasted text only. The map is built on the visitor's device and kept in its local storage.
+  A commander with fewer than 40 stored lists uses a sample of the whole field.
+- **No keep or ship call** outside Thrasios and Tymna. Other decks have no engine ranking, so they show their
+  best line only. The strengths used to choose that line are placeholders.
+- `fallback` tags in `packages.json` label staples like Dark Ritual. They never change Creature Factory.
+
 ## Gameplans and tutors
 
 `src/plan.js` plays out turns 1 to 3 with colored mana, using only the cards in hand and what tutors
@@ -66,6 +84,6 @@ My own choices, for the owner to review:
 Not modeled: opponents, seat, Gemstone Caverns starting in play, Chord of Calling, Sowing Mycospawn,
 what Birthing Pod and Survival of the Fittest find once in play.
 
-Not built yet: other decks, paste-text import, winning-list overlay.
+Not built yet: Moxfield links, engine rankings and card notes for other decks, winning-list overlay.
 
 Tournament data provided by [TopDeck.gg](https://topdeck.gg).

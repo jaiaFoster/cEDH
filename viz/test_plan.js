@@ -1,8 +1,8 @@
 // node viz/test_plan.js
 const assert = require('assert'), {planHand} = require('./src/plan.js');
-const deck = require('./data/creature_factory.json').cards;
+const {deckCards, commanders} = require('./load_deck.js'), deck = deckCards();
 const R = (size, want, names, d = deck) => {
-  const r = planHand(names.map(n => d.find(c => c.name === n) || assert.fail('not in deck: ' + n)), size, d);
+  const r = planHand(names.map(n => d.find(c => c.name === n) || assert.fail('not in deck: ' + n)), size, d, commanders);
   const got = (r.keep ? 'keep ' : 'ship ') + (r.goal ? `T${r.goal.turn} ${r.goal.title}` : 'none');
   assert.strictEqual(got, want, names.join() + ' -> ' + got + ' ' + r.grade); return r;
 };
@@ -30,7 +30,7 @@ let s = 42; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 42
 const N = 500, kept = {7: 0, 6: 0, 5: 0}, ms = [];
 for (let i = 0; i < N; i++) {
   const d = deck.slice(); for (let j = 0; j < 7; j++) { const k = j + Math.floor(rnd() * (98 - j)); [d[j], d[k]] = [d[k], d[j]]; }
-  for (const size in kept) { const t = performance.now(), p = planHand(d.slice(0, 7), +size, deck); ms.push(performance.now() - t);
+  for (const size in kept) { const t = performance.now(), p = planHand(d.slice(0, 7), +size, deck, commanders); ms.push(performance.now() - t);
     kept[size] += p.keep; assert.strictEqual(p.bottom.length, 7 - size); }
 }
 ms.sort((a, b) => a - b);

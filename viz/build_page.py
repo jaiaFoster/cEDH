@@ -2,12 +2,11 @@
 
     python3 viz/build_page.py
 
-Writes two builds of the same page:
-  dist/deck-shape.html   one self-contained file, open it anywhere
-  dist/cloud/            for the live site at /cloud. Its security policy allows no inline script
+Writes dist/cloud/ for the live site at /cloud. Its security policy allows no inline script
                          or style and no outside fonts, so those are separate files here.
                          Copy to commander-doubles-web/public/cloud/ on commander-doubles-league.
 """
+import gzip
 import json
 import re
 import shutil
@@ -17,24 +16,29 @@ VIZ = Path(__file__).resolve().parent
 page = (VIZ / "src/index.html").read_text(encoding="utf-8")
 data = json.loads((VIZ / "data/creature_factory.json").read_text(encoding="utf-8"))
 images = json.loads((VIZ / "data/card_images.json").read_text(encoding="utf-8"))
+table = json.loads(gzip.decompress((VIZ / "dist/cloud/data/cards.json.gz").read_bytes()))["cards"]
+facts = {c[0]: c for c in table}
 for c in data["cards"]:
     c["img"] = images[c["name"]]
+    extra = facts[c["name"]][5] if len(facts[c["name"]]) > 5 else {}
+    c.update({k: extra[x] for k, x in (("mana", "m"), ("tapped", "t"), ("dork", "d"), ("rock", "r")) if x in extra})
+data["deck"]["commanders"] = [{"name": n, "cost": facts[n][1], "colors": facts[n][5]["c"]} for n in data["deck"]["commanders"]]
+reps = json.loads((VIZ / "data/reps.json").read_text(encoding="utf-8"))
+data["meta"] = {"retrieved": reps["retrieved"], "decks": [{k: d[k] for k in ("slug", "nick", "name", "colors", "share", "ppg")} for d in reps["decks"]]}
 known = json.loads((VIZ / "data/card_notes.json").read_text(encoding="utf-8"))
 index = {c["name"].split(" // ")[0]: i for i, c in enumerate(data["cards"])}
 data["notes"] = known["notes"]
 data["lines"] = [{**x, "cards": [index[n] for n in x["cards"]]} for x in known["extra_lines"]]
 data["sources"] = {k: {"by": "Deck owner's own testing"} if k == "own" else {"by": s["by"], "url": s["url"]}
                    for k, s in known["sources"].items()}
-rule = (VIZ / "src/plan.js").read_text(encoding="utf-8").split("if (typeof module")[0]
+code = lambda f: (VIZ / "src" / f).read_text(encoding="utf-8").split("if (typeof module")[0]
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", rule)):
+for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js"))):
     assert page.count(mark) == 1, mark
     page = page.replace(mark, text)
-(VIZ / "dist").mkdir(exist_ok=True)
-(VIZ / "dist/deck-shape.html").write_text(page, encoding="utf-8")
 
 site = VIZ / "dist/cloud"
-site.mkdir(exist_ok=True)
+site.mkdir(parents=True, exist_ok=True)
 style = re.search(r"<style>\n(.*?)</style>", page, re.S)
 script = re.search(r"<script>\n(.*?)</script>", page, re.S)
 faces = "".join(

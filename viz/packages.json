@@ -1,5 +1,5 @@
 {
-  "note": "Every label is derived, not hand-picked. A card joins a package when it has any listed Scryfall Tagger oracle tag (parent tags count; 'a+b' needs both), when its type line says Land, or when Commander Spellbook lists it in a combo this deck completes. The first match in 'order' is the primary package.",
+  "note": "Every label is derived, not hand-picked. A card joins a package when it has any listed Scryfall Tagger oracle tag (parent tags count; 'a+b' needs both), when its type line says Land, or when Commander Spellbook lists it in a combo this deck completes. The first match in 'order' is the primary package. 'fallback' tags count only for a card that nothing else labels, outside the owner's deck.",
   "packages": [
     {"id": "land", "name": "Lands"},
     {"id": "fast", "name": "Fast mana"},
@@ -20,6 +20,11 @@
     "fast": ["mana-dork", "mana-rock", "mana-egg", "ramp+manaless-value"],
     "toolbox": ["clone", "copy-permanent", "gives-flash", "trigger-doubler"],
     "answer": ["counterspell", "removal", "prevent-cast", "theft", "gives-player-hexproof"]
+  },
+  "fallback": {
+    "fast": ["ritual", "mana-producer"],
+    "cardeng": ["life-for-cards", "burst-draw", "repeatable-card-advantage"],
+    "answer": ["change-target", "rule-of-law", "null-rod", "prevent-activation", "graveyard-seal", "gives-uncounterable", "cost-increaser", "damage-prevention-you"]
   },
   "extra": {"Spellseeker": {"packages": ["oracle"], "why": "Oracle package audit, deckbuild008"}},
   "card_facts_not_in_cache": {
