@@ -19,6 +19,13 @@ test("deck shape page is served at /cloud within the site's CSP", async () => {
     assert.doesNotMatch(html, /<script>|<style|\sstyle=|\son\w+=/);
     for (const [, path] of html.matchAll(/(?:src|href)="(\/cloud\/[^"]+)"/g))
       assert.equal((await fetch(base + path)).status, 200, path);
+    // Card images come from Scryfall, so the site's policy must keep allowing that host.
+    const js = await (await fetch(base + "/cloud/deck.js")).text();
+    assert.match(js, /https:\/\/cards\.scryfall\.io\/normal\//);
+    assert.match(
+      page.headers.get("content-security-policy"),
+      /img-src[^;]*https:\/\/cards\.scryfall\.io/,
+    );
     const home = await (await fetch(base + "/")).text();
     assert.match(home, /Commander Doubles/);
   } finally {
