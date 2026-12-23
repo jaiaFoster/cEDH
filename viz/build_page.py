@@ -22,7 +22,12 @@ for c in data["cards"]:
     c["img"] = images[c["name"]]
     extra = facts[c["name"]][5] if len(facts[c["name"]]) > 5 else {}
     c.update({k: extra[x] for k, x in (("mana", "m"), ("tapped", "t"), ("dork", "d"), ("rock", "r")) if x in extra})
-data["deck"]["commanders"] = [{"name": n, "cost": facts[n][1], "colors": facts[n][5]["c"]} for n in data["deck"]["commanders"]]
+def picture(key):  # same address as imageOf in src/shape.js
+    i = key.rstrip("+")
+    return [f"https://cards.scryfall.io/normal/{side}/{i[0]}/{i[1]}/{i}.jpg" for side in (("front", "back") if key.endswith("+") else ("front",))]
+
+
+data["deck"]["commanders"] = [{"name": n, "cost": facts[n][1], "colors": facts[n][5]["c"], "type": facts[n][2], "img": [images[n]] if isinstance(images.get(n), str) else images.get(n) or picture(facts[n][4])} for n in data["deck"]["commanders"]]
 reps = json.loads((VIZ / "data/reps.json").read_text(encoding="utf-8"))
 data.update(json.loads((VIZ / "data/creature_factory_links.json").read_text(encoding="utf-8")))
 data["meta"] = {"retrieved": reps["retrieved"], "decks": [{k: d[k] for k in ("slug", "nick", "name", "colors", "share", "ppg")} for d in reps["decks"]]}

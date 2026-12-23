@@ -69,10 +69,15 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
 - **Sphere and explode:** every deck and overlay opens as one sphere. Explode moves the same cards into one cloud per
   package, area by card count. A single deck's sphere is its co-play map; an overlay's is an
   even sphere with one patch per package.
-- **Lines** (`interactions` in `src/shape.js`): package means a card's job, a line means two cards work together. The source is
-  Commander Spellbook: some known combo of two or three cards uses both. Bright if the deck holds the whole combo. Exploded,
-  lines gather into bands between packages. Being played by the same lists only sets closeness and never draws a line.
-  Not covered: tutors and their targets, rituals, longer combos. Vivi, which works mostly through its commander, shows one line.
+- **Lines** (`interactions` in `src/shape.js`): a package is a card's job, a line means two cards work together. Three kinds, each with a switch:
+  - *Combos*, solid: some Commander Spellbook combo of two or three cards uses both. Bright if the deck holds the whole combo.
+  - *Commander*, ending at a crown: a shared combo, or the commander's lists play the card in at least half and at least 2.5 times
+    as often as other decks whose colors allow it (`signatures.json.gz`). Strongest 12 per commander. Tymna has none by this rule.
+  - *Tutors*, dashed: what each tutor can get, read from its rules text by `finds()` in `build_cards.py` and matched by `gets()`.
+    Mana and sacrifice costs are ignored. Fetch lands, Demonic Consultation and Tainted Pact are left out. Drawn as bands between
+    packages, because single lines were unreadable. Tapping the Tutors package shows lines to key cards (in a whole combo, or wanted
+    by a commander), and tapping one tutor shows everything it gets. Tutors that get any card have lines only when tapped.
+  Exploded, all lines gather into bands. Being played by the same lists only sets closeness and never draws a line.
 - **Overlay** (`overlayDeck` in `src/shape.js`) compares two decks package by package. Each package has one cloud per
   deck, in the deck's color, sharing a center. Area is the number of cards; each card counts once, in its main package.
   Packages keep about the same spot in every overlay. Address: `/cloud#home+kraum-tymna`. Draw 7 always draws from the

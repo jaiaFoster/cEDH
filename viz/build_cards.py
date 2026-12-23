@@ -79,6 +79,85 @@ def packages(c, have, cfg):
     return out
 
 
+NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+
+
+def finds(name, kind, mv, text):
+    """What a tutor can get, read off its rules text: [the card's own words, test]. None if it is not a tutor for this map.
+    test: 1 = any card, else a list of alternatives, each {t: type words that must all fit, lo/hi: mana value, cost, col, pow, tou, mana}."""
+    out = []
+    for m in re.finditer(r"(?:^|[^.\n]*?)\bsearch your library(?: and/or graveyard| and graveyard)? for ([^.\n]*?card[^.\n]*)", text, re.I):
+        want = re.split(r",? (?:and )?(?:reveal|put|exile|then shuffle|shuffle)\b|, where |\bthat each have mana value X", m[1])[0].strip(" ,")
+        if "basic land" in want or ("Land" in kind.split(" // ")[0] and re.search(r"\bland\b|Plains|Island|Swamp|Mountain|Forest", want)):
+            continue
+        body = re.sub(r"^(?:up to \w+|any number of|an?|two|three|four|five) ", "", want)
+        body = re.sub(r"^that many ", "", re.sub(r"\bcards? (and/or|or) an? ", r"\1 ", body))
+        head = re.split(r" cards?\b", body)[0] if not re.match(r"cards?\b", body) else ""
+        rule = {}
+        if x := re.search(r"mana value (\d+)( or less)?", want):
+            rule["hi"] = int(x[1])
+            if not x[2]:
+                rule["lo"] = int(x[1])
+        if "same mana value as this card" in want:
+            rule["hi"] = rule["lo"] = mv
+        if "mana cost {0} or {1}" in want:
+            rule["cost"] = 1  # exactly {0} or {1}, so not {W}
+        if x := re.search(r"power (\d+) or less", want):
+            rule["pow"] = int(x[1])
+        if x := re.search(r"toughness (\d+) or less", want):
+            rule["tou"] = int(x[1])
+        if "with a mana ability" in want:
+            rule["mana"] = 1
+        for w, k in (("white", "W"), ("blue", "U"), ("black", "B"), ("red", "R"), ("green", "G")):
+            if re.search(rf"\b{w}\b", head):
+                rule["col"], head = k, re.sub(rf"\b{w}\b", "", head)
+        shared, alts = [], []
+        for w in re.findall(r"non-?[\w]+|legendary", head, re.I):
+            head = head.replace(w, "")
+            shared.append(w.lower().replace("non-", "!").replace("non", "!"))
+        for part in re.split(r",? and/or |,? or |, | and ", head):
+            words = part.split()
+            alts.append({**rule, "t": shared + [w.lower() for w in words if w.lower() not in ("a", "an", "any")]})
+        alts = [{k: v for k, v in a.items() if v or k in ("hi", "lo", "pow", "tou")} for a in alts]
+        out.append([want, 1 if any(not a for a in alts) else alts])
+    if not out:
+        return None
+    best = next((o for o in out if o[1] == 1), None)
+    return best or [out[0][0], [a for o in out for a in o[1]]]
+
+
+def signatures(rows, cards, number):
+    """Cards a commander's decks play at least 2.5 times as often as other decks that could play them, and in at least half its lists."""
+    lists = list({(r["pid"], r["cmd"], frozenset(r["main"])): r for r in rows}.values())
+    who, holds, able = defaultdict(set), defaultdict(set), defaultdict(set)
+    for i, r in enumerate(lists):
+        for c in r["cmd"]:
+            who[c].add(i)
+        for n in r["main"]:
+            holds[n].add(i)
+        able["".join(sorted({k for c in r["cmd"] if c in cards for k in cards[c]["color_identity"]}))].add(i)
+    can, out = {}, {}
+    for c, mine in who.items():
+        if len(mine) < MIN_LISTS or c not in number:
+            continue
+        best = []
+        for n in {n for i in mine for n in lists[i]["main"]}:
+            if n not in cards or "Land" in cards[n]["type_line"].split(" // ")[0]:
+                continue
+            p = len(holds[n] & mine) / len(mine)
+            if p < .5:
+                continue
+            need = "".join(sorted(cards[n]["color_identity"]))
+            if need not in can:
+                can[need] = set().union(*(v for k, v in able.items() if set(need) <= set(k)))
+            rest = can[need] - mine
+            q = len(holds[n] & rest) / max(1, len(rest))
+            if p >= 2.5 * q:
+                best.append((q - p, number[n], round(p * 100), round(q * 100)))
+        out[c] = [list(b[1:]) for b in sorted(best)[:60]]
+    return out
+
+
 def main():
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
     tags_date = bulk(folder)
@@ -136,6 +215,12 @@ def main():
         cmd = "Legendary" in kind.split(" // ")[0] and re.search(r"Creature|Vehicle|Spacecraft|Background", kind.split(" // ")[0]) or "can be your commander" in text
         if cmd:
             extra["c"] = "".join(c["color_identity"]) or "C"
+        get = finds(n, kind, int(c.get("cmc") or 0), text)
+        if get:
+            extra["f"] = get
+        if "Creature" in kind.split(" // ")[0]:
+            f0 = c if "power" in c else faces[0]
+            extra["p"] = f0.get("power", "") + "/" + f0.get("toughness", "")
         # number of lists is implied by order; the image address is built from the id
         table.append([c["name"], c.get("mana_cost") or faces[0].get("mana_cost", ""), kind, " ".join(packages(c, have[n], cfg)),
                       c["id"] + ("+" if two else "")] + ([extra] if extra else []))
@@ -178,6 +263,8 @@ def main():
     (OUT / "lists/_all.bin").write_bytes(pack([every[int(i * step)] for i in range(SHARED)]))
     index["_all"] = [[], SHARED, min(r["date"] for r in every), max(r["date"] for r in every)]
     dump(OUT / "cards.json.gz", {"tags": tags_date, "lists": dict(sorted(index.items())), "cards": table})
+
+    dump(OUT / "signatures.json.gz", signatures(rows, cards, number))
 
     meta = json.loads((VIZ / "data/meta.json").read_text())
     find = {(r["tid"], r["pid"]): r for r in rows}

@@ -22,20 +22,31 @@ r = R('1x Kinnan, Bonder Prodigy (iko) 192 [Commander{top}] ^Have,#37d67a^\n1x B
 assert.strictEqual(slugOf(['Tymna the Weaver', "Kraum, Ludevic's Opus"]), 'kraum-ludevics-opus-tymna-the-weaver'); assert(db.lists['kraum-ludevics-opus-tymna-the-weaver']);
 // Overlay: cloud area is the card count, every card is counted once, sits inside its own cloud, and no two packages touch.
 const deckOf = n => n === 'home' ? {...require('./data/creature_factory.json')} : JSON.parse(fs.readFileSync(D + `decks/${n}.json`)), every = ['home', ...fs.readdirSync(D + 'decks').map(f => f.slice(0, -5))];
-let pairs = 0, tight = 9, worst = 1; for (const x of every) for (const y of every) { const a = deckOf(x), b = deckOf(y), u = overlayDeck(a, b), sum = k => u.packs.reduce((s, p) => s + p[k], 0), n = s => u.cards.filter(c => c.in === s).length; pairs++;
+let pairs = 0, tight = 9, worst = 1; for (const x of every) for (const y of every) { const a = deckOf(x), b = deckOf(y), u = overlayDeck(a, b), sum = k => u.packs.reduce((s, p) => s + (p.id === 'lead' ? 0 : p[k]), 0), n = s => u.cards.filter(c => !c.lead && c.in === s).length; pairs++;
   a.cards.forEach((c, i) => assert.strictEqual(u.cards[i].name, c.name)); assert.strictEqual(sum('a'), a.cards.length); assert.strictEqual(sum('b'), b.cards.length); assert.strictEqual(n('b') + n('ab'), b.cards.length); if (x === y) assert.strictEqual(n('ab'), a.cards.length);
   const per = u.packs.find(p => p.a).ra ** 2 / u.packs.find(p => p.a).a;
   for (const p of u.packs) { assert(Math.abs(p.ra ** 2 - per * p.a) < 1e-9 && Math.abs(p.rb ** 2 - per * p.b) < 1e-9);
     for (const i of p.m) { const c = u.cards[i], r = Math.hypot(...c.xyz.map((v, k) => v - p.xyz[k])), room = Math.min(c.in.includes('a') ? p.ra : 9, c.in.includes('b') ? p.rb : 9); assert(r <= room + 1e-9, `${x} ${y} ${c.name} ${r} ${room}`); }
     for (const q of u.packs) if (p !== q) tight = Math.min(tight, Math.hypot(p.xyz[0] - q.xyz[0], p.xyz[1] - q.xyz[1]) - Math.max(p.ra, p.rb) - Math.max(q.ra, q.rb)); }
   // sphere: everything on the surface, nothing sharing a place, and almost every card beside one from its own package
-  let kin = 0; u.cards.forEach((c, i) => { assert(Math.abs(Math.hypot(...c.home) - 1) < 1e-9); let best = 9, who; u.cards.forEach((o, j) => { if (i === j) return; const d = Math.hypot(...c.home.map((v, k) => v - o.home[k])); assert(d > .05); if (d < best) { best = d; who = o; } }); kin += who.packages[0] === c.packages[0]; }); worst = Math.min(worst, kin / u.cards.length);
+  let kin = 0; const flat = u.cards.filter(c => !c.lead); assert(u.cards.slice(flat.length).every(c => c.lead && Math.hypot(...c.home) < .2)); flat.forEach((c, i) => { assert(Math.abs(Math.hypot(...c.home) - 1) < 1e-9); let best = 9, who; flat.forEach((o, j) => { if (i === j) return; const d = Math.hypot(...c.home.map((v, k) => v - o.home[k])); assert(d > .05); if (d < best) { best = d; who = o; } }); kin += who.packages[0] === c.packages[0]; }); worst = Math.min(worst, kin / flat.length);
+  for (const l of u.links) { const [p, q] = [u.cards[l.i], u.cards[l.j]]; assert(p && q && p !== q && (l.kind === 'lead') <= !!p.lead && !q.lead); for (const w of l.in) assert(p.in.includes(w) && q.in.includes(w), p.name + q.name); }
   for (const c of u.cards) for (const q of c.pairs) assert(u.cards[q.card]); for (const v of u.combos) assert(v.cards.every(i => u.cards[i])); }
 assert(tight > .01 && worst > .6); console.log(`${pairs} overlays checked, closest two clouds ${tight.toFixed(3)} apart, sphere patches ${Math.round(worst * 100)}% whole at worst`);
 // Lines: every one must be a real Commander Spellbook pair, and a bright one a combo the deck holds
-const book = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'combos.json.gz'))), {interactions} = require('./src/shape.js');
-for (const x of every) { const d = deckOf(x), {links} = interactions(db, book, d.cards, d.combos, []), stored = x === 'home' ? require('./data/creature_factory_links.json').links : d.links; assert.deepStrictEqual(links, stored, x);
+const book = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'combos.json.gz'))), sig = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'signatures.json.gz'))), {interactions, gets, mvOf} = require('./src/shape.js');
+for (const x of every) { const d = deckOf(x), heads = d.deck.commanders.map(c => c.name || c), made = JSON.parse(JSON.stringify(interactions(db, book, sig, d.cards, d.combos, heads))), {links, lead, seek} = made, stored = x === 'home' ? require('./data/creature_factory_links.json') : d;
+  for (const k of ['links', 'lead', 'seek']) assert.deepStrictEqual(made[k], stored[k], x + k);
+  heads.forEach((h, k) => assert(lead.filter(l => l[0] === k).length <= 12)); for (const [, i, n, p, q] of lead) assert(d.cards[i] && (n > 0 || p >= 50 && p >= 2.4 * q), x + d.cards[i].name);
+  for (const [k, [words, l]] of Object.entries(seek)) assert(words && (l === 'any' || l.every(i => d.cards[i] && i !== +k)));
   for (const [i, j, n, full] of links) { const [p, q] = [i, j].map(k => short(d.cards[k].name)); assert(i < j && n > 0); assert.strictEqual(!!full, d.combos.some(v => v.cards.includes(i) && v.cards.includes(j)), p + q);
     if (!full) assert.strictEqual(book.combos.filter(([, l]) => [p, q].every(m => l.some(c => short(db.cards[c < 0 ? -c - 1 : c][0]) === m))).length, n, p + q); }
   console.log(`${x}: ${links.length} lines, ${links.filter(l => l[3]).length} bright, ${links.filter(([i, j]) => d.cards[i].packages[0] !== d.cards[j].packages[0]).length} between packages`); }
+// Tutors: what the rules-text reader makes of cards with known answers
+const card = n => db.cards.find(c => short(c[0]) === n), can = (t, n) => gets(card(t)[5].f[1], card(n));
+for (const [t, yes, no] of [['Enlightened Tutor', ['Smothering Tithe', 'Mana Vault', 'Birthing Pod'], ['Seedborn Muse', 'Force of Will']], ['Mystical Tutor', ['Force of Will', 'Ad Nauseam'], ['Mana Vault', 'Island']], ['Ranger-Captain of Eos', ['Esper Sentinel', 'Birds of Paradise'], ['Seedborn Muse', 'Mana Vault']],
+  ["Green Sun's Zenith", ['Badgermole Cub'], ['Esper Sentinel', 'Sylvan Library']], ["Urza's Saga", ['Sol Ring', 'Mana Vault', 'Lotus Petal'], ['Grim Monolith', 'Esper Sentinel']], ['Spellseeker', ['Demonic Tutor', 'Brain Freeze'], ['Force of Will', 'Ad Nauseam']], ['Imperial Recruiter', ['Esper Sentinel'], ['Hullbreaker Horror']],
+  ['Crop Rotation', ["Gaea's Cradle"], ['Mox Diamond']], ['Demonic Tutor', ["Gaea's Cradle", 'Ad Nauseam'], []], ['Sisay, Weatherlight Captain', ['Mox Amber', 'Bloom Tender'].slice(0, 1), ['Bloom Tender']], ['Magda, Brazen Outlaw', ['Clock of Omens'], ['Seedborn Muse']], ['Dizzy Spell', ['Sol Ring', 'Vampiric Tutor'], ['Mox Opal', 'Demonic Tutor']], ['Solve the Equation', ['Ad Nauseam'], ['Island']]])
+  { for (const n of yes) assert(can(t, n), `${t} should get ${n}`); for (const n of no) assert(!can(t, n), `${t} should not get ${n}`); }
+for (const t of ['Misty Rainforest', 'Prismatic Vista', 'Path to Exile', "Assassin's Trophy", 'Boseiju, Who Endures', 'Opposition Agent', 'Aven Mindcensor']) assert(!((card(t) || [])[5] || {}).f, t);
 console.log('ok');
