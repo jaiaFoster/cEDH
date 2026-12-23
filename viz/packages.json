@@ -1,0 +1,45 @@
+{
+  "note": "Package labels for the Deck Shape mockup. Labels in existing_role_map come from results/solo_baseline/deckbuild007_ws4_role_classification.json. 'proposed' entries are NOT approved by the owner yet; the page marks them as proposed.",
+  "packages": [
+    {"id": "land", "name": "Lands"},
+    {"id": "fast", "name": "Fast mana"},
+    {"id": "manaeng", "name": "Mana engines"},
+    {"id": "cardeng", "name": "Card engines"},
+    {"id": "tutor", "name": "Tutors"},
+    {"id": "answer", "name": "Interaction"},
+    {"id": "combo", "name": "Combo core"},
+    {"id": "oracle", "name": "Oracle"},
+    {"id": "toolbox", "name": "Toolbox"}
+  ],
+  "existing_role_map": {
+    "mana_acceleration": "fast",
+    "card_engine": "cardeng",
+    "mana_engine": "manaeng",
+    "tutor_conversion": "tutor",
+    "interaction": "answer",
+    "proactive_protection": "answer",
+    "combo_core": "combo",
+    "toolbox_clone_utility": "toolbox"
+  },
+  "oracle_audit_secondary": {"Spellseeker": ["oracle"]},
+  "proposed": {
+    "Avacyn's Pilgrim": {"packages": ["fast"], "why": "One-mana dork, same job as Birds and Hierarch"},
+    "Demonic Consultation": {"packages": ["oracle"], "why": "Named in your Oracle package audit"},
+    "Tainted Pact": {"packages": ["oracle"], "why": "Named in your Oracle package audit"},
+    "Thassa's Oracle": {"packages": ["oracle"], "why": "The package's win condition"},
+    "Swan Song": {"packages": ["answer"], "why": "One-mana counterspell"},
+    "Sink into Stupor // Soporific Springs": {"packages": ["answer", "land"], "why": "Bounce spell that your audit also counts as a land"},
+    "Voice of Victory": {"packages": ["answer"], "why": "Stops opponents casting on your turn, like Grand Abolisher"},
+    "Volatile Stormdrake": {"packages": ["answer", "combo"], "why": "Creature theft; your audit counts it as interaction, but Gilded Drake is labeled combo"},
+    "The Queen of Dale": {"packages": ["cardeng"], "why": "Loots and makes bodies on opponents' noncreature spells"},
+    "Shang-Chi, Master of Kung Fu": {"packages": ["manaeng"], "why": "Two mana for creature abilities, plus haste for dorks"},
+    "Emiel the Blessed": {"packages": ["combo"], "why": "Repeatable blink; your meta notes file it under combo / conversion"},
+    "Training Grounds": {"packages": ["toolbox", "manaeng"], "why": "Cuts ability costs, like Biomancer's Familiar (labeled toolbox)"},
+    "High Fae Trickster": {"packages": ["toolbox", "combo"], "why": "Gives your spells flash, so you can win on another player's turn"},
+    "Emergence Zone": {"packages": ["toolbox", "land"], "why": "Utility land with a flash turn, like Boseiju and Otawara (labeled toolbox)"},
+    "Shifting Woodland": {"packages": ["toolbox", "land"], "why": "Utility land that copies a permanent in your graveyard"}
+  },
+  "card_facts_not_in_cache": {
+    "Emiel the Blessed": {"mana_cost": "{2}{G/W}{G/W}", "type_line": "Legendary Creature — Unicorn"}
+  }
+}

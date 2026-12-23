@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Creature Factory deck shape</title>
+<meta name="claude:search" content="A rotatable 3D star map of a 98-card Thrasios and Tymna Commander deck, with one color and marker shape per package. Drag to spin, pinch to zoom, tap a card for its packages and closest neighbors, or draw seven cards for a rough keep or ship call. Dark, phone-first. Also called a deck visualizer, card constellation or mulligan trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f1f22;--panel:#182c30;--line:#2f484d;--ink:#eef3ee;--soft:#a9bdbc;--accent:#f0e2b6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1{font:600 26px/1.05 Alegreya,Georgia,serif;margin:0}
+h2{font:600 22px/1.15 Alegreya,Georgia,serif;margin:0 0 4px}
+h3{font-size:15px;font-weight:700;margin:14px 0 4px}
+p{margin:4px 0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;text-align:left}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+header{padding:12px 16px 4px;display:flex;align-items:end;gap:12px;justify-content:space-between}
+header p{color:var(--soft);font-size:14px;margin:2px 0 0}
+#stage{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#reset{position:absolute;right:8px;bottom:4px;padding:0 12px;color:var(--soft);font-size:14px}
+#legend{display:flex;gap:4px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+#legend button{flex:none;display:flex;align-items:center;gap:6px;padding:0 9px;font-size:14px;border-radius:8px}
+#legend button[aria-pressed=true]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--accent)}
+#legend i{font-style:normal;color:var(--soft)}
+svg{width:14px;height:14px;flex:none}
+#panel{background:var(--panel);display:flex;flex-direction:column;height:43%}
+nav{display:flex;gap:4px;padding:8px 12px;align-items:center;border-bottom:1px solid var(--line)}
+nav button{padding:0 12px;border-radius:8px;font-weight:500}
+nav button[aria-pressed=true]{background:var(--bg)}
+#draw{background:var(--accent);color:#1c2415;font-weight:700;margin-right:auto;padding:0 20px}
+#body{overflow-y:auto;padding:12px 16px 20px;flex:1;overscroll-behavior:contain}
+footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+.soft{color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
+.tags span,.row{display:flex;align-items:center;gap:7px}
+.row{width:100%;border-bottom:1px solid var(--line);justify-content:space-between;gap:10px}
+.row>span:first-child{display:flex;align-items:center;gap:8px}
+.row>span:last-child{color:var(--soft);font-size:14px;text-align:right;flex:none;max-width:46%}
+.note{border:1px dashed var(--accent);border-radius:8px;padding:6px 10px;margin:8px 0;font-size:15px}
+.verdict{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.verdict b{font:600 34px/1 Alegreya,Georgia,serif}
+ul{list-style:none;margin:8px 0;padding:0}li{padding:3px 0 3px 26px;position:relative}
+li::before{content:"✓";position:absolute;left:4px;font-weight:700}li.no::before{content:"✕"}
+li small{display:block;font-size:14px;color:var(--soft)}
+@media(min-width:860px){
+ body{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 380px}
+ header,#legend,#stage{grid-column:1}#legend{flex-wrap:wrap}#panel{grid-column:2;grid-row:1/4;height:auto}footer{grid-column:1/3}
+}
+@media(max-height:520px) and (max-width:859px){#panel{height:52%}header p{display:none}}
+</style></head><body>
+<header><div><h1>Creature Factory</h1><p id="sub"></p></div></header>
+<div id="legend" role="group" aria-label="Show one package"></div>
+<div id="stage"><canvas id="map" role="img" aria-label="3D map of the deck. Use the Cards list for the same information as text."></canvas><button id="reset">Reset view</button></div>
+<section id="panel"><nav><button id="draw">Draw 7</button><button id="t-cards">Cards</button><button id="t-about">About</button></nav><div id="body" aria-live="polite"></div></section>
+<footer>Tournament data from <a href="https://topdeck.gg">TopDeck.gg</a></footer>
+<script>
+{
+const DATA = /*DATA*/null;
+/*KEEP_RULE*/
+const {cards, packages, tournaments: T, deck} = DATA, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+const short = n => n.split(' // ')[0];
+// One color AND one marker shape per package, so color is never the only cue.
+const LOOK = {land: ['#a9b5b3', 'dot'], fast: ['#d28e05', 'square'], manaeng: ['#0aac23', 'tri'], cardeng: ['#338ced', 'diamond'],
+  tutor: ['#9887ef', 'ring'], answer: ['#eb6263', 'down'], combo: ['#e24d8b', 'star'], oracle: ['#00a888', 'plus'], toolbox: ['#e76624', 'hex']};
+const pk = Object.fromEntries(packages.map(p => [p.id, p]));
+const poly = (n, r, a = -90) => Array.from({length: n}, (_, i) => { const t = (a + i * 360 / n) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; });
+const SHAPE = {square: poly(4, 1.2, 45), tri: poly(3, 1.3), diamond: poly(4, 1.3), down: poly(3, 1.3, 90), hex: poly(6, 1.12),
+  star: poly(10, 1).map(([x, y], i) => i % 2 ? [x * .65, y * .65] : [x * 1.45, y * 1.45]),
+  plus: [[-.4,-1.2],[.4,-1.2],[.4,-.4],[1.2,-.4],[1.2,.4],[.4,.4],[.4,1.2],[-.4,1.2],[-.4,.4],[-1.2,.4],[-1.2,-.4],[-.4,-.4]]};
+const icon = id => { const [c, s] = LOOK[id];
+  return '<svg viewBox="-1.6 -1.6 3.2 3.2" aria-hidden="true">' + (SHAPE[s] ? `<polygon points="${SHAPE[s].map(p => p.map(v => v.toFixed(2)).join()).join(' ')}" fill="${c}"/>`
+    : `<circle r="${s === 'ring' ? .85 : 1}" ${s === 'ring' ? `fill="none" stroke-width=".6" stroke="${c}"` : `fill="${c}"`}/>`) + '</svg>'; };
+
+$('sub').textContent = deck.commanders.map(c => c.split(/[ ,]/)[0]).join(' and ') + ', ' + cards.length + ' cards';
+let sel = -1, hand = [], only = null, view = '';
+
+/* ---- 3D map ---- */
+const cv = $('map'), g = cv.getContext('2d');
+const START = [[.94, 0, .34], [.1, .955, -.28], [-.325, .297, .898]];
+let R = START.map(r => r.slice()), zoom = 1, W = 0, H = 0, P = [], dirty = true;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let spin = !calm;
+const spinBy = (ax, ay) => { // rotate about the screen's own axes, so dragging always follows the finger
+  const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay), [a, b, c] = R;
+  const b2 = b.map((v, i) => cx * v - sx * c[i]), c2 = b.map((v, i) => sx * v + cx * c[i]);
+  R = [a.map((v, i) => cy * v + sy * c2[i]), b2, a.map((v, i) => -sy * v + cy * c2[i])];
+  dirty = true;
+};
+const project = q => { const [x, y, z] = R.map(r => r[0] * q[0] + r[1] * q[1] + r[2] * q[2]);
+  const k = 3.2 / (3.2 - z), s = Math.min(W * .56, H * .57) * zoom; return {x: W / 2 + x * k * s, y: H / 2 - y * k * s, z, k}; };
+const mid = {};
+for (const p of packages) { const m = cards.filter(c => c.packages[0] === p.id); // name sits on the package's most central card, so it never floats in an empty gap
+  const cost = c => m.reduce((s, o) => s + Math.sqrt(Math.hypot(...c.xyz.map((v, i) => v - o.xyz[i]))), 0);
+  mid[p.id] = m.reduce((a, b) => cost(b) < cost(a) ? b : a).xyz; }
+const links = [], seen = new Set();
+cards.forEach((c, i) => c.pairs.forEach(q => { const k = Math.min(i, q.card) + '-' + Math.max(i, q.card);
+  if (q.phi >= .35 && !seen.has(k)) { seen.add(k); links.push([i, q.card, q.phi]); } }));
+
+const mark = (id, x, y, r) => { const [c, s] = LOOK[id]; g.beginPath();
+  if (SHAPE[s]) { SHAPE[s].forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](x + a * r, y + b * r)); g.closePath(); }
+  else g.arc(x, y, r * (s === 'ring' ? .85 : 1), 0, 7);
+  if (s === 'ring') { g.fillStyle = '#0f1f22'; g.fill(); g.strokeStyle = c; g.lineWidth = r * .6; g.stroke(); } else { g.fillStyle = c; g.fill(); } };
+const lit = i => sel >= 0 ? i === sel || cards[sel].near.includes(i) || hand.includes(i)
+  : hand.length ? hand.includes(i) : !only || cards[i].packages.includes(only);
+function draw() {
+  g.clearRect(0, 0, W, H);
+  P = cards.map(c => project(c.xyz));
+  const focus = sel >= 0 || hand.length || only, boxes = [];
+  g.lineWidth = 1;
+  for (const [a, b, w] of links) { const on = !focus || lit(a) && lit(b);
+    g.strokeStyle = '#a9bdbc'; g.globalAlpha = on ? .12 + (w - .35) * .55 : .04;
+    g.beginPath(); g.moveTo(P[a].x, P[a].y); g.lineTo(P[b].x, P[b].y); g.stroke(); }
+  if (sel >= 0) { g.globalAlpha = .9; g.strokeStyle = '#f0e2b6'; g.lineWidth = 1.5;
+    for (const j of cards[sel].near) { g.beginPath(); g.moveTo(P[sel].x, P[sel].y); g.lineTo(P[j].x, P[j].y); g.stroke(); } }
+  const base = 5.2 * Math.min(1.5, Math.sqrt(zoom));
+  for (const i of cards.map((_, i) => i).sort((a, b) => P[a].z - P[b].z)) {
+    const p = P[i], on = lit(i), r = p.r = base * p.k ** 1.6 * (i === sel ? 1.5 : focus && on ? 1.25 : 1);
+    g.globalAlpha = on ? Math.min(1, .72 + .35 * p.z) : .16;
+    if (on) g.globalAlpha = Math.max(g.globalAlpha, focus ? 1 : .45);
+    mark(cards[i].packages[0], p.x, p.y, r);
+    if (hand.includes(i) || i === sel) { g.globalAlpha = 1; g.strokeStyle = '#f0e2b6'; g.lineWidth = i === sel ? 2.5 : 1.5; g.beginPath(); g.arc(p.x, p.y, r * 1.9, 0, 7); g.stroke(); }
+  }
+  g.globalAlpha = 1; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const label = (t, x, y, r, font, color) => { g.font = font; const w = g.measureText(t).width;
+    for (const [lx, ly] of [[x + r, y], [x - r - w, y], [x - w / 2, y - r - 8], [x - w / 2, y + r + 8]]) {
+      const b = [lx - 3, ly - 9, lx + w + 3, ly + 9];
+      if (b[0] < 0 || b[2] > W || b[1] < 0 || b[3] > H || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+      boxes.push(b); g.strokeStyle = '#0f1f22'; g.lineWidth = 4; g.strokeText(t, lx, ly); g.fillStyle = color; g.fillText(t, lx, ly); return; } };
+  const name = (i, w) => label(short(cards[i].name), P[i].x, P[i].y, P[i].r * 1.9 + 4, w + ' 14px "Alegreya Sans",sans-serif', '#eef3ee');
+  if (sel >= 0) { name(sel, 700); cards[sel].near.forEach(j => name(j, 500)); }
+  else hand.forEach(i => name(i, 500));
+  if (sel < 0 && !hand.length) {
+    for (const p of packages) if (!only || only === p.id) { const m = project(mid[p.id]);
+      label(p.name, m.x, m.y, 10, '600 17px Alegreya,Georgia,serif', '#f0e2b6'); }
+    if (only || zoom > 1.7) cards.forEach((c, i) => lit(i) && name(i, 500));
+  }
+}
+function size() { const d = Math.min(3, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); dirty = true; }
+const ro = new ResizeObserver(size); ro.observe($('stage')); size();
+document.fonts?.ready.then(() => dirty = true);
+let last = 0;
+requestAnimationFrame(function loop(t) { if (spin && !document.hidden) spinBy(0, Math.min(50, t - last) * .00012); last = t; if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); });
+
+const ptr = new Map(); let moved = 0, gap = 0;
+const spread = () => { const [a, b] = [...ptr.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+const setZoom = z => { zoom = Math.max(.6, Math.min(5, z)); dirty = true; };
+cv.addEventListener('pointerdown', e => { spin = false; try { cv.setPointerCapture(e.pointerId); } catch {} if (!ptr.size) moved = 0; ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { gap = spread(); moved = 99; } });
+cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptr.size === 2) { const s = spread(); if (gap) setZoom(zoom * s / gap); gap = s; }
+  else if (ptr.size === 1) { moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) spinBy(dy * .008, dx * .008); } });
+const up = e => { const had = ptr.delete(e.pointerId); if (!had || e.type !== 'pointerup' || moved > 6 || ptr.size) return;
+  const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, bd = 26;
+  P.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y) - p.z * 3 + (lit(i) ? 0 : 10); if (d < bd) { bd = d; best = i; } });
+  best < 0 ? clearSel() : pick(best); };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); spin = false; setZoom(zoom * Math.exp(-e.deltaY * .0015)); }, {passive: false});
+$('reset').onclick = () => { R = START.map(r => r.slice()); zoom = 1; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(null); intro(); };
+
+/* ---- panel ---- */
+const row = (i, right = '') => `<button class="row" data-card="${i}"><span>${icon(cards[i].packages[0])}${esc(short(cards[i].name))}</span><span>${right}</span></button>`;
+const pct = v => Math.round(v * 100) + '%';
+const show = (v, html) => { view = v; $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-about').setAttribute('aria-pressed', v === 'about'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
+const intro = () => show('intro', `<h2>Drag to spin, pinch to zoom, tap a card</h2>
+<p>Cards that show up in the same tournament lists sit close together, with a pull toward their package. Tap a package name above the map to see it alone.</p>
+<p class="soft">Lines join cards that travel together most. Draw 7 lights up a hand and gives a rough keep or ship call.</p>`);
+function pick(i) { sel = i; spin = false; if (only && !cards[i].packages.includes(only)) setOnly(null);
+  const c = cards[i], cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
+  show('card', `<h2>${esc(c.name)}</h2><p class="soft">${esc(c.type)}${cost ? ', ' + esc(cost) : ''}</p>
+<div class="tags">${c.packages.map(p => `<span>${icon(p)}${esc(pk[p].name)}</span>`).join('')}</div>
+${c.proposed ? `<p class="note">Proposed label, not approved yet. ${esc(c.proposed)}.</p>` : ''}
+<p>Played in ${c.lists} of ${T.lists} lists (${pct(c.lists / T.lists)}).</p>
+<h3>Closest on the map</h3>${c.near.map(j => row(j, esc(pk[cards[j].packages[0]].name))).join('')}
+<h3>Travels with</h3>${c.pairs.length ? `<p class="soft">Share of ${esc(short(c.name))} lists that also play it, against all lists.</p>` + c.pairs.map(q => row(q.card, pct(q.with) + ' vs ' + pct(cards[q.card].lists / T.lists))).join('')
+  : '<p class="soft">No strong partners. Its place on the map comes mostly from its package.</p>'}
+${hand.length ? '<button id="back">Back to the hand</button>' : ''}`); }
+function clearSel() { if (sel < 0) return; sel = -1; hand.length ? showHand() : intro(); }
+function showHand() { sel = -1; const v = judgeHand(hand.map(i => cards[i]));
+  show('hand', `<div class="verdict"><b>${v.keep ? 'Keep' : 'Ship'}</b><span class="soft">A rough rule, not a verdict</span></div>
+<ul>${v.checks.map(c => `<li class="${c.ok ? '' : 'no'}">${esc(c.text)}${c.line && c.line.length ? `<small>${esc(c.line.map(short).join('. '))}</small>` : ''}</li>`).join('')}</ul>
+${hand.map(i => row(i, esc(pk[cards[i].packages[0]].name))).join('')}`); }
+$('draw').onclick = () => { const d = cards.map((_, i) => i);
+  for (let i = 0; i < 7; i++) { const j = i + Math.floor(Math.random() * (d.length - i)); [d[i], d[j]] = [d[j], d[i]]; }
+  hand = d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])); setOnly(null); $('draw').textContent = 'Draw again'; showHand(); };
+$('t-cards').onclick = () => { show('cards', packages.map(p => { const m = cards.map((c, i) => i).filter(i => cards[i].packages[0] === p.id);
+  return `<h3>${esc(p.name)}, ${m.length}</h3>` + m.map(i => row(i, [cards[i].packages.slice(1).map(q => 'also ' + pk[q].name).join(', '), cards[i].proposed ? 'proposed' : ''].filter(Boolean).map(esc).join('; '))).join(''); }).join('')); };
+$('t-about').onclick = () => show('about', `<h2>How to read this map</h2>
+<p>Distance blends two things: how often two cards appear in the same Thrasios and Tymna lists (75%), and whether they share a package (25%). It squeezes many dimensions into three, so treat near and far as a guide.</p>
+<p>Cards nearly everyone plays, such as Sol Ring, give no pairing signal. Their package places them.</p>
+<p>Data: ${T.lists} distinct lists from ${T.players} players at ${T.events} events, ${T.from} to ${T.to}, without your own lists. Deck: <a href="${esc(deck.url)}">Moxfield version ${deck.moxfield_version}</a>, ${deck.updated}.</p>
+<h3>The keep rule</h3><p>At least one land, three mana reachable by turn 2, and a nonland engine, tutor or combo piece. It looks only at the seven cards, ignores Mox Amber, and does not weigh colors, interaction or seat.</p>
+<h3>Labels</h3><p>${cards.filter(c => c.proposed).length} cards had no package yet. Their proposed labels are marked in the card list.</p>`);
+$('body').addEventListener('click', e => { if (e.target.closest('#back')) return showHand(); const b = e.target.closest('[data-card]'); if (b) pick(+b.dataset.card); });
+function setOnly(id) { only = id; document.querySelectorAll('#legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === id)); dirty = true; }
+$('legend').innerHTML = packages.map(p => `<button data-p="${p.id}" aria-pressed="false">${icon(p.id)}${esc(p.name)} <i>${cards.filter(c => c.packages[0] === p.id).length}</i></button>`).join('');
+$('legend').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.p; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(only === id ? null : id); intro(); };
+intro();
+}
+</script></body></html>
