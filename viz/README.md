@@ -13,19 +13,19 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `data/label_sources.json` | That snapshot |
 | `build_layout.py` | Computes the 3D map from tournament lists (numpy, fixed seed) and saves it |
 | `data/creature_factory.json` | The saved map. No player names or ids |
-| `src/index.html`, `src/keep_rule.js` | The page and the rough keep rule |
+| `src/index.html`, `src/plan.js` | The page, and the planner that finds a hand's gameplan and tutor targets |
 | `data/card_notes.json` | What each card does here, with sources |
 | `fetch_images.py`, `data/card_images.json` | Scryfall image links for the deck's own printings; the page loads them from Scryfall |
 | `build_notes.py`, `CARD_NOTES.md` | Checks the notes and writes the readable version |
 | `read_text.py` | Works out jobs from rules text alone, as a second opinion on the packages |
 | `build_page.py` | Builds `dist/deck-shape.html` and `dist/cloud/` (the live-site version) |
-| `test_keep_rule.js` | Hand checks for the keep rule |
+| `test_plan.js` | Hand checks for the planner |
 
 ```
 python3 viz/fetch_labels.py    # only when the deck or its labels should refresh
 python3 viz/build_layout.py    # only when the map itself should change
 python3 viz/build_page.py      # after any page edit
-node viz/test_keep_rule.js
+node viz/test_plan.js
 ```
 
 ## Updating the live page
@@ -45,21 +45,26 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
   (stress 0.25), so near and far are a guide.
 - **Lists:** Thrasios/Tymna lists from TopDeck.gg, filtered by the DECKBUILD-008 census rules, without
   the owner's own lists, repeats of the same list by one player counted once.
-- **Keep rule** reads only the seven cards. Mox Amber is not counted; the payoff must be a nonland.
+- **Gameplans** use only the opening hand and tutor targets. See "Gameplans and tutors" for the choices to review.
 - Emiel the Blessed is missing from `data/cards_cache/`; its cost and type (from Scryfall) sit in
   `packages.json`.
 
-## Next: hands with a plan (owner's request, 2026-12-23)
+## Gameplans and tutors
 
-The keep rule only counts mana and payoffs. The owner wants every kept hand to have a gameplan, with
-tutors aimed at the card that makes the hand work.
+`src/plan.js` plays out turns 1 to 3 with colored mana, using only the cards in hand and what tutors
+fetch, and keeps the best-graded engine or win. Strengths, expected turns, the grade table and the keep
+cutoffs are the owner's, copied from `results/solo_baseline/` (file names are at the top of `plan.js`).
+Owner's example: two lands, Vampiric Tutor and Smothering Tithe finds Mana Vault for a turn-two Tithe.
+Dark Ritual works too, but is not in deck version 23.
 
-- Owner's example: two lands, Vampiric Tutor and Smothering Tithe is a turn-two Tithe. Vampiric on
-  turn 1 finds Mana Vault. Turn 2: land, Vault with one land, then Tithe off Vault and the other land.
-- The owner also named Dark Ritual as the target. It works the same way but is not in deck version 23.
-- Needs colors in the mana search, each tutor's legal targets and timing, and a ranked list of payoffs.
-- Start from the repo's own planner behind `results/solo_baseline/primer_mulligan_packet_v4.md`, which
-  already names a best line and destination per hand.
+My own choices, for the owner to review:
+
+- Gleaming Splendor, The Queen of Dale, Lotho and The Cabbage Merchant are rated B. They are not in the owner's table.
+- Abhorrent Oculus is rated A, expected turn 2. Oracle and Devoted Druid wins are rated S, expected turn 3.
+- A plan drops one step with no backup, and four to six if it needs a land off the top.
+
+Not modeled: opponents, seat, Gemstone Caverns starting in play, Chord of Calling, Sowing Mycospawn,
+what Birthing Pod and Survival of the Fittest find once in play.
 
 Not built yet: other decks, paste-text import, winning-list overlay.
 

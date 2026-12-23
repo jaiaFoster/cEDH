@@ -25,9 +25,9 @@ data["notes"] = known["notes"]
 data["lines"] = [{**x, "cards": [index[n] for n in x["cards"]]} for x in known["extra_lines"]]
 data["sources"] = {k: {"by": "Deck owner's own testing"} if k == "own" else {"by": s["by"], "url": s["url"]}
                    for k, s in known["sources"].items()}
-rule = (VIZ / "src/keep_rule.js").read_text(encoding="utf-8").split("if (typeof module")[0]
+rule = (VIZ / "src/plan.js").read_text(encoding="utf-8").split("if (typeof module")[0]
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-for mark, text in (("/*DATA*/null", blob), ("/*KEEP_RULE*/", rule)):
+for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", rule)):
     assert page.count(mark) == 1, mark
     page = page.replace(mark, text)
 (VIZ / "dist").mkdir(exist_ok=True)
