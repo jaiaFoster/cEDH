@@ -38,7 +38,7 @@ SECONDARY = 0.6
 SHRINK = 25
 MIN_GAP = 0.17
 DECK = ROOT / "data/deck_sources/moxfield/tymna-thrasios/current.json"
-ROLES = ROOT / "results/solo_baseline/deckbuild007_ws4_role_classification.json"
+SOURCES = VIZ / "data/label_sources.json"
 
 
 def front(name):
@@ -55,27 +55,41 @@ def load_cards():
     return cache
 
 
-def label_cards(deck, cache, cfg):
-    roles = json.loads(ROLES.read_text(encoding="utf-8"))
-    primary = {c: r for r, cs in roles["primary_role_lists"].items() for c in cs}
-    rmap = cfg["existing_role_map"]
+def label_cards(deck, cache, cfg, src):
     out = []
     for c in deck["cards"]:
         n = c["name"]
         facts = cache.get(n) or cfg["card_facts_not_in_cache"][n]
-        is_land = facts["type_line"].split(" // ")[0].find("Land") >= 0
-        prop = cfg["proposed"].get(n)
-        if n in primary:
-            pk = [rmap[primary[n]]] + [rmap[r] for r in roles["secondary_roles"].get(n, [])]
-            if is_land:  # lands get their own package; utility lands keep their label first
-                pk = ["land" if p == "fast" else p for p in pk]
-                pk.append("land")
-            pk += cfg["oracle_audit_secondary"].get(n, [])
-        else:
-            pk = list(prop["packages"])
-        pk = list(dict.fromkeys(pk))
+        have = set(src["cards"][n]["tags"]) | set(src["cards"][n]["parents"])
+        is_land = "Land" in facts["type_line"].split(" // ")[0]
+        why = {}
+        for pk, rules in cfg["tags"].items():
+            hit = [r for r in rules if all(t in have for t in r.split("+"))]
+            if hit:
+                why[pk] = hit
+        if is_land:
+            why.pop("tutor", None)  # fetchlands are tagged as land tutors
+            why.pop("fast", None)
+        if "Land" in facts["type_line"]:
+            why["land"] = ["land type"]
+        if "manaeng" in why:
+            why.pop("fast", None)
+        if any(n in v["cards"] for v in src["combos"]):
+            why["combo"] = ["Commander Spellbook"]
+        if "oracle" in why:
+            why.pop("combo", None)
+        extra = cfg["extra"].get(n)
+        for pk in extra["packages"] if extra else []:
+            why.setdefault(pk, [extra["why"]])
+        pks = [x for x in cfg["order"] if x in why]
+        if "land" in pks and not is_land:  # spell // land cards lead with the spell
+            pks = [x for x in pks if x != "land"] + ["land"]
+        if n in cfg["extra"]:
+            pks = [x for x in pks if x not in extra["packages"]] + extra["packages"]
+        if not pks:
+            pks, why = ["toolbox"], {"toolbox": []}
         out.append({"name": n, "cost": facts["mana_cost"], "type": facts["type_line"],
-                    "packages": pk, "proposed": prop["why"] if n not in primary else None})
+                    "packages": pks, "why": [", ".join(why[x]) for x in pks]})
     return out
 
 
@@ -122,7 +136,9 @@ def layout(D):
 def main():
     cfg = json.loads((VIZ / "packages.json").read_text(encoding="utf-8"))
     deck = json.loads(DECK.read_text(encoding="utf-8"))
-    cards = label_cards(deck, load_cards(), cfg)
+    src = json.loads(SOURCES.read_text(encoding="utf-8"))
+    assert src["deck_content_hash"] == deck["content_hash"], "deck changed: rerun fetch_labels.py"
+    cards = label_cards(deck, load_cards(), cfg, src)
     n = len(cards)
     assert n == 98
 
@@ -188,16 +204,18 @@ def main():
                         "from": min(r["date"] for r in rows), "to": max(r["date"] for r in rows),
                         "source": "TopDeck.gg", "url": "https://topdeck.gg"},
         "layout": {"seed": SEED, "package_weight": W_PACKAGE, "quality": quality},
+        "labels": {"scryfall_tags_updated": src["scryfall_tags_updated"][:10]},
+        "combos": [{"id": v["id"], "result": v["result"],
+                    "cards": [next(i for i, c in enumerate(cards) if c["name"] == n) for n in v["cards"]]}
+                   for v in src["combos"]],
         "packages": cfg["packages"], "cards": cards,
     }
     (VIZ / "data/creature_factory.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({**out["tournaments"], **quality}, indent=1))
     for x in ids:
-        print(x, sum(prim == x), [c["name"] for c in cards if c["packages"][0] == x][:40])
-    pr = sorted(((phi[i, j], cards[i]["name"], cards[j]["name"]) for i, j in zip(*iu)), reverse=True)
-    for t in pr[:25]:
-        print("%.2f %s + %s" % t)
+        print(x, sum(prim == x), [c["name"] + ("+" + "+".join(c["packages"][1:]) if c["packages"][1:] else "")
+                                  for c in cards if c["packages"][0] == x])
 
 
 if __name__ == "__main__":

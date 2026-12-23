@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Creature Factory deck shape</title>
-<meta name="claude:search" content="A rotatable 3D star map of a 98-card Thrasios and Tymna Commander deck, with one color and marker shape per package. Drag to spin, pinch to zoom, tap a card for its packages and closest neighbors, or draw seven cards for a rough keep or ship call. Dark, phone-first. Also called a deck visualizer, card constellation or mulligan trainer.">
+<meta name="claude:search" content="A rotatable 3D star map of a 98-card Thrasios and Tymna Commander deck, with one color and marker shape per package. Drag to spin, pinch to zoom, tap a card for its packages, combos and closest neighbors, or draw seven cards for a rough keep or ship call. Dark, phone-first. Also called a deck visualizer, card constellation or mulligan trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
@@ -39,7 +39,7 @@ footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-are
 .row{width:100%;border-bottom:1px solid var(--line);justify-content:space-between;gap:10px}
 .row>span:first-child{display:flex;align-items:center;gap:8px}
 .row>span:last-child{color:var(--soft);font-size:14px;text-align:right;flex:none;max-width:46%}
-.note{border:1px dashed var(--accent);border-radius:8px;padding:6px 10px;margin:8px 0;font-size:15px}
+.combo{border-bottom:1px solid var(--line);padding:4px 0}.combo p{margin:0}.combo button{padding:0;text-decoration:underline;text-underline-offset:3px}
 .verdict{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .verdict b{font:600 34px/1 Alegreya,Georgia,serif}
 ul{list-style:none;margin:8px 0;padding:0}li{padding:3px 0 3px 26px;position:relative}
@@ -55,7 +55,7 @@ li small{display:block;font-size:14px;color:var(--soft)}
 <div id="legend" role="group" aria-label="Show one package"></div>
 <div id="stage"><canvas id="map" role="img" aria-label="3D map of the deck. Use the Cards list for the same information as text."></canvas><button id="reset">Reset view</button></div>
 <section id="panel"><nav><button id="draw">Draw 7</button><button id="t-cards">Cards</button><button id="t-about">About</button></nav><div id="body" aria-live="polite"></div></section>
-<footer>Tournament data from <a href="https://topdeck.gg">TopDeck.gg</a></footer>
+<footer>Data: <a href="https://topdeck.gg">TopDeck.gg</a>, <a href="https://scryfall.com">Scryfall</a>, <a href="https://commanderspellbook.com">Commander Spellbook</a></footer>
 <script>
 {
 const DATA = /*DATA*/null;
@@ -169,11 +169,11 @@ const intro = () => show('intro', `<h2>Drag to spin, pinch to zoom, tap a card</
 <p>Cards that show up in the same tournament lists sit close together, with a pull toward their package. Tap a package name above the map to see it alone.</p>
 <p class="soft">Lines join cards that travel together most. Draw 7 lights up a hand and gives a rough keep or ship call.</p>`);
 function pick(i) { sel = i; spin = false; if (only && !cards[i].packages.includes(only)) setOnly(null);
-  const c = cards[i], cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
+  const c = cards[i], mine = DATA.combos.filter(v => v.cards.includes(i)), cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
   show('card', `<h2>${esc(c.name)}</h2><p class="soft">${esc(c.type)}${cost ? ', ' + esc(cost) : ''}</p>
 <div class="tags">${c.packages.map(p => `<span>${icon(p)}${esc(pk[p].name)}</span>`).join('')}</div>
-${c.proposed ? `<p class="note">Proposed label, not approved yet. ${esc(c.proposed)}.</p>` : ''}
 <p>Played in ${c.lists} of ${T.lists} lists (${pct(c.lists / T.lists)}).</p>
+${mine.length ? '<h3>Combos in this deck</h3>' + mine.map(v => `<div class="combo"><p>${v.cards.length === 1 ? '' : 'With '}${v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`).join(' + ')}</p><p class="soft">${esc(v.result.includes('Win the game') ? 'Win the game' : v.result.slice(0, 2).join(', '))}. <a href="https://commanderspellbook.com/combo/${esc(v.id)}/">See the steps</a></p></div>`).join('') : ''}
 <h3>Closest on the map</h3>${c.near.map(j => row(j, esc(pk[cards[j].packages[0]].name))).join('')}
 <h3>Travels with</h3>${c.pairs.length ? `<p class="soft">Share of ${esc(short(c.name))} lists that also play it, against all lists.</p>` + c.pairs.map(q => row(q.card, pct(q.with) + ' vs ' + pct(cards[q.card].lists / T.lists))).join('')
   : '<p class="soft">No strong partners. Its place on the map comes mostly from its package.</p>'}
@@ -187,13 +187,14 @@ $('draw').onclick = () => { const d = cards.map((_, i) => i);
   for (let i = 0; i < 7; i++) { const j = i + Math.floor(Math.random() * (d.length - i)); [d[i], d[j]] = [d[j], d[i]]; }
   hand = d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])); setOnly(null); $('draw').textContent = 'Draw again'; showHand(); };
 $('t-cards').onclick = () => { show('cards', packages.map(p => { const m = cards.map((c, i) => i).filter(i => cards[i].packages[0] === p.id);
-  return `<h3>${esc(p.name)}, ${m.length}</h3>` + m.map(i => row(i, [cards[i].packages.slice(1).map(q => 'also ' + pk[q].name).join(', '), cards[i].proposed ? 'proposed' : ''].filter(Boolean).map(esc).join('; '))).join(''); }).join('')); };
+  return `<h3>${esc(p.name)}, ${m.length}</h3>` + m.map(i => row(i, cards[i].packages.length > 1 ? esc('also ' + cards[i].packages.slice(1).map(q => pk[q].name).join(', ')) : '')).join(''); }).join('')); };
 $('t-about').onclick = () => show('about', `<h2>How to read this map</h2>
 <p>Distance blends two things: how often two cards appear in the same Thrasios and Tymna lists (75%), and whether they share a package (25%). It squeezes many dimensions into three, so treat near and far as a guide.</p>
 <p>Cards nearly everyone plays, such as Sol Ring, give no pairing signal. Their package places them.</p>
-<p>Data: ${T.lists} distinct lists from ${T.players} players at ${T.events} events, ${T.from} to ${T.to}, without your own lists. Deck: <a href="${esc(deck.url)}">Moxfield version ${deck.moxfield_version}</a>, ${deck.updated}.</p>
+<p>Data: ${T.lists} distinct lists from ${T.players} players at ${T.events} events, ${T.from} to ${T.to}, without the deck owner's lists. Deck: <a href="${esc(deck.url)}">Moxfield version ${deck.moxfield_version}</a>, ${deck.updated}.</p>
 <h3>The keep rule</h3><p>At least one land, three mana reachable by turn 2, and a nonland engine, tutor or combo piece. It looks only at the seven cards, ignores Mox Amber, and does not weigh colors, interaction or seat.</p>
-<h3>Labels</h3><p>${cards.filter(c => c.proposed).length} cards had no package yet. Their proposed labels are marked in the card list.</p>`);
+<h3>Packages</h3><p>Packages come from public sources, not hand picks: <a href="https://scryfall.com/docs/tagger-tags">Scryfall Tagger</a> community tags (${DATA.labels.scryfall_tags_updated}) say what each card does, and <a href="https://commanderspellbook.com">Commander Spellbook</a> lists the ${DATA.combos.length} combos this deck completes. Cards with no matching tag go to Toolbox.</p>
+<p class="soft">Unofficial fan content. Not affiliated with Wizards of the Coast or any site above.</p>`);
 $('body').addEventListener('click', e => { if (e.target.closest('#back')) return showHand(); const b = e.target.closest('[data-card]'); if (b) pick(+b.dataset.card); });
 function setOnly(id) { only = id; document.querySelectorAll('#legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === id)); dirty = true; }
 $('legend').innerHTML = packages.map(p => `<button data-p="${p.id}" aria-pressed="false">${icon(p.id)}${esc(p.name)} <i>${cards.filter(c => c.packages[0] === p.id).length}</i></button>`).join('');

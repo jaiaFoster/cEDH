@@ -2,27 +2,40 @@
 
 A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assignments/VIZ-001.md`.
 
-**Open it:** `viz/dist/deck-shape.html` is one self-contained file. Open it in any browser.
+**Live:** https://cedh-production.up.railway.app/cloud
+
+**Offline:** `viz/dist/deck-shape.html` is one self-contained file. Open it in any browser.
 
 | File | What it is |
 |---|---|
-| `packages.json` | Package list, plus the 15 **proposed** labels awaiting owner approval |
+| `packages.json` | Package list and the tag rules that assign cards to packages |
+| `fetch_labels.py` | Snapshots Scryfall Tagger tags and Commander Spellbook combos for the deck |
+| `data/label_sources.json` | That snapshot |
 | `build_layout.py` | Computes the 3D map from tournament lists (numpy, fixed seed) and saves it |
 | `data/creature_factory.json` | The saved map. No player names or ids |
 | `src/index.html`, `src/keep_rule.js` | The page and the rough keep rule |
-| `build_page.py` | Inlines both into `dist/deck-shape.html` |
+| `build_page.py` | Builds `dist/deck-shape.html` and `dist/cloud/` (the live-site version) |
 | `test_keep_rule.js` | Hand checks for the keep rule |
 
 ```
+python3 viz/fetch_labels.py    # only when the deck or its labels should refresh
 python3 viz/build_layout.py    # only when the map itself should change
 python3 viz/build_page.py      # after any page edit
 node viz/test_keep_rule.js
 ```
 
+## Updating the live page
+
+Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy `viz/dist/cloud/` to
+`commander-doubles-web/public/cloud/` on a branch from it, and merge a pull request into it.
+
 ## Choices to review
 
-- **Lands are their own package.** The role file files them under mana acceleration.
-- **Protection is folded into Interaction.** Only Voice of Victory (proposed) would be left in it.
+- **Labels are derived for all 98 cards** from [Scryfall Tagger](https://scryfall.com/docs/tagger-tags)
+  oracle tags, plus [Commander Spellbook](https://commanderspellbook.com) for combo pieces. They replace
+  the repo's older role file here. One exception: Spellseeker is also in Oracle, per the deckbuild008 audit.
+- **Lands are their own package**, with utility lands also listed under what they do.
+- Cards with no matching tag (Abhorrent Oculus) fall to Toolbox.
 - **Distance** is 75% played-together, 25% shared package. Pairs that only a few lists can speak to are
   discounted, so staples are placed mostly by package. Three dimensions cannot hold every distance
   (stress 0.25), so near and far are a guide.

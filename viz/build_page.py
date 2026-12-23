@@ -1,8 +1,16 @@
-"""VIZ-001: inline the saved map and the keep rule into one self-contained page.
+"""VIZ-001: build the page from src/ and the saved map. Standard library only.
 
-    python3 viz/build_page.py     # writes viz/dist/deck-shape.html (standard library only)
+    python3 viz/build_page.py
+
+Writes two builds of the same page:
+  dist/deck-shape.html   one self-contained file, open it anywhere
+  dist/cloud/            for the live site at /cloud. Its security policy allows no inline script
+                         or style and no outside fonts, so those are separate files here.
+                         Copy to commander-doubles-web/public/cloud/ on commander-doubles-league.
 """
 import json
+import re
+import shutil
 from pathlib import Path
 
 VIZ = Path(__file__).resolve().parent
@@ -13,7 +21,25 @@ blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", 
 for mark, text in (("/*DATA*/null", blob), ("/*KEEP_RULE*/", rule)):
     assert page.count(mark) == 1, mark
     page = page.replace(mark, text)
-out = VIZ / "dist/deck-shape.html"
-out.parent.mkdir(exist_ok=True)
-out.write_text(page, encoding="utf-8")
-print(out, len(page.encode()) // 1024, "KB")
+(VIZ / "dist").mkdir(exist_ok=True)
+(VIZ / "dist/deck-shape.html").write_text(page, encoding="utf-8")
+
+site = VIZ / "dist/cloud"
+site.mkdir(exist_ok=True)
+style = re.search(r"<style>\n(.*?)</style>", page, re.S)
+script = re.search(r"<script>\n(.*?)</script>", page, re.S)
+faces = "".join(
+    f'@font-face{{font-family:"{fam}";font-weight:{w};font-display:swap;src:url(/cloud/{f}) format("woff2")}}\n'
+    for fam, w, f in [("Alegreya", 600, "alegreya-latin-600-normal.woff2")]
+    + [("Alegreya Sans", w, f"alegreya-sans-latin-{w}-normal.woff2") for w in (400, 500, 700)])
+html = page.replace(style.group(0), '<link rel="stylesheet" href="/cloud/deck.css">')
+html = html.replace(script.group(0), '<script src="/cloud/deck.js"></script>')
+html = re.sub(r'<link rel="stylesheet" href="https://fonts[^>]*>\n', "", html)
+html = html.replace("</title>", '</title>\n<meta name="robots" content="noindex">', 1)
+assert "<style" not in html and "<script>" not in html and "fonts.googleapis" not in html
+(site / "index.html").write_text(html, encoding="utf-8")
+(site / "deck.css").write_text(faces + style.group(1), encoding="utf-8")
+(site / "deck.js").write_text(script.group(1), encoding="utf-8")
+for f in (VIZ / "src/fonts").iterdir():
+    shutil.copy(f, site / f.name)
+print("built", len(page.encode()) // 1024, "KB page and", site)
