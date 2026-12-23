@@ -440,7 +440,8 @@ async function relink(d) { if (!d || d.links) return d; // saved before lines ex
   try { [db, book] = await Promise.all([db || file('cards.json.gz', true), book || file('combos.json.gz', true)]); Object.assign(d, interactions(db, book, d.cards, d.combos, d.deck.commanders.map(c => c.name))); store.all = store.all.map(x => x.id === d.id ? d : x); } catch {} return d; }
 const load = async id => id === 'home' ? HOME : await relink(store.all.find(d => d.id === id)) || (DATA.meta.decks.some(d => d.slug === id) ? (await file(`decks/${id}.json`)).json() : null);
 // address: '#deck' or '#deck+deck laid over it'
-async function go(to) { const [id, top] = to.split('+'), d = await load(id); open(d || HOME, d ? id : 'home'); const o = top && top !== id && await load(top); if (o) await lay(o, top); }
+async function go(to) { const [id, top] = to.split('+'), [d, o] = await Promise.all([load(id), top && top !== id ? load(top).catch(() => null) : null]); // both first, so the link stays whole until they are here
+  open(d || HOME, d ? id : 'home'); if (o) await lay(o, top); }
 const now = () => location.hash.slice(1) || 'home', pips_ = c => `<span class="pips">${[...(c || 'C')].map(k => `<i class="p${k}"></i>`).join('')}</span>`;
 const entry = (id, name, colors, sub, num = '') => `<button class="pick" data-deck="${esc(id)}" aria-current="${!laying && id === base.id}"><b>${pips_(colors)}${esc(name)}</b><small>${esc(sub)}</small>${num ? `<span class="num">${num}</span>` : ''}</button>`;
 const wubrg = l => [...'WUBRG'].filter(k => l.some(c => (c.colors || c.cost || '').includes(k))).join('');
@@ -490,6 +491,6 @@ box.onclick = async e => { if (e.target === box) return box.close(); const b = e
   else if (d.del) { if (b.textContent === 'Remove') { b.textContent = 'Tap again to remove'; return; } store.all = store.all.filter(x => x.id !== d.del); if (base.id === d.del) open(HOME, 'home'); else if (over && over.id === d.del) open(base.d, base.id); menu(laying); }
   else if (d.deck) { b.disabled = true; const s = b.querySelector('small'); s.textContent = 'Loading'; try { const t = await load(d.deck); if (laying) await lay(t, d.deck); else open(t, d.deck); } catch { b.disabled = false; s.textContent = 'Could not load. Tap to try again.'; } } };
 addEventListener('hashchange', () => go(now()).catch(() => {}));
-const first = now(); open(HOME, 'home'); if (first !== 'home') go(first).catch(() => {});
+const first = now(); open(HOME, 'home'); if (first !== 'home') { history.replaceState(null, '', '#' + first); go(first).catch(() => {}); } // keep the link while it loads, so a reload still finds the deck
 }
 </script></body></html>
