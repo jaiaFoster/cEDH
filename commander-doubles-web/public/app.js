@@ -1026,17 +1026,18 @@ async function renderAdmin() {
     return renderRulingAdmin($("#admin-content"), api, notice);
   const el = $("#admin-content");
   if (adminTab === "cloud") {
-    const { entries } = await api("/api/admin/cloud-feedback");
+    const { entries, keyCreated } = await api("/api/admin/cloud-feedback");
     const wrong = entries.filter((x) => x.kind === "mulligan" && !x.detail.right).length;
     const list = (l) => esc((l || []).join(", "));
-    el.innerHTML = `<div class="panel"><h2>Deck shape feedback</h2><p>${entries.filter((x) => x.kind === "note").length} card notes. ${entries.filter((x) => x.kind === "mulligan").length} mulligan ratings, ${wrong} of them "wrong". Newest first, no names attached.</p><p><a class="text-link" href="/api/admin/cloud-feedback" download="deck-shape-feedback.json">Download all of it →</a></p></div><div class="panel spaced">${
+    el.innerHTML = `<div class="panel"><h2>Deck shape feedback</h2><p>${entries.filter((x) => x.kind === "note").length} card notes. ${entries.filter((x) => x.kind === "mulligan").length} mulligan ratings, ${wrong} of them "wrong". Newest first. "You" means it was written on a device where you opened this page, or you marked it.</p><p><a class="text-link" href="/api/admin/cloud-feedback" download="deck-shape-feedback.json">Download all of it →</a></p></div><div class="panel spaced"><h2>Read key</h2><p>Lets Claude read this list, and nothing else on the site. It cannot change anything.</p><p class="meta">${keyCreated ? `A key is active, made ${esc(dt(keyCreated))}. A new one replaces it.` : "No key yet."}</p><div id="cloud-key" aria-live="polite"></div><div class="actions">${action(keyCreated ? "Replace the key" : "Create a key", "cloud-key", !keyCreated)}${keyCreated ? action("Turn the key off", "cloud-key-off") : ""}</div></div><div class="panel spaced">${
       entries
         .slice(0, 300)
-        .map(({ kind, detail: d, created_at }) =>
-          kind === "note"
-            ? `<div class="history-item"><h3>${esc(d.card)}</h3><p>${esc(d.text || "Note removed")}</p><p class="meta">Listed as ${list(d.packages)}. ${esc(dt(created_at))}</p></div>`
-            : `<div class="history-item"><h3>${d.right ? "Right" : "Wrong"}: ${esc([d.guess.call, d.guess.plan && `turn ${d.guess.plan.turn} ${d.guess.plan.title}`].filter(Boolean).join(", ") || "no line")}</h3><p>${esc(d.why || "No reason given")}</p><p>Hand: ${list(d.hand)}${d.bottom?.length ? `. Bottomed: ${list(d.bottom)}` : ""}</p>${d.pod ? `<p>Pod: seat ${esc(d.pod.seat)}. ${(d.pod.decks || []).map((x, i) => `${i + 1} ${esc(x)}`).join("; ")}</p>` : ""}<p class="meta">${esc(d.deck)}, ${esc(d.step)}. ${esc(dt(created_at))}</p></div>`,
-        )
+        .map(({ id, from_owner, kind, detail: d, created_at }) => {
+          const by = `<p class="meta">By ${from_owner ? "you" : "a visitor"}</p><div class="actions">${action(from_owner ? "Not mine" : "This is mine", `cloud-mine:${id}:${!from_owner}`)}</div>`;
+          return kind === "note"
+            ? `<div class="history-item"><h3>${esc(d.card)}</h3><p>${esc(d.text || "Note removed")}</p><p class="meta">Listed as ${list(d.packages)}. ${esc(dt(created_at))}</p>${by}</div>`
+            : `<div class="history-item"><h3>${d.right ? "Right" : "Wrong"}: ${esc([d.guess.call, d.guess.plan && `turn ${d.guess.plan.turn} ${d.guess.plan.title}`].filter(Boolean).join(", ") || "no line")}</h3><p>${esc(d.why || "No reason given")}</p><p>Hand: ${list(d.hand)}${d.bottom?.length ? `. Bottomed: ${list(d.bottom)}` : ""}</p>${d.pod ? `<p>Pod: seat ${esc(d.pod.seat)}. ${(d.pod.decks || []).map((x, i) => `${i + 1} ${esc(x)}`).join("; ")}</p>` : ""}<p class="meta">${esc(d.deck)}, ${esc(d.step)}. ${esc(dt(created_at))}</p>${by}</div>`;
+        })
         .join("") || "<p>Nothing yet.</p>"
     }</div>`;
   }
@@ -1347,6 +1348,29 @@ document.addEventListener("click", async (ev) => {
       session = { admin: false };
       await admin();
       return;
+    }
+    if (a === "cloud-key") {
+      const { key } = await api("/api/admin/cloud-key", "POST", {});
+      await renderAdmin();
+      $("#cloud-key").innerHTML =
+        `<label for="cloud-key-text">Copy it now. It is shown only once.</label><input id="cloud-key-text" readonly value="${esc(key)}">${action("Copy the key", "cloud-key-copy", true)}`;
+      return;
+    }
+    if (a === "cloud-key-copy") {
+      $("#cloud-key-text").select();
+      await navigator.clipboard.writeText($("#cloud-key-text").value);
+      return notice("Key copied");
+    }
+    if (a === "cloud-key-off") {
+      await api("/api/admin/cloud-key", "DELETE", {});
+      return renderAdmin();
+    }
+    if (a.startsWith("cloud-mine:")) {
+      const [, id, mine] = a.split(":");
+      await api(`/api/admin/cloud-feedback/${id}/owner`, "PUT", {
+        mine: mine === "true",
+      });
+      return renderAdmin();
     }
     if (a === "admin-events") {
       adminTab = "events";
