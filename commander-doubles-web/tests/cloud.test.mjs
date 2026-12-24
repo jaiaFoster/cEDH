@@ -80,7 +80,31 @@ test("deck shape page is served at /cloud within the site's CSP", async () => {
     const cookie = login.headers.get("set-cookie").split(";")[0];
     const seen = await (await fetch(base + "/api/admin/cloud-feedback", { headers: { cookie } })).json();
     assert.deepEqual(seen.entries.map((e) => [e.id, e.detail]), [[rating.id, rating.detail], [note.id, note.detail]]);
-    assert.equal((await send({ ...note, id: randomUUID() }, { cookie, "X-CSRF-Token": (await login.json()).csrf })).status, 201);
+    const signed = { cookie, "X-CSRF-Token": (await login.json()).csrf, "Content-Type": "application/json" };
+    assert.equal((await send({ ...note, id: randomUUID() }, signed)).status, 201);
+    // The read key opens the feedback list and nothing else
+    const read = (key, path = "/api/cloud/feedback") => fetch(base + path, { headers: key ? { Authorization: "Bearer " + key } : {} });
+    assert.equal((await read()).status, 401);
+    assert.equal((await fetch(base + "/api/admin/cloud-key", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, 401);
+    const makeKey = async () => (await (await fetch(base + "/api/admin/cloud-key", { method: "POST", headers: signed, body: "{}" })).json()).key;
+    const old = await makeKey(), key = await makeKey();
+    assert.equal((await read(old)).status, 401, "a new key replaces the old one");
+    assert.equal((await read(key)).status, 200);
+    for (const path of ["/api/admin/cloud-feedback", "/api/admin/dashboard", "/api/admin/export"]) assert.equal((await read(key, path)).status, 401);
+    // Entries from the administrator's own device are marked, and nobody else can claim that
+    const list = await fetch(base + "/api/admin/cloud-feedback", { headers: { cookie } });
+    const device = list.headers.get("set-cookie").split(";")[0], mine = randomUUID(), fake = randomUUID();
+    await send({ ...note, id: mine }, { cookie: device });
+    await send({ ...note, id: fake, from_owner: true }, { cookie: "cd_cloud_owner=1" });
+    const who = async () => Object.fromEntries((await (await read(key)).json()).entries.map((e) => [e.id, e.from_owner]));
+    let by = await who();
+    assert.deepEqual([by[mine], by[fake], by[note.id]], [true, false, false]);
+    assert.equal((await fetch(base + `/api/admin/cloud-feedback/${note.id}/owner`, { method: "PUT", headers: { "Content-Type": "application/json", cookie: device }, body: '{"mine":true}' })).status, 401);
+    assert.equal((await fetch(base + `/api/admin/cloud-feedback/${note.id}/owner`, { method: "PUT", headers: signed, body: '{"mine":true}' })).status, 200);
+    by = await who();
+    assert.equal(by[note.id], true);
+    await fetch(base + "/api/admin/cloud-key", { method: "DELETE", headers: signed, body: "{}" });
+    assert.equal((await read(key)).status, 401);
     const home = await (await fetch(base + "/")).text();
     assert.match(home, /Commander Doubles/);
   } finally {

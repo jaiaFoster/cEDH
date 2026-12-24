@@ -71,6 +71,13 @@ export async function migrate() {
           "utf8",
         ),
       );
+    if (!(await c.query("SELECT 1 FROM migrations WHERE version=6")).rowCount)
+      await c.query(
+        fs.readFileSync(
+          new URL("./migrations/006_cloud_reader.sql", import.meta.url),
+          "utf8",
+        ),
+      );
     await seedRulings(c);
     await seedCompositions(c);
     if (!(await c.query("SELECT id FROM price_versions LIMIT 1")).rowCount) {
