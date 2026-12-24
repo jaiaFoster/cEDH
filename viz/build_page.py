@@ -31,6 +31,11 @@ data["deck"]["commanders"] = [{"name": n, "cost": facts[n][1], "colors": facts[n
 reps = json.loads((VIZ / "data/reps.json").read_text(encoding="utf-8"))
 data.update(json.loads((VIZ / "data/creature_factory_links.json").read_text(encoding="utf-8")))
 data["meta"] = {"retrieved": reps["retrieved"], "decks": [{k: d[k] for k in ("slug", "nick", "name", "colors", "share", "ppg")} for d in reps["decks"]]}
+data["pods"] = json.loads((VIZ / "data/pods.json").read_text(encoding="utf-8"))
+nick = {tuple(sorted(d["commanders"])): d["nick"] for d in reps["decks"] if d.get("nick")}
+for d in data["pods"]["decks"]:
+    if nick.get(tuple(d["cmd"])):
+        d["nick"] = nick[tuple(d["cmd"])]
 known = json.loads((VIZ / "data/card_notes.json").read_text(encoding="utf-8"))
 index = {c["name"].split(" // ")[0]: i for i, c in enumerate(data["cards"])}
 data["notes"] = known["notes"]

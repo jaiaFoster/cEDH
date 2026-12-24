@@ -76,6 +76,7 @@ label{display:block;margin:12px 0 4px;font-weight:700}.go{background:var(--accen
 .tray.over{border-color:var(--accent);background:#25403f}.tray p{margin:0;flex:1}.tray .pic{width:50px;flex:none}.tray .pic span{font-size:10px;padding:2px}
 .tray>button:last-child{text-decoration:underline;text-underline-offset:3px;padding:0 4px;flex:none}
 .ghost{position:fixed;left:0;top:0;z-index:9;pointer-events:none;width:92px;opacity:.92}.lift{opacity:.25}
+.pod{width:100%;display:flex;gap:4px;padding:4px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--soft);margin:0 0 10px;justify-content:center;align-items:center;font-weight:700}.pod span{flex:1 1 0;min-width:0;align-self:stretch;padding:3px 4px;border-radius:5px;font-weight:500;font-size:14px;line-height:1.15;overflow-wrap:anywhere}.pod i,.odds i{display:block;font-style:normal;color:var(--soft);font-size:13px}.pod .you{background:var(--accent);color:#1c2415;font-weight:700}.pod .you i{color:inherit}.foe{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.foe span{color:var(--soft);font-size:14px;text-align:right}.odds{list-style:none;display:flex;gap:4px;margin:4px 0;padding:0}.odds li{flex:1;padding:5px 8px;border-radius:6px;background:var(--bg);font-weight:700}.odds li::before{content:none}.odds .on{box-shadow:inset 0 0 0 2px var(--accent)}.seat [aria-pressed=true]{background:var(--accent);color:#1c2415;box-shadow:none}.check{display:flex;align-items:center;gap:10px;font-weight:500;min-height:44px}.check input{width:22px;height:22px;flex:none}
 .plan{margin:4px 0}.plan dt{font-weight:700;float:left;width:62px}.plan dd{margin:0 0 6px 62px}
 .short{height:96px!important}.link{padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--accent)}.said{white-space:pre-wrap;overflow-wrap:anywhere}.note .soft:empty{display:none}.guess{margin-top:18px;border-top:1px solid var(--line)}[data-rate][aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}.guess .verdict b{font-size:26px}
 .acts{display:flex;gap:8px;margin:10px 0}
@@ -148,7 +149,7 @@ const spinBy = (ax, ay) => { // rotate about the screen's own axes, so dragging 
 };
 const roll = t => { const [a, b, c] = R, m = Math.cos(t), n = Math.sin(t); R = [a.map((v, i) => m * v + n * b[i]), b.map((v, i) => m * v - n * a[i]), c]; dirty = true; };
 const project = q => { const [x, y, z] = R.map(r => r[0] * q[0] + r[1] * q[1] + r[2] * q[2]);
-  const k = 3.2 / (3.2 - z), s = Math.min(W * .56, H * .57) * zoom * fit; return {x: W / 2 + pan[0] + x * k * s, y: H / 2 + pan[1] - y * k * s, z, k}; };
+  const k0 = 3.2 / (3.2 - z), k = k0 + (1 - k0) * blast, s = Math.min(W * .56, H * .57) * zoom * fit; return {x: W / 2 + pan[0] + x * k * s, y: H / 2 + pan[1] - y * k * s, z, k}; };
 let mid = {}, links = [], mates = [], roads = [], key = new Set(), fit = 1, packs = [];
 let boom = false, blast = 0, go_ = 0; // exploded or not, and how far along: 0 is one sphere, 1 is a cloud per package
 const mix = (a, b) => a.map((v, k) => v + (b[k] - v) * blast);
@@ -158,10 +159,10 @@ function place() { for (const c of cards) c.xyz = blend(c, mix(c.home, c.apart))
 let zoomed = null, deep = 0;
 function ringOf(id) { const p = packs.find(p => p.id === id), rest = packs.filter(o => o !== p).sort((x, y) => Math.atan2(x.apart[1] - p.apart[1], x.apart[0] - p.apart[0]) - Math.atan2(y.apart[1] - p.apart[1], y.apart[0] - p.apart[0]));
   const big = Math.max(...rest.map(o => Math.max(o.ra, o.rb))), first = Math.atan2(rest[0].apart[1] - p.apart[1], rest[0].apart[0] - p.apart[0]), step = 2 * Math.PI / rest.length, out = new Map([[p, [[0, 0, 0], .54 / Math.max(p.ra, p.rb)]]]);
-  rest.forEach((o, i) => { const t = first + i * step; out.set(o, [[.92 * Math.cos(t), .92 * Math.sin(t), 0], Math.max(.07, .15 * Math.max(o.ra, o.rb) / big) / Math.max(o.ra, o.rb)]); }); return out; }
+  rest.forEach((o, i) => { const t = first + i * step; out.set(o, [[.92 * Math.cos(t), .92 * Math.sin(t), rest.length > 2 ? i % 2 ? .3 : -.3 : 0], Math.max(.07, .15 * Math.max(o.ra, o.rb) / big) / Math.max(o.ra, o.rb)]); }); return out; }
 function inspect(id) { if (zoomed === id) return; zoomed = id; spin = false; const run_ = ++go_, t0 = performance.now(), goal = id && ringOf(id), d0 = deep, z0 = zoom, p0 = pan, R0 = R.map(r => r.slice()), R1 = face();
   const moves = []; for (const p of packs) { const [at, k] = goal ? goal.get(p) : [p.apart, 1]; p.look = at; p.lookK = k; moves.push([p, p.xyz, at, p.k || 1, k]);
-    for (const i of p.m) { const c = cards[i], to = goal ? c.apart.map((v, q) => at[q] + (v - p.apart[q]) * k * (q === 2 ? .3 : 1)) : c.apart; c.look = to; moves.push([c, c.xyz, to]); } }
+    for (const i of p.m) { const c = cards[i], to = goal ? c.apart.map((v, q) => at[q] + (v - p.apart[q]) * k) : c.apart; c.look = to; moves.push([c, c.xyz, to]); } }
   const step = t => { if (run_ !== go_) return; const f = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 480)), e = f * f * (3 - 2 * f), go = (a, b) => a.map((v, q) => v + (b[q] - v) * e);
     for (const [o, a, b, k0, k1] of moves) { o.xyz = go(a, b); if (k1) o.k = k0 + (k1 - k0) * e; } deep = d0 + (+!!id - d0) * e; zoom = z0 + (1 - z0) * e; pan = go(p0, [0, 0]); if (f === 1) R = R1; else R = R0.map((r, q) => go(r, R1[q])); dirty = true; if (f < 1) requestAnimationFrame(step); }; step(t0); }
 function explode(on, now, then) { const d0 = deep, was = zoomed && packs.map(p => p.id).includes(zoomed); zoomed = null; const p0 = pan; boom = on; $('boom').textContent = on ? 'Sphere' : 'Explode'; $('boom').setAttribute('aria-pressed', on); spin = false; zoom = 1; const run_ = ++go_, a = blast, b = +on, t0 = performance.now(), R0 = R.map(r => r.slice()), R1 = face();
@@ -214,7 +215,7 @@ function draw() {
   if (over && blast < 1) globeOf();
   // Bands from package to package once exploded. Tutors reach so much that theirs are bands on the sphere too.
   if (sel < 0 && !hand.length && (!own_ || zoomed)) for (const o of roads) { const tut = o.kind === 'tutor', see = tut ? 1 : blast; if (zoomed ? !tut || o.x !== zoomed && o.y !== zoomed || zoomed === 'tutor' : !kinds[o.kind] || !see) continue; // inside a package, combos show card by card
-    const [p, q] = [o.x, o.y].map(id => ball(packs.find(p => p.id === id))), dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, two = o.a && o.b, wide = n => Math.min(tut ? 7 : 13, 1 + (tut ? .6 : 1.3) * n), a = wide(o.a), b = wide(o.b), pr = p.r * blast, qr = q.r * blast;
+    const [p, q] = [o.x, o.y].map(id => ball(packs.find(p => p.id === id))), dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, two = o.a && o.b, wide = n => Math.min(tut ? 7 : 13, 1 + (tut ? .6 : 1.3) * n), a = wide(o.a), b = wide(o.b), pr = p.r * blast, qr = q.r * blast; if (d <= pr + qr) continue; // one is passing in front of the other
     for (const [w, n, off] of [['a', o.a, two ? -b / 2 - .5 : 0], ['b', o.b, two ? a / 2 + .5 : 0]]) { if (!n) continue; g.strokeStyle = over ? SIDE[w] : LINE[o.kind][0]; g.setLineDash(tut ? [6, 5] : []); g.globalAlpha = see * (only === 'in:' + (w === 'a' ? 'b' : 'a') ? .05 : tut ? .75 : .5); g.lineWidth = w === 'a' ? a : b;
       g.beginPath(); g.moveTo(p.x + dx / d * pr - dy / d * off, p.y + dy / d * pr + dx / d * off); g.lineTo(q.x - dx / d * qr - dy / d * off, q.y - dy / d * qr + dx / d * off); g.stroke(); } }
   g.setLineDash([]); if (blast > 0) clouds();
@@ -223,6 +224,8 @@ function draw() {
     g.globalAlpha = show_ * (on ? (l.full ? .8 : l.kind === 'tutor' ? .6 : .42) * (focus ? 1 : blast > .5 ? 1 : deep) : .04); g.lineWidth = (l.full ? 1.6 : 1) + Math.min(2.2, Math.log2(Math.max(1, l.n)) * .5);
     g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }
   g.setLineDash([]);
+  const balls = blast > .5 ? packs.map(p => [p, ball(p)]) : [], own = new Map(balls.map(([p, q]) => [p.id, q])), behind = (id, x, y) => balls.some(([p, q]) => p.id !== id && q.z > own.get(id)?.z && Math.hypot(q.x - x, q.y - y) < q.r);
+  P.forEach((p, i) => p.hid = behind(cards[i].packages[0], p.x, p.y)); // spun so that a nearer cloud covers this card
   const base = (over ? 4.6 - blast : 5.2 - 1.2 * blast) * Math.min(1.5, Math.sqrt(zoom));
   for (const i of cards.map((_, i) => i).sort((a, b) => !!cards[a].lead - !!cards[b].lead || P[a].z - P[b].z)) {
     if (cards[i].copy !== undefined && !clouded() && !hand.includes(i)) continue;
@@ -230,6 +233,7 @@ function draw() {
     g.globalAlpha = on ? cards[i].lead ? 1 : Math.min(1, .72 + .35 * p.z) : .16;
     if (on) g.globalAlpha = Math.max(g.globalAlpha, focus ? 1 : .45);
     if (over && p.z < 0 && !cards[i].lead && !(focus && on)) g.globalAlpha *= .3 + .7 * blast; // the far side of the sphere stays faint
+    if (p.hid && !(focus && on)) g.globalAlpha *= .15;
     mark(cards[i].packages[0], p.x, p.y, r, tint(cards[i]));
     if (hand.includes(i) || i === sel) { g.globalAlpha = 1; g.strokeStyle = '#f0e2b6'; g.lineWidth = i === sel ? 2.5 : 1.5; g.beginPath(); g.arc(p.x, p.y, r * 1.9, 0, 7); g.stroke(); }
   }
@@ -247,16 +251,16 @@ function draw() {
     const font = i => i ? '700 15px "Alegreya Sans",sans-serif' : '600 16px Alegreya,Georgia,serif'; g.globalAlpha = 1;
     for (const p of packs.filter(p => blast > .5 || p.id !== 'lead').sort((x, y) => (y.id === zoomed) - (x.id === zoomed) || (blast > .5 ? Math.max(y.a, y.b) - Math.max(x.a, x.b) : ball(y).z - ball(x).z))) { if (blast < .5 && ball(p).z < .15) continue; // names only on the side facing you
       if (!zoomed && only && !only.startsWith('in:') && only !== p.id || zoomed && sel >= 0 && !p.m.some(lit)) continue;
-      const q = ball(p), bits = [[nameOf(pk[p.id]) + ' ', '#f0e2b6'], ...(p.id === 'lead' ? [] : over ? [[p.a + ' ', SIDE.a], [String(p.b), SIDE.b]] : [[String(p.a), '#eef3ee']])].map(([t, c], i) => { g.font = font(i); return [t, c, g.measureText(t).width, i]; });
+      const q = ball(p); if (behind(p.id, q.x, q.y)) continue; const bits = [[nameOf(pk[p.id]) + ' ', '#f0e2b6'], ...(p.id === 'lead' ? [] : over ? [[p.a + ' ', SIDE.a], [String(p.b), SIDE.b]] : [[String(p.a), '#eef3ee']])].map(([t, c], i) => { g.font = font(i); return [t, c, g.measureText(t).width, i]; });
       for (const [l, y, last] of blast < .5 ? [[bits, q.y]] : [[bits, q.y - q.r - 9], [bits, q.y + q.r + 10], [bits.slice(1), q.y - q.r - 9], [bits.slice(1), q.y + q.r + 10], [bits.slice(1), q.y, true]]) { if (!l.length) continue;
         const w = l.reduce((t, b) => t + b[2], 0); let x = Math.max(4, Math.min(W - 4 - w, q.x - w / 2)); const b = [x - 2, y - 8, x + w + 2, y + 8];
         if (!last && (b[1] < 0 || b[3] > H || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]))) continue; boxes.push(b);
         for (const [t, c, wide, i] of l) { g.font = font(i); g.strokeStyle = '#0f1f22'; g.lineWidth = 4; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); x += wide; } break; } } }
-  if (zoomed && sel < 0) cards.map((_, i) => i).filter(i => fits(i) && cards[i].copy === undefined).sort((x, y) => key.has(y) - key.has(x)).forEach(i => name(i, 500));
+  if (zoomed && sel < 0) cards.map((_, i) => i).filter(i => fits(i) && !P[i].hid && cards[i].copy === undefined).sort((x, y) => key.has(y) - key.has(x)).forEach(i => name(i, 500));
   if (sel < 0 && !hand.length) {
     if (!parts) for (const p of packages) if (mid[p.id] && (!only || only === p.id)) { const m = project(mid[p.id]);
       label(nameOf(p), m.x, m.y, 10, '600 17px Alegreya,Georgia,serif', '#f0e2b6'); }
-    if (!zoomed && only && !only.startsWith('in:') && (!parts || zoom > 1.3) || zoom > 1.7) cards.forEach((c, i) => c.copy === undefined && lit(i) && name(i, 500));
+    if (!zoomed && only && !only.startsWith('in:') && (!parts || zoom > 1.3) || zoom > 1.7) cards.forEach((c, i) => c.copy === undefined && !P[i].hid && lit(i) && name(i, 500));
   }
 }
 function size() { const d = Math.min(3, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); dirty = true; }
@@ -278,10 +282,10 @@ cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p
   const was = ptr.size === 2 && two(); ptr.set(e.pointerId, [e.clientX, e.clientY]);
   if (was) { const now = two(), d = now.t - was.t, b = cv.getBoundingClientRect(); // two fingers: pinch zooms, moving together moves the whole map, twisting turns it
     if (was.gap > 10) setZoom(zoom * now.gap / was.gap, was.x - b.left, was.y - b.top); shift(now.x - was.x, now.y - was.y); roll(Math.atan2(Math.sin(d), Math.cos(d))); }
-  else if (ptr.size === 1) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) boom || slip ? shift(dx, dy) : turn(dx, dy); } }); // exploded is flat, so one finger moves it; the sphere spins
+  else if (ptr.size === 1) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) slip ? shift(dx, dy) : turn(dx, dy); } }); // the same in every view: one finger spins, two move
 const up = e => { const had = ptr.delete(e.pointerId); if (!had || e.type !== 'pointerup' || moved > 6 || slip || ptr.size) return;
   const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, bd = zoomed ? 20 : boom ? 15 : 26;
-  P.forEach((p, i) => { if (zoomed && !lit(i) && !fits(i)) return; const d = Math.hypot(p.x - x, p.y - y) - p.z * 3 + (lit(i) ? 0 : 10); if (d < bd) { bd = d; best = i; } });
+  P.forEach((p, i) => { if (p.hid || zoomed && !lit(i) && !fits(i)) return; const d = Math.hypot(p.x - x, p.y - y) - p.z * 3 + (lit(i) ? 0 : 10); if (d < bd) { bd = d; best = i; } });
   const near = best >= 0 && !zoomed && !cards[best].lead; // from outside, a tap opens the cloud; once inside, it picks the card
   const hit = (best < 0 || near) && boom && !hand.length && packs.map(p => [p, ball(p)]).filter(([, q]) => Math.hypot(q.x - x, q.y - y) < q.r).sort((m, n) => n[1].z - m[1].z)[0];
   if (hit) return inside(hit[0].id); if ((over || boom) && best < 0 && only && sel < 0) { setOnly(null); return intro(); }
@@ -291,7 +295,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); spin = false; const b = 
 let from = 1; // Safari's own pinch events: used on a Mac trackpad, only silenced on a phone
 cv.addEventListener('gesturestart', e => { e.preventDefault(); from = zoom; });
 cv.addEventListener('gesturechange', e => { e.preventDefault(); if (!ptr.size) { spin = false; setZoom(from * e.scale); } });
-const face = () => over || boom ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : START.map(r => r.slice()); // exploded is flat on, where no cloud hides another
+const face = () => over || boom ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : START.map(r => r.slice()); // exploded starts flat on, where no cloud hides another
 $('boom').onclick = () => { if (sel >= 0) { sel = -1; hand.length ? showHand() : intro(); } explode(!boom); if (view === 'intro') intro(); };
 function drawKinds() { $('kinds').innerHTML = Object.entries(LINE).map(([k, [c, n]]) => `<button data-kind="${k}" aria-pressed="${kinds[k]}"><svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4H20" stroke="${over ? SIDE.ab : c}" stroke-width="2.5"${k === 'tutor' ? ' stroke-dasharray="4 4"' : ''}/></svg>${n}</button>`).join(''); }
 $('kinds').onclick = e => { const b = e.target.closest('button'); if (!b) return; kinds[b.dataset.kind] = !kinds[b.dataset.kind]; b.setAttribute('aria-pressed', kinds[b.dataset.kind]); dirty = true; };
@@ -375,18 +379,47 @@ ${over ? '' : '<h3>Closest on the map</h3><p class="soft">Played by the same lis
   : '<p class="soft">No strong partners. Its place on the map comes mostly from its package.</p>'}`); }
 function clearSel() { if (sel < 0) return; sel = -1; hand.length ? showHand() : intro(); }
 // One mulligan run. London mulligan with a free first one: always draw seven, then bottom down to size.
+// Who else is at the table. Decks and numbers come from data/pods.json, built from tournament results.
+const POD = DATA.pods, podKey = d => d.cmd.join('|'), podDeck = k => POD.decks.find(d => podKey(d) === k), first_ = n => n.split(',')[0];
+const podName = d => d.nick || (d.cmd.length > 1 ? d.cmd.map(n => n.split(/[ ,]/)[0]).join(' and ') : first_(d.cmd[0]));
+let pod = keep.get('pod', null); // {seat: 1 to 4, at: the other three in turn order ('' is unknown), fresh: a new one for every hand}
+if (pod && !([1, 2, 3, 4].includes(pod.seat) && Array.isArray(pod.at) && pod.at.length === 3)) pod = null; if (pod) pod.at = pod.at.map(k => podDeck(k) ? k : '');
+const setPod = p => { pod = p; keep.set('pod', p); };
+const drawPod = () => { let x = Math.random() * POD.decks.reduce((s, d) => s + d.n, 0); return podKey(POD.decks.find(d => (x -= d.n) < 0) || POD.decks[0]); }; // as often as tournaments seat them
+const randomPod = fresh => setPod({seat: 1 + Math.floor(Math.random() * 4), at: [0, 0, 0].map(drawPod), fresh});
+const seats = () => [1, 2, 3, 4].map(s => s === pod.seat ? {s, you: true} : {s, d: podDeck(pod.at[s < pod.seat ? s - 1 : s - 2])}), lucky = () => !!pod && pod.seat > 1;
+const podLine = () => `<button class="pod" data-act="pod" aria-label="${pod ? 'Change the pod' : ''}">${pod ? seats().map(x => `<span class="${x.you ? 'you' : ''}"><i>${x.s}</i>${x.you ? 'You' : x.d ? esc(podName(x.d)) : 'Unknown'}</span>`).join('') : 'Add a pod and seat'}</button>`;
+// Which cards in the hand a card like this makes worse
+const BODY = ['Birthing Pod', 'Chord of Calling', 'Eldritch Evolution', 'Neoform', 'Finale of Devastation', "Nature's Rhythm", "Green Sun's Zenith", 'Natural Order'];
+const HITS = {draw: (c, h) => c.packages[0] === 'cardeng' || h === 'Orcish Bowmasters' && c.dork, rock: c => c.type.includes('Artifact') && (c.rock || c.packages.includes('fast')), tutor: c => !!c.seek && !isLand(c), body: c => BODY.includes(short(c.name)), dork: c => c.dork, land: c => isLand(c) && !c.type.includes('Basic')};
+const BAD = {draw: 'Punishes', rock: 'Weakens', tutor: 'Weakens', body: 'Stops', dork: 'Stops', land: 'Weakens', zone: ''};
+function podText() { const foes = seats().filter(x => x.d), mine = POD.decks.find(d => podKey(d) === deck.commanders.map(c => short(c.name)).sort().join('|')), use = mine && Math.min(...mine.seats.map(s => s[0])) >= 300 ? mine : POD, odds = use.seats.map(([n, w]) => w / n);
+  const seen = {}; for (const {d} of foes) for (const [h, v] of Object.entries(d.hate)) (seen[h] ||= []).push(v);
+  const risk = Object.entries(seen).map(([h, l]) => ({h, p: 1 - l.reduce((a, v) => a * (1 - v), 1), hit: POD.hits[h] === 'zone' ? null : hand.filter(i => HITS[POD.hits[h]](cards[i], h))})).filter(r => r.p >= .25 && (!r.hit || r.hit.length)).sort((a, b) => b.p - a.p).slice(0, 5);
+  return `<section class="guess"><h3>The pod</h3>${foes.map(({s, d}) => `<div class="foe"><b>${s}. ${esc(podName(d))}</b><span>${Math.round(d.fast)} fast mana, ${Math.round(d.answer)} interaction</span></div>`).join('')}`
+    + (foes.length ? `<p class="soft">Cards in an average list. Across all decks it is ${Math.round(POD.fast)} and ${Math.round(POD.answer)}.</p>` : '')
+    + (risk.length ? `<h3>Could hurt this hand</h3>${risk.map(({h, p, hit}) => `<p><b>${esc(h)}</b>, ${p > .99 ? 'over 99%' : pct(p)} likely in the pod. ${hit ? `${BAD[POD.hits[h]]} ${names(hit)}.` : 'Keeps your commanders from being cast.'}</p>`).join('')}` : foes.length ? '<p>No common hate card in these decks hits this hand.</p>' : '')
+    + `<h3>Your seat</h3><ol class="odds">${odds.map((o, i) => `<li class="${i + 1 === pod.seat ? 'on' : ''}"><i>Seat ${i + 1}</i>${pct(o)}</li>`).join('')}</ol><p class="soft">How often ${use === mine ? `${esc(podName(mine))} decks win` : 'any deck wins'} from each seat, in ${use.seats.reduce((s, x) => s + x[0], 0).toLocaleString('en-US')} ${use === mine ? 'tournament games' : 'seats at tournament tables'}. About ${pct(POD.draws / POD.games)} of all games are draws.</p></section>`; }
+function podMenu() { const o = pod || {seat: 0, at: ['', '', ''], fresh: false}, total = POD.decks.reduce((s, d) => s + d.n, 0) / POD.covers, opts = k => `<option value="">Unknown deck</option>${POD.decks.map(d => `<option value="${esc(podKey(d))}"${podKey(d) === k ? ' selected' : ''}>${esc(podName(d))}, ${(d.n / total * 100).toFixed(1)}%</option>`).join('')}`;
+  $('list').innerHTML = `<div class="top"><h2>The pod</h2><button data-x>Done</button></div><div class="acts"><button data-pod="random">Random pod</button>${pod ? '<button data-pod="none">No pod</button>' : ''}</div>
+<h3>Your seat</h3><div class="acts seat">${[1, 2, 3, 4].map(s => `<button data-seat="${s}" aria-pressed="${s === o.seat}">${s}</button>`).join('')}</div>`
+    + (pod ? [1, 2, 3, 4].map(s => s === pod.seat ? `<p class="mine_"><b>Seat ${s}</b> You, with ${esc(deck.name)}</p>` : `<label for="s${s}">Seat ${s}</label><select id="s${s}" data-foe="${s < pod.seat ? s - 1 : s - 2}">${opts(pod.at[s < pod.seat ? s - 1 : s - 2])}</select>`).join('')
+      + `<label class="check"><input type="checkbox" id="fresh"${pod.fresh ? ' checked' : ''}> New random pod and seat with every new hand</label>` : '<p>Pick a seat to choose the decks yourself, or start with a random pod.</p>')
+    + `<p class="soft">The ${POD.decks.length} most played commanders, ${day(POD.from)} to ${day(POD.to)}. The percentage is how often each one sits at a tournament table, and random pods follow it. Data from <a href="https://topdeck.gg">TopDeck.gg</a>.</p>`;
+  if (!box.open) { $('list').scrollTop = 0; box.showModal(); } }
 const SIZES = [7, 7, 6, 5, 4, 3, 2, 1], stepName = i => ['1st 7', '2nd 7'][i] || String(SIZES[i]);
 let run = null; // {step, drawn, bottom: [], kept, plans: cache of planHand results}
 const need = () => 7 - SIZES[run.step], bottoming = () => run && hand.length && !run.kept && need() > 0;
 const names = l => l.map(i => esc(short(cards[i].name))).join(', ');
 function deal(step) { const d = own.map((_, i) => i); // always from your deck, never from the one laid over it
   for (let i = 0; i < 7; i++) { const j = i + Math.floor(Math.random() * (d.length - i)); [d[i], d[j]] = [d[j], d[i]]; }
+  if (!step && pod && pod.fresh) randomPod(true);
   run = {step, drawn: d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])), bottom: [], kept: false, plans: {}, said: {}};
   setOnly(null); $('draw').textContent = 'New hand'; showHand(); $('body').scrollTop = 0; }
 // Judge the cards you chose once the bottom is full; until then, the best cards to keep out of the seven.
-function plan() { const full = run.bottom.length === need(), l = full ? run.drawn.filter(i => !run.bottom.includes(i)) : run.drawn, key = l.join();
+function plan() { const full = run.bottom.length === need(), l = full ? run.drawn.filter(i => !run.bottom.includes(i)) : run.drawn, key = l.join() + lucky();
   if (run.plans[key]) return run.plans[key];
-  const mine = run; setTimeout(() => { const p = planHand(l.map(i => cards[i]), SIZES[mine.step], own, deck.commanders, ranked); p.tip = p.bottom.map(k => l[k]);
+  const mine = run; setTimeout(() => { const p = planHand(l.map(i => cards[i]), SIZES[mine.step], own, deck.commanders, ranked, lucky()); p.tip = p.bottom.map(k => l[k]);
     mine.plans[key] = p; if (run === mine && view === 'hand') showHand(); }, 30); }
 function planText(p) { const G = p.goal, size = SIZES[run.step];
   const why = !G ? `<p>${p.stuck.length ? `${p.stuck.map(esc).join(' and ')} cannot land by turn 3 with this mana.` : 'No engine or win here, and no tutor that lands one by turn 3.'}</p>` : `<h3>Gameplan</h3><dl class="plan">${p.turns.map(([t, l]) => `<dt>Turn ${t}</dt><dd>${esc(l.join('. ').replace(/(^|\. )([a-z])/g, (_, a, b) => a + b.toUpperCase()))}</dd>`).join('')}</dl>`
@@ -396,24 +429,24 @@ function planText(p) { const G = p.goal, size = SIZES[run.step];
 function showHand() { sel = -1; const {step, drawn, bottom, kept} = run, size = SIZES[step], left = need() - bottom.length, p = plan(), y = view === 'hand' ? $('body').scrollTop : 0;
   hand = drawn.filter(i => !bottom.includes(i)); const G = p && p.goal, drag = need() > 0 && !kept;
   const word = !p ? 'Thinking' : !ranked ? G ? 'Turn ' + G.turn : 'No line' : p.keep ? 'Keep' : 'Ship';
-  show('hand', `<ol class="steps" aria-label="Mulligans">${SIZES.slice(0, Math.max(5, step + 1)).map((_, i) => `<li class="${i === step ? 'on' : i < step ? 'off' : ''}"${i === step ? ' aria-current="step"' : ''}>${stepName(i)}</li>`).join('')}</ol>`
+  show('hand', `<ol class="steps" aria-label="Mulligans">${SIZES.slice(0, Math.max(5, step + 1)).map((_, i) => `<li class="${i === step ? 'on' : i < step ? 'off' : ''}"${i === step ? ' aria-current="step"' : ''}>${stepName(i)}</li>`).join('')}</ol>${podLine()}`
     + (kept ? `<div class="verdict"><b>Kept ${size}</b></div>` : `<div class="acts"><button data-act="keep"${left ? ' disabled' : ''}>${left ? `Bottom ${left} to keep` : 'Keep ' + size}</button>${size > 1 ? `<button data-act="mull">${step ? 'Mulligan to ' + SIZES[step + 1] : 'Free mulligan'}</button>` : ''}</div>`)
     + `<div class="${drag ? 'drag' : ''}"><div class="hand">${hand.map(i => pic(i, 'data-card')).join('')}</div></div>`
     + (kept && need() ? `<p>On the bottom: ${names(bottom)}.</p>` : '')
     + (drag ? `<div class="tray" id="tray">${bottom.map(i => pic(i, 'data-card')).join('')}<p>${left ? `Drag ${left}${bottom.length ? ' more' : ''} here to bottom` : 'Going to the bottom'}</p></div>` : '')
-    + `<section class="guess"><h3>The app's guess</h3><p class="soft">Often wrong. Tell it why and it can improve.</p><div class="verdict"><b>${word}</b><span>${!p ? '' : G ? `${ranked ? `Turn ${G.turn} ` : ''}${esc(G.title)}` : ranked ? 'No gameplan' : 'by turn 3'}</span></div>`
+    + (pod ? podText() : '') + `<section class="guess"><h3>The app's guess</h3><p class="soft">Often wrong. Tell it why and it can improve.${pod ? ' It does not weigh the pod yet, so say if that changes the call.' : ''}</p><div class="verdict"><b>${word}</b><span>${!p ? '' : G ? `${ranked ? `Turn ${G.turn} ` : ''}${esc(G.title)}` : ranked ? 'No gameplan' : 'by turn 3'}</span></div>`
     + (p ? planText(p) + (drag && left && p.tip.length ? `<p>It would bottom ${names(p.tip)}. <button class="link" data-act="auto">Do that</button></p>` : '') + `<div id="fb">${rating()}</div>` : '') + '</section>');
   $('body').scrollTop = y; }
 // What you think of the guess. It belongs to this exact hand, so moving a card starts a new one.
-const said = () => run.said[hand.join()] ||= {right: null, why: '', sent: ''};
+const said = () => run.said[hand.join() + JSON.stringify(pod && [pod.seat, pod.at])] ||= {right: null, why: '', sent: ''};
 function rating() { const f = said(); if (f.sent) return `<p role="status">${f.sent === 'busy' ? 'Saving' : TOLD[f.sent]}</p>`;
-  return `<div class="acts"><button data-rate="1" aria-pressed="${f.right === true}">It's right</button><button data-rate="0" aria-pressed="${f.right === false}">It's wrong</button></div>` + (f.right === null ? '' : `<label for="why">Why?</label><textarea id="why" class="short" maxlength="2000" placeholder="${f.right ? 'What makes this the right call' : 'What it missed, and what you would do'}">${esc(f.why)}</textarea><button class="go" data-send>Send</button><p class="soft">Saves the hand, the guess and your words. No name attached.</p>`); }
+  return `<div class="acts"><button data-rate="1" aria-pressed="${f.right === true}">It's right</button><button data-rate="0" aria-pressed="${f.right === false}">It's wrong</button></div>` + (f.right === null ? '' : `<label for="why">Why?</label><textarea id="why" class="short" maxlength="2000" placeholder="${f.right ? 'What makes this the right call' : 'What it missed, and what you would do'}">${esc(f.why)}</textarea><button class="go" data-send>Send</button><p class="soft">Saves the hand, the pod, the guess and your words. No name attached.</p>`); }
 async function sendRating() { const f = said(), p = plan(), at = run, G = p && p.goal, n = l => l.map(i => cards[i].name); if (f.sent || !p) return; f.sent = 'busy'; $('fb').innerHTML = rating();
-  const ok = await record('mulligan', {deck: deck.name, deckId: base.id.startsWith('mine-') ? 'import' : base.id, commanders: deck.commanders.map(c => c.name), step: stepName(at.step), hand: n(hand), bottom: n(at.bottom), stillToBottom: Math.max(0, need() - at.bottom.length), kept: at.kept,
+  const ok = await record('mulligan', {deck: deck.name, deckId: base.id.startsWith('mine-') ? 'import' : base.id, commanders: deck.commanders.map(c => c.name), step: stepName(at.step), hand: n(hand), bottom: n(at.bottom), stillToBottom: Math.max(0, need() - at.bottom.length), kept: at.kept, pod: pod && {seat: pod.seat, decks: seats().map(x => x.you ? 'You' : x.d ? x.d.cmd.join(' and ') : 'Unknown')},
     guess: {call: !ranked ? null : p.keep ? 'keep' : 'ship', grade: ranked ? p.grade : null, plan: G ? {turn: G.turn, title: G.title, turns: p.turns} : null, bottom: p.tip ? n(p.tip) : []}, right: f.right, why: f.why.trim()});
   f.sent = ok === 'no' ? '' : ok; if (run === at && view === 'hand') $('fb').innerHTML = rating(); }
 const move = (i, down) => { const b = run.bottom.filter(x => x !== i); if (down) b.push(i); run.bottom = b.slice(-need()); showHand(); };
-const ACT = {keep: () => { run.kept = true; showHand(); }, mull: () => deal(run.step + 1), auto: () => { const p = plan(); if (p) run.bottom = p.tip.slice(); showHand(); }};
+const ACT = {pod: podMenu, keep: () => { run.kept = true; showHand(); }, mull: () => deal(run.step + 1), auto: () => { const p = plan(); if (p) run.bottom = p.tip.slice(); showHand(); }};
 // Drag a card to the bottom tray and back. A plain tap still opens the card.
 let lift = null, dragged = false;
 $('body').addEventListener('pointerdown', e => { dragged = false; const el = e.target.closest('.drag [data-card], .tray [data-card]'); if (el && e.isPrimary && !e.button) lift = {el, i: +el.dataset.card, x: e.clientX, y: e.clientY, id: e.pointerId}; });
@@ -440,15 +473,17 @@ $('t-about').onclick = () => show('about', `<h2>How to read this map</h2>
 <p><b>Combos</b>, solid. Some combo of two or three cards on <a href="https://commanderspellbook.com">Commander Spellbook</a> uses both. Bright if this deck holds the whole combo, thicker if more combos use the pair.</p>
 <p><b>Tutors</b>, dashed, read from each tutor's rules text. Tutors reach so much that these are drawn as bands from package to package, thicker when more tutors reach it. Tap Tutors in the package list for lines to key cards, meaning part of a whole combo in this deck. Tap one tutor to see everything it can get, or any card to see which tutors find it. Tutors that get any card are not in the bands. Mana and sacrifice costs are ignored, and fetch lands, Demonic Consultation and Tainted Pact are left out.</p>
 <p>A missing line does not prove two cards ignore each other. Rituals paying for spells and combos of four or more cards are not drawn. Being played by the same lists is not a line either. That is what closeness shows on a single deck's sphere.</p>
-<h3>Explode</h3><p>Pulls the sphere apart into one cloud per package, sized by its number of cards. Tap Sphere to put it back together. Tap a cloud to look inside: it fills the middle, the others circle it, and tapping a card shows its lines to them. Drag moves everything.</p>
+<h3>Explode</h3><p>Pulls the sphere apart into one cloud per package, sized by its number of cards. Tap Sphere to put it back together. Tap a cloud to look inside: it fills the middle, the others circle it, and tapping a card shows its lines to them.</p>
+<h3>Moving around</h3><p>The same in every view. One finger spins the map. Two fingers move it, pinch to zoom, and twist to roll it. With a mouse, hold Shift to move it.</p>
 <h3>Overlay</h3><p>Lays a second deck over this one. The sphere holds both decks at once, with a patch per package. Explode it and each package becomes a cloud for each deck, in that deck's color. A cloud's area is its number of cards, so the bigger color puts more cards there. Every card counts once, in its main package. Dots are the cards: pale for shared, colored for one deck only. Tap a cloud to see what is in it. Draw 7 keeps drawing from ${esc(deck.name)}.</p>
 <h3>Gameplans</h3><p>Draw 7 plays out turns 1 to 3 with real colors, using only your hand and what its tutors can fetch. It finds the best engine or win you can land, then grades it on the deck owner's own table: how strong the engine is, and how early it lands. A turn-two Smothering Tithe is an S. A turn-three Rhystic Study is a C+.</p>
 <p>Keep or ship is only for Thrasios and Tymna decks, because the table was written for them. Other decks show their best line without a call.</p>
 <p>Keep at C or better on seven cards, D or better on six or five, anything on four. A plan loses a step if nothing backs it up, and several if it needs a land off the top.</p>
-<p>Tutors on top of your library cost a draw, and fetching would shuffle the card away. Not counted: opponents, seat, Gemstone Caverns starting in play, Chord of Calling, Sowing Mycospawn, and using Birthing Pod or Survival after they land.</p>
+<p>Tutors on top of your library cost a draw, and fetching would shuffle the card away. If you add a pod and sit in seat 2, 3 or 4, Gemstone Caverns can start in play. Not counted: opponents, Chord of Calling, Sowing Mycospawn, and using Birthing Pod or Survival after they land.</p>
 <p>Gleaming Splendor, The Queen of Dale, Lotho and The Cabbage Merchant are not in the owner's table yet, so their grades are placeholders.</p>
 <h3>What you write</h3><p>Card notes, and what you say about the app's guesses, are kept on this device and stored on this site so the app can improve. They carry no name. Only the site's owner can read them, and other visitors never see them.</p>
 <h3>Mulligans</h3><p>The first mulligan is free. After that you see seven and bottom down to six, five, four. Drag cards to the tray, or tap one and choose from its page.</p>
+<h3>Pods</h3><p>Add three opponents and a seat to any hand. Decks come from ${POD.games.toLocaleString('en-US')} four-player tournament games on <a href="https://topdeck.gg">TopDeck.gg</a>, ${day(POD.from)} to ${day(POD.to)}. Card counts are averages over each commander's lists, and the hate cards are ones at least a fifth of those lists play. The app's guess does not weigh any of this yet.</p>
 <h3>Packages</h3><p>Packages come from public sources, not hand picks: <a href="https://scryfall.com/docs/tagger-tags">Scryfall Tagger</a> community tags (${DATA.labels.scryfall_tags_updated}) say what each card does, and <a href="https://commanderspellbook.com">Commander Spellbook</a> lists the ${combos.length} combos this deck completes. Cards with no matching tag go to Toolbox.</p>
 <h3>Card notes</h3><p>Only for Creature Factory so far. Short notes on what each card does, written from public primers and cEDH articles, with sources linked. They are opinions, and people disagree.</p>
 <p class="soft">Card images from <a href="https://scryfall.com">Scryfall</a>, © Wizards of the Coast. Unofficial fan content. Not affiliated with Wizards of the Coast or any site above.</p>`);
@@ -477,6 +512,8 @@ $('grip').onclick = () => slide(document.body.classList.contains('down') ? '' : 
 /* ---- choosing a deck ---- */
 const HOME = {deck: {...DATA.deck, home: true}, tournaments: DATA.tournaments, combos: DATA.combos, links: DATA.links, seek: DATA.seek, cards: DATA.cards, notes: DATA.notes, lines: DATA.lines};
 const box = $('decks'), store = {get all() { try { return JSON.parse(localStorage.getItem('decks')) || []; } catch { return []; } }, set all(v) { localStorage.setItem('decks', JSON.stringify(v)); }};
+box.addEventListener('close', () => { if (run && hand.length && view === 'hand') showHand(); });
+box.addEventListener('change', e => { const t = e.target; if (t.dataset.foe) { const at = pod.at.slice(); at[+t.dataset.foe] = t.value; setPod({...pod, at}); } else if (t.id === 'fresh') setPod({...pod, fresh: t.checked}); });
 const lead = d => d.commanders.map(c => d.commanders.length > 1 ? c.name.split(/[ ,]/)[0] : short(c.name)).join(' and ');
 let base = null; // {d, id} of the deck underneath
 const address = () => history.replaceState(null, '', base.id === 'home' && !over ? location.pathname : '#' + base.id + (over ? '+' + over.id : ''));
@@ -569,6 +606,7 @@ async function build(btn) { const cmd = [...new Set([$('c1').value, $('c2').valu
     if (laying) await lay(saved, saved.id); else open(saved, kept ? saved.id : 'home'); if (!kept) $('sub').textContent += ', not saved because storage is full';
   } catch (e) { btn.disabled = false; say('That did not work. Check your connection and try again.'); console.error(e); } }
 box.onclick = async e => { if (e.target === box) return box.close(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.pod) { d.pod === 'random' ? randomPod(!!pod?.fresh) : setPod(null); return podMenu(); } if (d.seat) { setPod({fresh: false, at: ['', '', ''], ...pod, seat: +d.seat}); return podMenu(); }
   if ('x' in d) box.close(); else if ('menu' in d) menu(laying); else if ('import' in d) importer(); else if ('again' in d) importer(read.text); else if ('read' in d) readList(b); else if ('build' in d) build(b);
   else if (d.del) { if (b.textContent === 'Remove') { b.textContent = 'Tap again to remove'; return; } store.all = store.all.filter(x => x.id !== d.del); if (base.id === d.del) open(HOME, 'home'); else if (over && over.id === d.del) open(base.d, base.id); menu(laying); }
   else if (d.deck) { b.disabled = true; const s = b.querySelector('small'); s.textContent = 'Loading'; try { const t = await load(d.deck); if (laying) await lay(t, d.deck); else open(t, d.deck); } catch { b.disabled = false; s.textContent = 'Could not load. Tap to try again.'; } } };

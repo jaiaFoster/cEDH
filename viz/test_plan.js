@@ -26,12 +26,17 @@ assert(r.bottom.length === 2 && r.bottom.every(i => i < 5)); // bottoms spare la
 r = R(7, 'keep T2 Smothering Tithe', ['Underground Sea', 'Windswept Heath', 'Vampiric Tutor', 'Smothering Tithe', ...F]);
 assert(r.turns[0][1][0] === 'Underground Sea' && r.turns[1][1][0].startsWith('Windswept Heath'));
 
+// Going second or later, Gemstone Caverns may start in play for an exiled card
+const CAVE = ['Gemstone Caverns', 'Tropical Island', 'Faerie Mastermind', 'Silence', ...F], hand_ = CAVE.map(n => deck.find(c => c.name === n));
+R(7, 'keep T2 Faerie Mastermind', CAVE); r = planHand(hand_, 7, deck, commanders, true, true);
+assert.strictEqual(r.goal.turn, 1); assert(r.turns[0][1][0].startsWith('Gemstone Caverns starts in play, exiling ')); assert.strictEqual(planHand(hand_, 6, deck, commanders, true, true).bottom.length, 1);
+
 let s = 42; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
-const N = 500, kept = {7: 0, 6: 0, 5: 0}, ms = [];
+const N = 500, kept = {7: 0, 6: 0, 5: 0}, ms = [], cave = [];
 for (let i = 0; i < N; i++) {
   const d = deck.slice(); for (let j = 0; j < 7; j++) { const k = j + Math.floor(rnd() * (98 - j)); [d[j], d[k]] = [d[k], d[j]]; }
-  for (const size in kept) { const t = performance.now(), p = planHand(d.slice(0, 7), +size, deck, commanders); ms.push(performance.now() - t);
+  for (const size in kept) { const t = performance.now(), p = planHand(d.slice(0, 7), +size, deck, commanders); ms.push(performance.now() - t); if (i % 5 === 0 && d.slice(0, 7).some(c => c.name === 'Gemstone Caverns')) { const t = performance.now(); planHand(d.slice(0, 7), +size, deck, commanders, true, true); cave.push(performance.now() - t); }
     kept[size] += p.keep; assert.strictEqual(p.bottom.length, 7 - size); }
 }
 ms.sort((a, b) => a - b);
-console.log('ok; keep rate', Object.entries(kept).reverse().map(([k, v]) => `${k}: ${(v / N).toFixed(2)}`).join(', '), `median ${ms[ms.length >> 1].toFixed(1)}ms, slowest ${ms.at(-1).toFixed(0)}ms`);
+console.log('ok; keep rate', Object.entries(kept).reverse().map(([k, v]) => `${k}: ${(v / N).toFixed(2)}`).join(', '), `median ${ms[ms.length >> 1].toFixed(1)}ms, slowest ${ms.at(-1).toFixed(0)}ms, with Caverns ${Math.max(...cave).toFixed(0)}ms over ${cave.length}`);

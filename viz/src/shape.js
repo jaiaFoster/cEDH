@@ -119,7 +119,8 @@ function overlayDeck(a, b) {
     for (const p of packs) for (const q of packs) { if (p === q) continue; const x = p.xyz[0] - q.xyz[0], y = p.xyz[1] - q.xyz[1], d = Math.hypot(x, y) || 1e-9, push = (R(p) + R(q) + gap - d) / 2;
       if (push > 0) { p.xyz[0] += x / d * push; p.xyz[1] += y / d * push; q.xyz[0] -= x / d * push; q.xyz[1] -= y / d * push; } } }
   const box = [0, 1].map(k => [Math.min(...packs.map(p => p.xyz[k] - R(p))), Math.max(...packs.map(p => p.xyz[k] + R(p) + (k ? gap : 0)))]), size = 2 / Math.max(...box.map(([x, y]) => y - x));
-  for (const p of packs) { for (const k of [0, 1]) p.xyz[k] = (p.xyz[k] - (box[k][0] + box[k][1]) / 2) * size; p.ra = Math.sqrt(p.a) * size; p.rb = Math.sqrt(p.b) * size;
+  for (const p of packs) { for (const k of [0, 1]) p.xyz[k] = (p.xyz[k] - (box[k][0] + box[k][1]) / 2) * size; p.ra = Math.sqrt(p.a) * size; p.rb = Math.sqrt(p.b) * size; }
+  depths(packs); for (const p of packs) {
     // shared cards in the middle, then each deck's own cards out to the edge of its own cloud
     const core = Math.min(p.ra, p.rb) * Math.sqrt(p.m.filter(i => cards[i].in === 'ab').length / p.m.length), seen = {ab: 0, a: 0, b: 0}, many = {ab: 0, a: 0, b: 0}; for (const i of p.m) many[cards[i].in]++;
     p.m.sort((x, y) => cards[y].in.length - cards[x].in.length).forEach((i, n) => { const who = cards[i].in, f = (seen[who]++ + .5) / many[who], [lo, hi] = who === 'ab' ? [0, core] : [core, (who === 'a' ? p.ra : p.rb)], end = hi * .9;
@@ -133,6 +134,15 @@ function overlayDeck(a, b) {
     for (const [k, [, l]] of Object.entries(d.seek || {})) { const from = k[0] === 'c' ? seat.get(boss[w][k[1]]) : go(+k); cards[from].seek ||= d.seek[k][0]; if (l === 'any') cards[from].any = true; else for (const x of l) line('tutor', from, go(x), {n: 1}); } };
   add('a', a, i => i); add('b', b, i => to[i]);
   return {cards, packs, links: [...lines.values()], combos: [...a.combos, ...b.combos.filter(v => !a.combos.some(w => w.id === v.id)).map(v => ({...v, cards: v.cards.map(i => to[i]), over: true}))]};
+}
+
+// Depth for the exploded clouds. Seen flat on it changes nothing; it keeps them apart, and on the screen, when the map is spun.
+const TURNS = [[1, 0, 0, 0, 1], [0, 1, 0, 0, 1], [.7, 0, 0, 1, .7], [.7, 0, 0, 1, -.7], [0, .7, 1, 0, .7], [0, .7, 1, 0, -.7]]; // side, top and the diagonals between
+function depths(packs) {
+  const r = p => Math.max(p.ra, p.rb), rest = packs.filter(p => p.id !== 'lead'); for (const p of packs) p.xyz[2] = 0;
+  const cost = (p, z) => packs.reduce((s, q) => { if (q === p) return s; const x = p.xyz[0] - q.xyz[0], y = p.xyz[1] - q.xyz[1], d = z - q.xyz[2];
+    return s + TURNS.reduce((t, [a, b, c, e, f]) => t + Math.max(0, r(p) + r(q) - Math.hypot(f === 1 ? a ? d : x : c ? x : a * x + f * d, f === 1 ? a ? y : d : c ? b * y + f * d : y)), 0); }, .02 * Math.abs(z));
+  for (let round = 0; round < 6; round++) for (const p of rest) { const top = Math.sqrt(Math.max(0, (1.1 - r(p)) ** 2 - Math.max(p.xyz[0] ** 2, p.xyz[1] ** 2))); p.xyz[2] = [0, .25, -.25, .5, -.5, .75, -.75, 1, -1].map(k => k * top).reduce((m, z) => cost(p, z) < cost(p, m) - 1e-9 ? z : m, p.xyz[2]); }
 }
 
 // One true sphere for both decks: evenly spaced places, and each package holds a patch as big as its number of cards.

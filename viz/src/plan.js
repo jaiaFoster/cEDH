@@ -78,7 +78,7 @@ const TOP_TUTORS = {'Vampiric Tutor': 'B', 'Imperial Seal': 'B', 'Enlightened Tu
 const LIMIT = {'Enlightened Tutor': /Artifact|Enchantment/, 'Worldly Tutor': /Creature/, 'Mystical Tutor': /Instant|Sorcery/};
 const HAND_TUTORS = {'Demonic Tutor': '1B', 'Grim Tutor': '1BB'};
 const ORACLE = "Thassa's Oracle", EMPTY = {'Demonic Consultation': 'B', 'Tainted Pact': '1B'};
-const SAC = ['Eldritch Evolution', 'Neoform'];
+const LUCK = 'Gemstone Caverns', SAC = ['Eldritch Evolution', 'Neoform'];
 const short_ = n => n.split(' // ')[0].replace(/ #\d+$/, '').replace(/^The /, '');
 const BIT = {W: W_, U: U_, B: B_, R: R_, G: G_};
 
@@ -101,7 +101,7 @@ function pay(pool, cost, legendary) {
 }
 
 // hand: card names. x: from prepare(). extraLand: assume an any-color land is drawn for that turn.
-function search(hand, x, {maxUsed = 7, extraLand = 0} = {}) {
+function search(hand, x, {maxUsed = 7, extraLand = 0, lucky = false} = {}) { // lucky: not going first, so Gemstone Caverns may start in play
   const start = new Set(hand), found = [], seen = new Set();
   const inDeck = n => x.deck.has(n), info = n => x.byName.get(n), CREATURE_MV = x.mv, E = x.engines;
   const without = (h, ...ns) => h.filter(c => !ns.includes(c));
@@ -188,7 +188,7 @@ function search(hand, x, {maxUsed = 7, extraLand = 0} = {}) {
         if (has('Crop Rotation')) for (const l of s.board) if (s.isLandOnBoard(l)) each('G', p => {
           for (const t of ['Ancient Tomb', 'City of Traitors', "Gaea's Cradle"].filter(fresh)) {
             const units = t === "Gaea's Cradle" ? creatures.map(() => G_) : [0, 0];
-            if (units.length > 1) go({hand: without(s.hand, 'Crop Rotation'), board: [...without(s.board, l), t], pool: add(p, ...units), tutors: T}, `Crop Rotation, sacrificing ${short_(l)}, for ${short_(t)}`); } });
+            if (units.length > 1) go({hand: without(s.hand, 'Crop Rotation'), board: [...without(s.board, l), t], pool: add(p, ...units), tutors: T}, `Crop Rotation, sacrificing ${short_(l.split(':')[0])}, for ${short_(t)}`); } });
         // creatures straight onto the battlefield
         const fetchBody = (card, cost, ok, gone, how) => each(cost, p => { for (const [t, mv] of Object.entries(GOAL_CREATURES)) if (ok(mv) && fresh(t)) {
           const n = {...s, hand: without(s.hand, card), board: gone ? without(s.board, gone) : s.board, tutors: T}, line = say(`${card}${how} for ${short_(t)}`);
@@ -227,7 +227,7 @@ function search(hand, x, {maxUsed = 7, extraLand = 0} = {}) {
         else if (name === 'Sol Ring') u = [0, 0]; else if (name === 'Mana Vault' || name === 'Grim Monolith') u = [0, 0, 0]; else if (x.rocks[name]) u = [x.rocks[name][1]];
         else if (name === 'Chrome Mox') u = [+m]; else if (name === 'Mox Diamond') u = [ANY];
         else if (name === 'Mox Amber') { const a = s.board.reduce((q, l) => q | (x.legends[l] || 0), 0); u = a ? [a] : null; }
-        else { pool.push(...(name === "Gaea's Cradle" ? creatures.map(() => G_) : x.land[name] || [ANY])); continue; }
+        else { pool.push(...(m === 'luck' ? [ANY] : name === "Gaea's Cradle" ? creatures.map(() => G_) : x.land[name] || [ANY])); continue; }
         if (!u) continue;
         const taps = name === 'Devoted Druid' ? 2 : 1;
         pool.push(...u); for (let i = 0; i < taps; i++) { if (kin) pool.push(u[0]); if (creature && cub) pool.push(G_); }
@@ -241,10 +241,12 @@ function search(hand, x, {maxUsed = 7, extraLand = 0} = {}) {
       if (!s.top) for (const n of ['Vampiric Tutor', 'Enlightened Tutor', 'Worldly Tutor', 'Mystical Tutor']) topTutor(next, n, 'in upkeep, ', true);
     }
   }
-  step({hand: hand.slice(), board: [], pool: [], turn: 1, played: false, tutors: 0, top: null, line: [],
-    land: n => info(n) ? isLand(info(n))   : false, isLandOnBoard: n => n === 'Any land' || (info(n) ? isLand(info(n)) : false),
+  const first = {hand: hand.slice(), board: [], pool: [], turn: 1, played: false, tutors: 0, top: null, line: [],
+    land: n => info(n) ? isLand(info(n)) : false, isLandOnBoard: n => n === 'Any land' || n === LUCK + ':luck' || (info(n) ? isLand(info(n)) : false),
     colors: n => { const c = info(n); if (!c || isLand(c) || c.type.includes('Artifact')) return 0;
-      return [...'WUBRG'].reduce((a, k) => a | (c.cost.split(' // ')[0].includes(k) ? BIT[k] : 0), 0); }});
+      return [...'WUBRG'].reduce((a, k) => a | (c.cost.split(' // ')[0].includes(k) ? BIT[k] : 0), 0); }};
+  step(first);
+  if (lucky && hand.includes(LUCK)) for (const c of hand) if (c !== LUCK) step({...first, hand: without(hand, LUCK, c), board: [LUCK + ':luck'], pool: [ANY], line: [[1, `${LUCK} starts in play, exiling ${short_(c)}`]]});
   return {found, steps, capped: steps > 60000};
 }
 
@@ -253,7 +255,7 @@ const landOdds = (lands, library, draws) => { let miss = 1; for (let i = 0; i < 
 
 // drawn: card objects (up to 7). size: how many you keep. all: every card object in the deck.
 // commanders and ranked matter only the first time a deck is seen.
-function planHand(drawn, size, all, commanders, ranked) {
+function planHand(drawn, size, all, commanders, ranked, lucky = false) {
   const x = prepare(all, commanders, ranked), {byName, mv: CREATURE_MV, engines: E} = x, names = drawn.map(c => c.name);
   const answer = n => byName.get(n)?.packages[0] === 'answer';
   const backup = l => l.filter(n => answer(n) || E[n] || (byName.get(n) && byName.get(n).packages.includes('tutor') && !isLand(byName.get(n))));
@@ -270,10 +272,10 @@ function planHand(drawn, size, all, commanders, ranked) {
     const d = best ? score.map((v, i) => v - best.score[i]).find(v => v) || 0 : -1;
     if (d < 0) best = {...f, odds, spare, score, grade: GRADES[g]};
   };
-  const r = search(names, x, {maxUsed: size}); r.found.forEach(f => consider(f));
+  const r = search(names, x, {maxUsed: size, lucky}); r.found.forEach(f => consider(f));
   if (drawn.some(isLand) && (!best || GRADES.indexOf(best.grade) > GRADES.indexOf('C'))) { // never bank on a first land
     const lands = all.filter(isLand).length - drawn.filter(isLand).length, library = all.length - drawn.length;
-    for (const t of [2, 3]) search(names, x, {maxUsed: size, extraLand: t}).found
+    for (const t of [2, 3]) search(names, x, {maxUsed: size, extraLand: t, lucky}).found
       .filter(f => f.line.some(l => l[1] === 'the land you draw')).forEach(f => consider(f, landOdds(lands, library, t - f.line.filter(l => Object.keys(TOP_TUTORS).some(n => l[1].includes(n + ' for'))).length)));
   }
   const cutoff = CUTOFF[size], grade = best ? best.grade : 'F';

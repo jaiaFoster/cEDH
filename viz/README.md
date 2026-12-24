@@ -20,6 +20,7 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `fetch_meta.py`, `data/meta.json` | The most played commanders on cedhstats and their top finishes |
 | `build_cards.py`, `data/reps.json` | Card table, combos and tournament lists the page loads; picks one real list per commander |
 | `src/shape.js` | Reads a pasted decklist and builds its map, in the browser or in `build_decks.js` |
+| `build_pods.py`, `data/pods.json` | Opponents for the mulligan pod: how often each commander sits down, average lists, wins by seat |
 | `build_decks.js` | Builds the maps of the meta decks |
 | `data/creature_factory_links.json` | The deck's lines, written by `build_decks.js` |
 | `test_plan.js`, `test_decks.js` | Checks for the planner, every deck and the list reader |
@@ -77,7 +78,7 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
     only when tapped, to key cards (part of a whole combo in the deck).
   Commander lines (cards a commander's lists favor) were tried and removed at the owner's request; commanders stay as crowns.
 - **Looking inside** (`inspect`): exploded, tapping a cloud puts it large in the middle with the others in a ring.
-- **Moving**: two fingers move, zoom and twist. One finger spins the sphere, or moves the map when exploded. Mouse: shift or right drag moves.
+- **Moving**: two fingers move, zoom and twist. One finger spins, in every view. The exploded view starts flat on; `depths()` gives the clouds depth, and it is drawn without perspective so cloud sizes stay honest. Mouse: shift or right drag moves.
 - **Feedback and notes** (`record`): card notes and ratings of the hand guess wait in the browser's `outbox` until
   `POST /api/cloud/feedback` on the site confirms them. The table is `cloud_feedback`; the admin reads it at `/api/admin/cloud-feedback`.
 - **Overlay** (`overlayDeck` in `src/shape.js`) compares two decks package by package. Each package has one cloud per
