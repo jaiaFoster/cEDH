@@ -21,6 +21,7 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `build_cards.py`, `data/reps.json` | Card table, combos and tournament lists the page loads; picks one real list per commander |
 | `src/shape.js` | Reads a pasted decklist and builds its map, in the browser or in `build_decks.js` |
 | `build_pods.py`, `data/pods.json` | Opponents for the mulligan pod: how often each commander sits down, average lists, wins by seat |
+| `read_feedback.py`, `FEEDBACK.md`, `data/feedback_log.json` | Reads new card notes and mulligan ratings, how to act on them, and which are done |
 | `build_decks.js` | Builds the maps of the meta decks |
 | `data/creature_factory_links.json` | The deck's lines, written by `build_decks.js` |
 | `test_plan.js`, `test_decks.js` | Checks for the planner, every deck and the list reader |
