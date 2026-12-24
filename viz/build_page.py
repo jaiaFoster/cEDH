@@ -1,0 +1,69 @@
+"""VIZ-001: build the page from src/ and the saved map. Standard library only.
+
+    python3 viz/build_page.py
+
+Writes dist/cloud/ for the live site at /cloud. Its security policy allows no inline script
+                         or style and no outside fonts, so those are separate files here.
+                         Copy to commander-doubles-web/public/cloud/ on commander-doubles-league.
+"""
+import gzip
+import json
+import re
+import shutil
+from pathlib import Path
+
+VIZ = Path(__file__).resolve().parent
+page = (VIZ / "src/index.html").read_text(encoding="utf-8")
+data = json.loads((VIZ / "data/creature_factory.json").read_text(encoding="utf-8"))
+images = json.loads((VIZ / "data/card_images.json").read_text(encoding="utf-8"))
+table = json.loads(gzip.decompress((VIZ / "dist/cloud/data/cards.json.gz").read_bytes()))["cards"]
+facts = {c[0]: c for c in table}
+for c in data["cards"]:
+    c["img"] = images[c["name"]]
+    extra = facts[c["name"]][5] if len(facts[c["name"]]) > 5 else {}
+    c.update({k: extra[x] for k, x in (("mana", "m"), ("tapped", "t"), ("dork", "d"), ("rock", "r")) if x in extra})
+def picture(key):  # same address as imageOf in src/shape.js
+    i = key.rstrip("+")
+    return [f"https://cards.scryfall.io/normal/{side}/{i[0]}/{i[1]}/{i}.jpg" for side in (("front", "back") if key.endswith("+") else ("front",))]
+
+
+data["deck"]["commanders"] = [{"name": n, "cost": facts[n][1], "colors": facts[n][5]["c"], "type": facts[n][2], "img": [images[n]] if isinstance(images.get(n), str) else images.get(n) or picture(facts[n][4])} for n in data["deck"]["commanders"]]
+reps = json.loads((VIZ / "data/reps.json").read_text(encoding="utf-8"))
+data.update(json.loads((VIZ / "data/creature_factory_links.json").read_text(encoding="utf-8")))
+data["meta"] = {"retrieved": reps["retrieved"], "decks": [{k: d[k] for k in ("slug", "nick", "name", "colors", "share", "ppg")} for d in reps["decks"]]}
+data["pods"] = json.loads((VIZ / "data/pods.json").read_text(encoding="utf-8"))
+nick = {tuple(sorted(d["commanders"])): d["nick"] for d in reps["decks"] if d.get("nick")}
+for d in data["pods"]["decks"]:
+    if nick.get(tuple(d["cmd"])):
+        d["nick"] = nick[tuple(d["cmd"])]
+known = json.loads((VIZ / "data/card_notes.json").read_text(encoding="utf-8"))
+index = {c["name"].split(" // ")[0]: i for i, c in enumerate(data["cards"])}
+data["notes"] = known["notes"]
+data["lines"] = [{**x, "cards": [index[n] for n in x["cards"]]} for x in known["extra_lines"]]
+data["sources"] = {k: {"by": "Deck owner's own testing"} if k == "own" else {"by": s["by"], "url": s["url"]}
+                   for k, s in known["sources"].items()}
+code = lambda f: (VIZ / "src" / f).read_text(encoding="utf-8").split("if (typeof module")[0]
+blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js"))):
+    assert page.count(mark) == 1, mark
+    page = page.replace(mark, text)
+
+site = VIZ / "dist/cloud"
+site.mkdir(parents=True, exist_ok=True)
+style = re.search(r"<style>\n(.*?)</style>", page, re.S)
+script = re.search(r"<script>\n(.*?)</script>", page, re.S)
+faces = "".join(
+    f'@font-face{{font-family:"{fam}";font-weight:{w};font-display:swap;src:url(/cloud/{f}) format("woff2")}}\n'
+    for fam, w, f in [("Alegreya", 600, "alegreya-latin-600-normal.woff2")]
+    + [("Alegreya Sans", w, f"alegreya-sans-latin-{w}-normal.woff2") for w in (400, 500, 700)])
+html = page.replace(style.group(0), '<link rel="stylesheet" href="/cloud/deck.css">')
+html = html.replace(script.group(0), '<script src="/cloud/deck.js"></script>')
+html = re.sub(r'<link rel="stylesheet" href="https://fonts[^>]*>\n', "", html)
+html = html.replace("</title>", '</title>\n<meta name="robots" content="noindex">', 1)
+assert "<style" not in html and "<script>" not in html and "fonts.googleapis" not in html
+(site / "index.html").write_text(html, encoding="utf-8")
+(site / "deck.css").write_text(faces + style.group(1), encoding="utf-8")
+(site / "deck.js").write_text(script.group(1), encoding="utf-8")
+for f in (VIZ / "src/fonts").iterdir():
+    shutil.copy(f, site / f.name)
+print("built", len(page.encode()) // 1024, "KB page and", site)

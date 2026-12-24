@@ -1,0 +1,110 @@
+# Deck Shape (VIZ-001 mockup)
+
+A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assignments/VIZ-001.md`.
+
+**Live:** https://cedh-production.up.railway.app/cloud
+
+| File | What it is |
+|---|---|
+| `packages.json` | Package list and the tag rules that assign cards to packages |
+| `fetch_labels.py` | Snapshots Scryfall Tagger tags and Commander Spellbook combos for the deck |
+| `data/label_sources.json` | That snapshot |
+| `build_layout.py` | Computes the 3D map from tournament lists (numpy, fixed seed) and saves it |
+| `data/creature_factory.json` | The saved map. No player names or ids |
+| `src/index.html`, `src/plan.js` | The page, and the planner that finds a hand's gameplan and tutor targets |
+| `data/card_notes.json` | What each card does here, with sources |
+| `fetch_images.py`, `data/card_images.json` | Scryfall image links for the deck's own printings; the page loads them from Scryfall |
+| `build_notes.py`, `CARD_NOTES.md` | Checks the notes and writes the readable version |
+| `read_text.py` | Works out jobs from rules text alone, as a second opinion on the packages |
+| `build_page.py` | Builds the page into `dist/cloud/` |
+| `fetch_meta.py`, `data/meta.json` | The most played commanders on cedhstats and their top finishes |
+| `build_cards.py`, `data/reps.json` | Card table, combos and tournament lists the page loads; picks one real list per commander |
+| `src/shape.js` | Reads a pasted decklist and builds its map, in the browser or in `build_decks.js` |
+| `build_pods.py`, `data/pods.json` | Opponents for the mulligan pod: how often each commander sits down, average lists, wins by seat |
+| `read_feedback.py`, `FEEDBACK.md`, `data/feedback_log.json` | Reads new card notes and mulligan ratings, how to act on them, and which are done |
+| `build_decks.js` | Builds the maps of the meta decks |
+| `data/creature_factory_links.json` | The deck's lines, written by `build_decks.js` |
+| `test_plan.js`, `test_decks.js` | Checks for the planner, every deck and the list reader |
+
+```
+python3 viz/fetch_labels.py    # only when the deck or its labels should refresh
+python3 viz/build_layout.py    # only when the map itself should change
+python3 viz/build_page.py      # after any page edit
+node viz/test_plan.js & node viz/test_decks.js
+
+# refresh the meta decks, about once a month
+python3 viz/fetch_meta.py 16                   # no pipe, takes about a minute
+python3 viz/build_cards.py <bulk data folder>  # the three files named at its top
+node viz/build_decks.js && python3 viz/build_page.py
+```
+
+## Updating the live page
+
+Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy `viz/dist/cloud/` to
+`commander-doubles-web/public/cloud/` on a branch from it, and merge a pull request into it.
+
+## Choices to review
+
+- **Labels are derived for all 98 cards** from [Scryfall Tagger](https://scryfall.com/docs/tagger-tags)
+  oracle tags, plus [Commander Spellbook](https://commanderspellbook.com) for combo pieces. They replace
+  the repo's older role file here. One exception: Spellseeker is also in Oracle, per the deckbuild008 audit.
+- **Lands are their own package**, with utility lands also listed under what they do.
+- Cards with no matching tag (Abhorrent Oculus) fall to Toolbox.
+- **Distance** is 75% played-together, 25% shared package. Pairs that only a few lists can speak to are
+  discounted, so staples are placed mostly by package. Three dimensions cannot hold every distance
+  (stress 0.25), so near and far are a guide.
+- **Lists:** Thrasios/Tymna lists from TopDeck.gg, filtered by the DECKBUILD-008 census rules, without
+  the owner's own lists, repeats of the same list by one player counted once.
+- **Gameplans** use only the opening hand and tutor targets. See "Gameplans and tutors" for the choices to review.
+- Emiel the Blessed is missing from `data/cards_cache/`; its cost and type (from Scryfall) sit in
+  `packages.json`.
+
+## Other decks
+
+- **Meta decks** are the 16 commanders with the most entries on [cedhstats](https://cedhstats.org) over six
+  months, in events of 16 or more players. Each is shown as one real list: of that commander's top finishes,
+  the one sharing the most cards with the others. No player names are stored.
+- **Imports** are pasted text only. The map is built on the visitor's device and kept in its local storage.
+  A commander with fewer than 40 stored lists uses a sample of the whole field.
+- **No keep or ship call** outside Thrasios and Tymna. Other decks have no engine ranking, so they show their
+  best line only. The strengths used to choose that line are placeholders.
+- **Sphere and explode:** every deck and overlay opens as one sphere. Explode moves the same cards into one cloud per
+  package, area by card count. A single deck's sphere is its co-play map; an overlay's is an
+  even sphere with one patch per package.
+- **Lines** (`interactions` in `src/shape.js`): a package is a card's job, a line means two cards work together. Two kinds, each with a switch:
+  - *Combos*, solid: some Commander Spellbook combo of two or three cards uses both. Bright if the deck holds the whole combo.
+  - *Tutors*, dashed: what each tutor can get, read from its rules text by `finds()` in `build_cards.py` and matched by `gets()`.
+    Mana and sacrifice costs are ignored. Fetch lands, Demonic Consultation and Tainted Pact are left out. Drawn as bands between
+    packages, because single lines were unreadable. Tapping one tutor shows everything it gets. Tutors that get any card have lines
+    only when tapped, to key cards (part of a whole combo in the deck).
+  Commander lines (cards a commander's lists favor) were tried and removed at the owner's request; commanders stay as crowns.
+- **Looking inside** (`inspect`): exploded, tapping a cloud puts it large in the middle with the others in a ring.
+- **Moving**: two fingers move, zoom and twist. One finger spins, in every view. The exploded view starts flat on; `depths()` gives the clouds depth, and it is drawn without perspective so cloud sizes stay honest. Mouse: shift or right drag moves.
+- **Feedback and notes** (`record`): card notes and ratings of the hand guess wait in the browser's `outbox` until
+  `POST /api/cloud/feedback` on the site confirms them. The table is `cloud_feedback`; the admin reads it at `/api/admin/cloud-feedback`.
+- **Overlay** (`overlayDeck` in `src/shape.js`) compares two decks package by package. Each package has one cloud per
+  deck, in the deck's color, sharing a center. Area is the number of cards; each card counts once, in its main package.
+  Packages keep about the same spot in every overlay. Address: `/cloud#home+kraum-tymna`. Draw 7 always draws from the
+  deck underneath.
+- `fallback` tags in `packages.json` label staples like Dark Ritual. They never change Creature Factory.
+
+## Gameplans and tutors
+
+`src/plan.js` plays out turns 1 to 3 with colored mana, using only the cards in hand and what tutors
+fetch, and keeps the best-graded engine or win. Strengths, expected turns, the grade table and the keep
+cutoffs are the owner's, copied from `results/solo_baseline/` (file names are at the top of `plan.js`).
+Owner's example: two lands, Vampiric Tutor and Smothering Tithe finds Mana Vault for a turn-two Tithe.
+Dark Ritual works too, but is not in deck version 23.
+
+My own choices, for the owner to review:
+
+- Gleaming Splendor, The Queen of Dale, Lotho and The Cabbage Merchant are rated B. They are not in the owner's table.
+- Abhorrent Oculus is rated A, expected turn 2. Oracle and Devoted Druid wins are rated S, expected turn 3.
+- A plan drops one step with no backup, and four to six if it needs a land off the top.
+
+Not modeled: opponents, seat, Gemstone Caverns starting in play, Chord of Calling, Sowing Mycospawn,
+what Birthing Pod and Survival of the Fittest find once in play.
+
+Not built yet: Moxfield links, engine rankings and card notes for other decks, winning-list overlay.
+
+Tournament data provided by [TopDeck.gg](https://topdeck.gg).
