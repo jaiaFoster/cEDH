@@ -16,6 +16,7 @@ const tables = [
   "registrations",
   "registration_versions",
   "audit_log",
+  "cloud_feedback",
 ];
 const out = await transaction(async (c) => {
   await c.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");

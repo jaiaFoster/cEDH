@@ -20,6 +20,7 @@ const tables = [
   "registrations",
   "registration_versions",
   "audit_log",
+  "cloud_feedback",
 ];
 await transaction(async (c) => {
   if (Number((await c.query("SELECT count(*) AS n FROM teams")).rows[0].n) > 0)

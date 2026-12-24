@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 if (!process.env.DATABASE_URL)
   throw Error("Real disposable PostgreSQL required");
 process.env.DATABASE_SCHEMA = "test_cloud_" + randomUUID().replaceAll("-", "");
+process.env.ADMIN_PASSWORD = "cloud test password";
 const { pool, q, migrate } = await import("../db.mjs");
 const { createApp } = await import("../app.mjs");
 test("deck shape page is served at /cloud within the site's CSP", async () => {
@@ -40,6 +41,46 @@ test("deck shape page is served at /cloud within the site's CSP", async () => {
       JSON.parse(gunzipSync(Buffer.from(await zip.arrayBuffer())));
     }
     assert.equal((await fetch(base + "/cloud/data/lists/_all.bin")).status, 200);
+    // Card notes and mulligan ratings
+    const send = (body, headers = {}) =>
+      fetch(base + "/api/cloud/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify(body),
+      });
+    const note = {
+      id: randomUUID(),
+      kind: "note",
+      detail: { card: "Tinder Wall", text: "Fast mana, not a dork", packages: ["Fast mana"], deck: "Creature Factory" },
+    };
+    assert.equal((await send(note)).status, 201);
+    assert.equal((await send(note)).status, 201, "a resend is harmless");
+    const rating = {
+      id: randomUUID(),
+      kind: "mulligan",
+      detail: { deck: "Creature Factory", commanders: ["Tymna the Weaver"], step: "1st 7", hand: ["Island"], bottom: [], guess: { call: "ship" }, right: false, why: "It missed the Tithe" },
+    };
+    assert.equal((await send(rating)).status, 201);
+    for (const bad of [
+      {},
+      { ...note, id: "1" },
+      { ...note, id: randomUUID(), kind: "constructor" },
+      { ...note, id: randomUUID(), detail: { ...note.detail, text: "x".repeat(2001) } },
+      { ...note, id: randomUUID(), detail: { ...note.detail, extra: "x".repeat(13000) } },
+      { ...rating, id: randomUUID(), detail: { ...rating.detail, right: null } },
+    ])
+      assert.equal((await send(bad)).status, 400);
+    assert.equal((await send({ ...note, id: randomUUID() }, { Origin: "https://example.com" })).status, 403);
+    assert.equal((await fetch(base + "/api/admin/cloud-feedback")).status, 401);
+    const login = await fetch(base + "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: process.env.ADMIN_PASSWORD }),
+    });
+    const cookie = login.headers.get("set-cookie").split(";")[0];
+    const seen = await (await fetch(base + "/api/admin/cloud-feedback", { headers: { cookie } })).json();
+    assert.deepEqual(seen.entries.map((e) => [e.id, e.detail]), [[rating.id, rating.detail], [note.id, note.detail]]);
+    assert.equal((await send({ ...note, id: randomUUID() }, { cookie, "X-CSRF-Token": (await login.json()).csrf })).status, 201);
     const home = await (await fetch(base + "/")).text();
     assert.match(home, /Commander Doubles/);
   } finally {

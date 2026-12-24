@@ -64,6 +64,13 @@ export async function migrate() {
           "utf8",
         ),
       );
+    if (!(await c.query("SELECT 1 FROM migrations WHERE version=5")).rowCount)
+      await c.query(
+        fs.readFileSync(
+          new URL("./migrations/005_cloud_feedback.sql", import.meta.url),
+          "utf8",
+        ),
+      );
     await seedRulings(c);
     await seedCompositions(c);
     if (!(await c.query("SELECT id FROM price_versions LIMIT 1")).rowCount) {
