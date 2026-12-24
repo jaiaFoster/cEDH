@@ -1035,7 +1035,7 @@ async function renderAdmin() {
         .map(({ kind, detail: d, created_at }) =>
           kind === "note"
             ? `<div class="history-item"><h3>${esc(d.card)}</h3><p>${esc(d.text || "Note removed")}</p><p class="meta">Listed as ${list(d.packages)}. ${esc(dt(created_at))}</p></div>`
-            : `<div class="history-item"><h3>${d.right ? "Right" : "Wrong"}: ${esc([d.guess.call, d.guess.plan && `turn ${d.guess.plan.turn} ${d.guess.plan.title}`].filter(Boolean).join(", ") || "no line")}</h3><p>${esc(d.why || "No reason given")}</p><p>Hand: ${list(d.hand)}${d.bottom?.length ? `. Bottomed: ${list(d.bottom)}` : ""}</p><p class="meta">${esc(d.deck)}, ${esc(d.step)}. ${esc(dt(created_at))}</p></div>`,
+            : `<div class="history-item"><h3>${d.right ? "Right" : "Wrong"}: ${esc([d.guess.call, d.guess.plan && `turn ${d.guess.plan.turn} ${d.guess.plan.title}`].filter(Boolean).join(", ") || "no line")}</h3><p>${esc(d.why || "No reason given")}</p><p>Hand: ${list(d.hand)}${d.bottom?.length ? `. Bottomed: ${list(d.bottom)}` : ""}</p>${d.pod ? `<p>Pod: seat ${esc(d.pod.seat)}. ${(d.pod.decks || []).map((x, i) => `${i + 1} ${esc(x)}`).join("; ")}</p>` : ""}<p class="meta">${esc(d.deck)}, ${esc(d.step)}. ${esc(dt(created_at))}</p></div>`,
         )
         .join("") || "<p>Nothing yet.</p>"
     }</div>`;
