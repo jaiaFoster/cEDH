@@ -13,9 +13,15 @@ const readLists = buf => { const a = new Uint16Array(buf), out = []; for (let i 
 const imageOf = id => { const k = id.replace('+', ''), u = f => `https://cards.scryfall.io/normal/${f}/${k[0]}/${k[1]}/${k}.jpg`; return id.endsWith('+') ? [u('front'), u('back')] : [u('front')]; };
 const cardOf = r => { const e = r[5] || {}; return {name: r[0], cost: r[1], type: r[2], mana: e.m, tapped: e.t, dork: e.d, rock: e.r, colors: e.c}; };
 
+// Combo pieces join that package too, then the first match in ORDER leads
+function settlePackages(cards, found) {
+  for (const v of found) for (const i of v.cards) if (!cards[i].packages.includes('combo') && !cards[i].packages.includes('oracle')) cards[i].packages.push('combo');
+  for (const c of cards) { const spell = !c.type.split(' // ')[0].includes('Land'), l = ORDER.filter(p => c.packages.includes(p));
+    c.packages = l.length ? spell && l[0] === 'land' && l.length > 1 ? [...l.slice(1), 'land'] : l : ['toolbox']; } }
+
 // main: [[card number or an unknown name, copies]]. cmd: card numbers of the commanders.
 // Yields now and then so a phone stays responsive; run it with `await`.
-async function shapeDeck(db, combos, sig, lists, main, cmd, pause = () => null) {
+async function shapeDeck(db, combos, lists, main, cmd, pause = () => null) {
   const n = main.length, at = new Map(main.map(([id], i) => [id, i])), zone = new Set(cmd);
   const cards = main.map(([id]) => typeof id === 'number' ? {...cardOf(db.cards[id]), packages: db.cards[id][3] ? db.cards[id][3].split(' ') : [], img: imageOf(db.cards[id][4])}
     : {name: id, cost: '', type: 'Not in the card data', packages: [], img: []});
@@ -26,9 +32,7 @@ async function shapeDeck(db, combos, sig, lists, main, cmd, pause = () => null) 
     for (let k = 0; k < ids.length && ok; k++) { if (at.has(all[k]) && ids[k] >= 0) mine++; else ok = zone.has(all[k]); }
     if (ok && mine) found.push({id, cards: all.filter(i => at.has(i)).map(i => at.get(i)), zone: all.filter(i => !at.has(i)).map(i => db.cards[i][0]), result: res.map(r => combos.results[r])});
   }
-  for (const v of found) for (const i of v.cards) if (!cards[i].packages.includes('combo') && !cards[i].packages.includes('oracle')) cards[i].packages.push('combo');
-  for (const c of cards) { const spell = !c.type.split(' // ')[0].includes('Land'), l = ORDER.filter(p => c.packages.includes(p));
-    c.packages = l.length ? spell && l[0] === 'land' && l.length > 1 ? [...l.slice(1), 'land'] : l : ['toolbox']; }
+  settlePackages(cards, found);
 
   // how often cards share a list
   const N = lists.length, cnt = new Float64Array(n), both = Array.from({length: n}, () => new Float64Array(n));
@@ -79,25 +83,21 @@ async function shapeDeck(db, combos, sig, lists, main, cmd, pause = () => null) 
   });
   // Extra copies of a basic: same spot on the map, but their own card when drawing hands
   main.forEach(([, copies], i) => { for (let k = 2; k <= copies; k++) cards.push({...cards[i], name: `${cards[i].name} #${k}`, copy: i}); });
-  return {cards, combos: found, ...interactions(db, combos, sig, cards, found, cmd.map(i => db.cards[i][0])), stress: +Math.sqrt(best.stress).toFixed(3), commanders: cmd.map(i => ({...cardOf(db.cards[i]), img: imageOf(db.cards[i][4])}))};
+  return {cards, combos: found, ...interactions(db, combos, cards, found, cmd.map(i => db.cards[i][0])), stress: +Math.sqrt(best.stress).toFixed(3), commanders: cmd.map(i => ({...cardOf(db.cards[i]), img: imageOf(db.cards[i][4])}))};
 }
 
-// The three kinds of line.
+// The two kinds of line.
 // links, two cards share a combo (Commander Spellbook): [card, card, known combos holding both, 1 if this deck has every piece of one].
-// lead, a commander wants the card: [which commander, card, known combos with it, % of its lists, % of other lists that could]. The strongest 12 each.
 // seek, a tutor gets the card: {tutor: [its own words, 'any' or card list]}. A commander that tutors is stored as c0 or c1.
-function interactions(db, book, sig, cards, found, commanders) {
-  const ids = numbers(db), of = n => ids.get(plain(n.split(' // ')[0])), at = new Map(), seen = new Map(), lead = [], seek = {}, key = (i, j) => Math.min(i, j) + '-' + Math.max(i, j);
-  cards.forEach((c, i) => { const id = of(c.name); if (c.copy === undefined && id !== undefined) at.set(id, i); }); const boss = commanders.map(of), with_ = commanders.map(() => new Map());
-  for (const [, l] of book.combos) { const all = [...new Set(l.map(i => i < 0 ? -i - 1 : i))], mine = all.filter(i => at.has(i)).map(i => at.get(i));
-    mine.forEach((i, k) => { for (const j of mine.slice(k + 1)) seen.set(key(i, j), (seen.get(key(i, j)) || 0) + 1); });
-    boss.forEach((b, k) => { if (all.includes(b)) for (const i of mine) with_[k].set(i, (with_[k].get(i) || 0) + 1); }); }
+function interactions(db, book, cards, found, commanders) {
+  const ids = numbers(db), of = n => ids.get(plain(n.split(' // ')[0])), at = new Map(), seen = new Map(), seek = {}, key = (i, j) => Math.min(i, j) + '-' + Math.max(i, j);
+  cards.forEach((c, i) => { const id = of(c.name); if (c.copy === undefined && id !== undefined) at.set(id, i); });
+  for (const [, l] of book.combos) { const mine = [...new Set(l.map(i => i < 0 ? -i - 1 : i))].filter(i => at.has(i)).map(i => at.get(i));
+    mine.forEach((i, k) => { for (const j of mine.slice(k + 1)) seen.set(key(i, j), (seen.get(key(i, j)) || 0) + 1); }); }
   const whole = new Set(); for (const v of found) v.cards.forEach((i, k) => { for (const j of v.cards.slice(k + 1)) if (i !== j) whole.add(key(i, j)); });
-  commanders.forEach((n, k) => { const own = new Map((sig[n.split(' // ')[0]] || []).filter(([id]) => at.has(id)).map(([id, p, q]) => [at.get(id), [p, q]]));
-    [...new Set([...with_[k].keys(), ...own.keys()])].map(i => [k, i, with_[k].get(i) || 0, ...(own.get(i) || [0, 0])]).sort((x, y) => (y[2] > 0) - (x[2] > 0) || y[3] - y[4] - x[3] + x[4]).slice(0, 12).forEach(l => lead.push(l)); });
   const look = (id, name, self) => { const f = id !== undefined && (db.cards[id][5] || {}).f; if (f) seek[name] = [f[0], f[1] === 1 ? 'any' : [...at].filter(([t, i]) => i !== self && gets(f[1], db.cards[t])).map(([, i]) => i)]; };
-  for (const [id, i] of at) look(id, i, i); boss.forEach((id, k) => look(id, 'c' + k, -1));
-  return {v: 2, links: [...new Set([...seen.keys(), ...whole])].map(k => [...k.split('-').map(Number), Math.max(seen.get(k) || 0, 1), +whole.has(k)]), lead, seek};
+  for (const [id, i] of at) look(id, i, i); commanders.map(of).forEach((id, k) => look(id, 'c' + k, -1));
+  return {v: 3, links: [...new Set([...seen.keys(), ...whole])].map(k => [...k.split('-').map(Number), Math.max(seen.get(k) || 0, 1), +whole.has(k)]), seek};
 }
 
 // Two decks compared package by package. Every package has one cloud per deck, sharing a center; a cloud's area is its number of
@@ -130,7 +130,6 @@ function overlayDeck(a, b) {
   // lines: a's, then b's; one that both decks have is drawn once
   const lines = new Map(), add = (w, d, go) => { const line = (kind, x, y, more) => { const swap = kind === 'combo' && x > y, k = kind + (swap ? y + '-' + x : x + '-' + y), old = lines.get(k); if (old) { if (old.in !== w) old.in = 'ab'; old.full ||= more.full; } else lines.set(k, {kind, i: swap ? y : x, j: swap ? x : y, ...more, in: w}); };
     for (const [x, y, n, full] of d.links || []) line('combo', go(x), go(y), {n, full});
-    for (const [k, x, n, p, q] of Array.isArray(d.lead) ? d.lead : []) line('lead', seat.get(boss[w][k]), go(x), {n, p, q});
     for (const [k, [, l]] of Object.entries(d.seek || {})) { const from = k[0] === 'c' ? seat.get(boss[w][k[1]]) : go(+k); cards[from].seek ||= d.seek[k][0]; if (l === 'any') cards[from].any = true; else for (const x of l) line('tutor', from, go(x), {n: 1}); } };
   add('a', a, i => i); add('b', b, i => to[i]);
   return {cards, packs, links: [...lines.values()], combos: [...a.combos, ...b.combos.filter(v => !a.combos.some(w => w.id === v.id)).map(v => ({...v, cards: v.cards.map(i => to[i]), over: true}))]};
@@ -186,4 +185,4 @@ function readDeckText(text, db) {
   return {main, commanders: named, guess, missing, legends: [...ids].filter(lead)};
 }
 const slugOf = names => names.map(n => n.split(' // ')[0]).sort().join(' ').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-if (typeof module !== 'undefined') module.exports = {gets, mvOf, interactions, readLists, shapeDeck, overlayDeck, readDeckText, slugOf, cardOf};
+if (typeof module !== 'undefined') module.exports = {settlePackages, gets, mvOf, interactions, readLists, shapeDeck, overlayDeck, readDeckText, slugOf, cardOf};

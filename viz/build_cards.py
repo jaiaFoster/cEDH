@@ -126,38 +126,6 @@ def finds(name, kind, mv, text):
     return best or [out[0][0], [a for o in out for a in o[1]]]
 
 
-def signatures(rows, cards, number):
-    """Cards a commander's decks play at least 2.5 times as often as other decks that could play them, and in at least half its lists."""
-    lists = list({(r["pid"], r["cmd"], frozenset(r["main"])): r for r in rows}.values())
-    who, holds, able = defaultdict(set), defaultdict(set), defaultdict(set)
-    for i, r in enumerate(lists):
-        for c in r["cmd"]:
-            who[c].add(i)
-        for n in r["main"]:
-            holds[n].add(i)
-        able["".join(sorted({k for c in r["cmd"] if c in cards for k in cards[c]["color_identity"]}))].add(i)
-    can, out = {}, {}
-    for c, mine in who.items():
-        if len(mine) < MIN_LISTS or c not in number:
-            continue
-        best = []
-        for n in {n for i in mine for n in lists[i]["main"]}:
-            if n not in cards or "Land" in cards[n]["type_line"].split(" // ")[0]:
-                continue
-            p = len(holds[n] & mine) / len(mine)
-            if p < .5:
-                continue
-            need = "".join(sorted(cards[n]["color_identity"]))
-            if need not in can:
-                can[need] = set().union(*(v for k, v in able.items() if set(need) <= set(k)))
-            rest = can[need] - mine
-            q = len(holds[n] & rest) / max(1, len(rest))
-            if p >= 2.5 * q:
-                best.append((q - p, number[n], round(p * 100), round(q * 100)))
-        out[c] = [list(b[1:]) for b in sorted(best)[:60]]
-    return out
-
-
 def main():
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
     tags_date = bulk(folder)
@@ -263,8 +231,6 @@ def main():
     (OUT / "lists/_all.bin").write_bytes(pack([every[int(i * step)] for i in range(SHARED)]))
     index["_all"] = [[], SHARED, min(r["date"] for r in every), max(r["date"] for r in every)]
     dump(OUT / "cards.json.gz", {"tags": tags_date, "lists": dict(sorted(index.items())), "cards": table})
-
-    dump(OUT / "signatures.json.gz", signatures(rows, cards, number))
 
     meta = json.loads((VIZ / "data/meta.json").read_text())
     find = {(r["tid"], r["pid"]): r for r in rows}

@@ -77,6 +77,7 @@ label{display:block;margin:12px 0 4px;font-weight:700}.go{background:var(--accen
 .tray>button:last-child{text-decoration:underline;text-underline-offset:3px;padding:0 4px;flex:none}
 .ghost{position:fixed;left:0;top:0;z-index:9;pointer-events:none;width:92px;opacity:.92}.lift{opacity:.25}
 .plan{margin:4px 0}.plan dt{font-weight:700;float:left;width:62px}.plan dd{margin:0 0 6px 62px}
+.short{height:96px!important}.link{padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--accent)}.said{white-space:pre-wrap;overflow-wrap:anywhere}.note .soft:empty{display:none}.guess{margin-top:18px;border-top:1px solid var(--line)}[data-rate][aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}.guess .verdict b{font-size:26px}
 .acts{display:flex;gap:8px;margin:10px 0}
 .acts button{flex:1;text-align:center;border-radius:8px;font-weight:700;padding:0 10px;box-shadow:inset 0 0 0 1px var(--soft)}
 .acts .main{background:var(--accent);color:#1c2415;box-shadow:none}.acts button:disabled{opacity:.45;cursor:default}
@@ -91,7 +92,7 @@ dialog::backdrop{background:#081214e6}
 ul{list-style:none;margin:8px 0;padding:0}li{padding:3px 0 3px 26px;position:relative}
 li::before{content:"✓";position:absolute;left:4px;font-weight:700}li.no::before{content:"✕"}
 li small{display:block;font-size:14px;color:var(--soft)}
-@media(max-width:859px){#grip+nav{padding-top:0}.over #panel{height:38%}.run #panel{height:70%}.run.low #panel{height:83%}.run .hand{grid-template-columns:repeat(5,minmax(0,1fr))}.run #legend,.run header p{display:none}.run #body{padding-top:8px}}
+@media(max-width:859px){#grip+nav{padding-top:0}.over #panel{height:38%}.run #panel{height:70%}.run.low #panel{height:83%}.run.low #boom{display:none}.run .hand{grid-template-columns:repeat(5,minmax(0,1fr))}.run #legend,.run header p{display:none}.run #body{padding-top:8px}}
 @media(min-width:860px){
  #grip{display:none}.down #panel,.tall #panel{height:auto!important}.down nav{display:flex}.down #body,.down footer{display:block}
  body{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 380px}
@@ -118,7 +119,7 @@ const short = n => n.split(' // ')[0].replace(/ #\d+$/, '');
 // One color AND one marker shape per package, so color is never the only cue.
 const LOOK = {land: ['#a9b5b3', 'dot'], fast: ['#d28e05', 'square'], manaeng: ['#0aac23', 'tri'], cardeng: ['#338ced', 'diamond'],
   tutor: ['#9887ef', 'ring'], answer: ['#eb6263', 'down'], combo: ['#e24d8b', 'star'], oracle: ['#00a888', 'plus'], toolbox: ['#e76624', 'hex'], lead: ['#8fd6e8', 'crown']};
-const LINE = {combo: ['#f0e2b6', 'Combos'], lead: ['#8fd6e8', 'Commander'], tutor: ['#9887ef', 'Tutors']}, kinds = {combo: true, lead: true, tutor: false}; // the three kinds of line, and which are showing
+const LINE = {combo: ['#f0e2b6', 'Combos'], tutor: ['#9887ef', 'Tutors']}, kinds = {combo: true, tutor: false}; // the two kinds of line, and which are showing
 const nameOf = p => p.id === 'oracle' && !(deck.home && (!over || over.deck.home)) ? 'Win conditions' : p.name;
 const pk = {...Object.fromEntries(packages.map(p => [p.id, p])), lead: {id: 'lead', name: 'Commander'}};
 const poly = (n, r, a = -90) => Array.from({length: n}, (_, i) => { const t = (a + i * 360 / n) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; });
@@ -136,7 +137,7 @@ let sel = -1, hand = [], only = null, view = '';
 /* ---- 3D map ---- */
 const cv = $('map'), g = cv.getContext('2d');
 const START = [[.94, 0, .34], [.1, .955, -.28], [-.325, .297, .898]];
-let R = START.map(r => r.slice()), zoom = 1, W = 0, H = 0, P = [], dirty = true;
+let R = START.map(r => r.slice()), zoom = 1, pan = [0, 0], W = 0, H = 0, P = [], dirty = true;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let spin = !calm;
 const spinBy = (ax, ay) => { // rotate about the screen's own axes, so dragging always follows the finger
@@ -147,16 +148,27 @@ const spinBy = (ax, ay) => { // rotate about the screen's own axes, so dragging 
 };
 const roll = t => { const [a, b, c] = R, m = Math.cos(t), n = Math.sin(t); R = [a.map((v, i) => m * v + n * b[i]), b.map((v, i) => m * v - n * a[i]), c]; dirty = true; };
 const project = q => { const [x, y, z] = R.map(r => r[0] * q[0] + r[1] * q[1] + r[2] * q[2]);
-  const k = 3.2 / (3.2 - z), s = Math.min(W * .56, H * .57) * zoom * fit; return {x: W / 2 + x * k * s, y: H / 2 - y * k * s, z, k}; };
+  const k = 3.2 / (3.2 - z), s = Math.min(W * .56, H * .57) * zoom * fit; return {x: W / 2 + pan[0] + x * k * s, y: H / 2 + pan[1] - y * k * s, z, k}; };
 let mid = {}, links = [], mates = [], roads = [], key = new Set(), fit = 1, packs = [];
 let boom = false, blast = 0, go_ = 0; // exploded or not, and how far along: 0 is one sphere, 1 is a cloud per package
 const mix = (a, b) => a.map((v, k) => v + (b[k] - v) * blast);
-function place() { for (const c of cards) c.xyz = mix(c.home, c.apart); for (const p of packs) p.xyz = mix(p.home, p.apart); fit = (over ? .77 : 1) * (1 - blast) + .8 * blast; dirty = true; }
-function explode(on, now) { boom = on; $('boom').textContent = on ? 'Sphere' : 'Explode'; $('boom').setAttribute('aria-pressed', on); spin = false; zoom = 1; const run_ = ++go_, a = blast, b = +on, t0 = performance.now(), R0 = R.map(r => r.slice()), R1 = face();
+const blend = (o, a) => deep && o.look ? a.map((v, k) => v + (o.look[k] - v) * deep) : a;
+function place() { for (const c of cards) c.xyz = blend(c, mix(c.home, c.apart)); for (const p of packs) { p.xyz = blend(p, mix(p.home, p.apart)); p.k = deep && p.lookK ? 1 + (p.lookK - 1) * deep : 1; } fit = (over ? .77 : 1) * (1 - blast) + .8 * blast; dirty = true; }
+// Looking inside: one package large in the middle, the others in a ring around it
+let zoomed = null, deep = 0;
+function ringOf(id) { const p = packs.find(p => p.id === id), rest = packs.filter(o => o !== p).sort((x, y) => Math.atan2(x.apart[1] - p.apart[1], x.apart[0] - p.apart[0]) - Math.atan2(y.apart[1] - p.apart[1], y.apart[0] - p.apart[0]));
+  const big = Math.max(...rest.map(o => Math.max(o.ra, o.rb))), first = Math.atan2(rest[0].apart[1] - p.apart[1], rest[0].apart[0] - p.apart[0]), step = 2 * Math.PI / rest.length, out = new Map([[p, [[0, 0, 0], .54 / Math.max(p.ra, p.rb)]]]);
+  rest.forEach((o, i) => { const t = first + i * step; out.set(o, [[.92 * Math.cos(t), .92 * Math.sin(t), 0], Math.max(.07, .15 * Math.max(o.ra, o.rb) / big) / Math.max(o.ra, o.rb)]); }); return out; }
+function inspect(id) { if (zoomed === id) return; zoomed = id; spin = false; const run_ = ++go_, t0 = performance.now(), goal = id && ringOf(id), d0 = deep, z0 = zoom, p0 = pan, R0 = R.map(r => r.slice()), R1 = face();
+  const moves = []; for (const p of packs) { const [at, k] = goal ? goal.get(p) : [p.apart, 1]; p.look = at; p.lookK = k; moves.push([p, p.xyz, at, p.k || 1, k]);
+    for (const i of p.m) { const c = cards[i], to = goal ? c.apart.map((v, q) => at[q] + (v - p.apart[q]) * k * (q === 2 ? .3 : 1)) : c.apart; c.look = to; moves.push([c, c.xyz, to]); } }
+  const step = t => { if (run_ !== go_) return; const f = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 480)), e = f * f * (3 - 2 * f), go = (a, b) => a.map((v, q) => v + (b[q] - v) * e);
+    for (const [o, a, b, k0, k1] of moves) { o.xyz = go(a, b); if (k1) o.k = k0 + (k1 - k0) * e; } deep = d0 + (+!!id - d0) * e; zoom = z0 + (1 - z0) * e; pan = go(p0, [0, 0]); if (f === 1) R = R1; else R = R0.map((r, q) => go(r, R1[q])); dirty = true; if (f < 1) requestAnimationFrame(step); }; step(t0); }
+function explode(on, now, then) { const d0 = deep, was = zoomed && packs.map(p => p.id).includes(zoomed); zoomed = null; const p0 = pan; boom = on; $('boom').textContent = on ? 'Sphere' : 'Explode'; $('boom').setAttribute('aria-pressed', on); spin = false; zoom = 1; const run_ = ++go_, a = blast, b = +on, t0 = performance.now(), R0 = R.map(r => r.slice()), R1 = face();
   document.body.classList.toggle('over', on || !!over);
-  const step = t => { if (run_ !== go_) return; const f = now || calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 650)), e = f * f * (3 - 2 * f); blast = a + (b - a) * e; const [x, y] = R0.map((r, i) => r.map((v, k) => v + (R1[i][k] - v) * e + (e < 1 ? 1e-3 * (k - i) : 0))); // turn to face you while moving
+  const step = t => { if (run_ !== go_) return; const f = now || calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 650)), e = f * f * (3 - 2 * f); blast = a + (b - a) * e; deep = was ? d0 * (1 - e) : 0; pan = p0.map(v => v * (1 - e)); const [x, y] = R0.map((r, i) => r.map((v, k) => v + (R1[i][k] - v) * e + (e < 1 ? 1e-3 * (k - i) : 0))); // turn to face you while moving
     const unit = v => { const m = Math.hypot(...v) || 1; return v.map(q => q / m); }, X = unit(x), d = X.reduce((s, v, k) => s + v * y[k], 0), Y = unit(y.map((v, k) => v - d * X[k])); R = [X, Y, [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]]];
-    place(); if (f < 1) requestAnimationFrame(step); else spin = !on && !calm && sel < 0 && !hand.length; }; step(t0); }
+    place(); if (f < 1) requestAnimationFrame(step); else { spin = !on && !calm && sel < 0 && !hand.length; then?.(); } }; step(t0); }
 function settle() { // whatever depends on the deck but not on the view
   mid = {}; if (over) return;
   for (const p of packages) { const m = cards.filter(c => c.packages[0] === p.id && c.copy === undefined); if (!m.length) continue; // name sits on the package's most central card, so it never floats in an empty gap
@@ -172,21 +184,22 @@ const WHO = {a: c => c.in !== 'b', b: c => c.in !== 'a', both: c => c.in === 'ab
 const fits = i => !only || (only.startsWith('in:') ? WHO[only.slice(3)](cards[i]) : over || boom ? cards[i].packages[0] === only : cards[i].packages.includes(only));
 // One cloud per package and deck. Area is the number of cards.
 const paint = (p, w) => over ? SIDE[w] : LOOK[p.id][0], clouded = () => over || blast > 0;
-const ball = p => { const q = project(p.xyz), s = Math.min(W * .56, H * .57) * zoom * fit * q.k; return {...q, ra: p.ra * s, rb: p.rb * s, r: Math.max(p.ra, p.rb) * s}; };
+const ball = p => { const q = project(p.xyz), s = Math.min(W * .56, H * .57) * zoom * fit * q.k; const k = s * (p.k || 1); return {...q, ra: p.ra * k, rb: p.rb * k, r: Math.max(p.ra, p.rb) * k}; };
 function globeOf() { const q = project([0, 0, 0]), r = Math.min(W * .56, H * .57) * zoom * fit * 1.09; g.beginPath(); g.arc(q.x, q.y, r, 0, 7); g.fillStyle = '#1d3539'; g.globalAlpha = (1 - blast) * .75; g.fill(); g.strokeStyle = '#a9bdbc'; g.globalAlpha = (1 - blast) * .5; g.lineWidth = 1.5; g.stroke(); g.save(); g.clip();
   const s = Math.min(W * .56, H * .57) * zoom * fit; for (const w of ['ab', 'a', 'b']) { g.beginPath(); // each deck's ground: one tint per color, so overlaps do not build up
     cards.forEach((c, i) => { const p = P[i]; if (c.in !== w || p.z < .05 || !lit(i)) return; const k = .15 * s * p.k * (.45 + .55 * p.z); g.moveTo(p.x + k, p.y); g.arc(p.x, p.y, k, 0, 7); });
     g.fillStyle = SIDE[w]; g.globalAlpha = (1 - blast) * (w === 'ab' ? .16 : .3); g.fill(); } g.restore(); }
 function clouds() { const see = blast; for (const [p, q] of packs.map(p => [p, ball(p)]).sort((x, y) => x[1].z - y[1].z)) {
-    const off = sel >= 0 || hand.length ? !p.m.some(lit) : only && !only.startsWith('in:') && only !== p.id;
+    const off = sel >= 0 || hand.length ? !p.m.some(lit) : !zoomed && only && !only.startsWith('in:') && only !== p.id;
     g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fillStyle = '#0f1f22'; g.globalAlpha = see * .9; g.fill(); // so a band behind a cloud reads as passing behind it
     for (const w of p.ra >= p.rb ? ['a', 'b'] : ['b', 'a']) { const r = q['r' + w]; if (!r) continue; const quiet = off || only === 'in:' + (w === 'a' ? 'b' : 'a');
       g.beginPath(); g.arc(q.x, q.y, r, 0, 7); g.fillStyle = g.strokeStyle = paint(p, w); g.globalAlpha = see * (quiet ? .04 : .2); g.fill();
       g.globalAlpha = see * (quiet ? .15 : 1); g.lineWidth = p.a === p.b && w === 'a' ? 6 : 2.5; g.stroke(); } } } // equal clouds: the wide orange edge shows on both sides of the blue one
 const other = (l, i) => l.i === i ? l.j : l.i, together = (i, j) => !over || cards[i].in === 'ab' || cards[j].in === 'ab' || cards[i].in === cards[j].in;
-// Tutors reach a lot, so until one is tapped their lines go only to key cards: part of a whole combo here, or wanted by a commander.
-const onShow = l => (kinds[l.kind] || l.kind === 'tutor' && only === 'tutor') && (l.kind !== 'tutor' || key.has(l.j));
-const linesOf = i => !cards[i].any ? mates[i] : mates[i].concat([...key].filter(j => j !== i && together(i, j)).map(j => ({kind: 'tutor', i, j, n: 1, in: cards[i].in})));
+// Tutors reach a lot, so until one is tapped their lines go only to key cards: part of a whole combo in this deck.
+const onShow = l => (kinds[l.kind] || zoomed && l.kind === 'combo' || l.kind === 'tutor' && only === 'tutor') && (l.kind !== 'tutor' || key.has(l.j));
+const reachAny = (t, i) => cards[t].any && t !== i && !cards[i].lead && together(t, i), anyLine = (i, j) => ({kind: 'tutor', i, j, n: 1, in: over && cards[i].in === 'ab' ? cards[j].in : cards[i].in});
+const linesOf = i => [...mates[i], ...cards.flatMap((_, t) => reachAny(t, i) ? [anyLine(t, i)] : []), ...cards[i].any ? [...key].filter(j => reachAny(i, j) && !cards[j].any).map(j => anyLine(i, j)) : []];
 let mine_ = [-1]; const reach = () => { if (mine_[0] !== sel || mine_[1] !== cards) mine_ = [sel, cards, linesOf(sel), new Set(linesOf(sel).map(l => other(l, sel)))]; return mine_; }; // what the tapped card connects to
 const mate = (i, ok) => mates[i].some(l => onShow(l) && ok(other(l, i)));
 const lit = i => sel >= 0 ? i === sel || reach()[3].has(i) || hand.includes(i)
@@ -194,20 +207,20 @@ const lit = i => sel >= 0 ? i === sel || reach()[3].has(i) || hand.includes(i)
 function draw() {
   g.clearRect(0, 0, W, H);
   P = cards.map(c => project(c.xyz));
-  $('kinds').hidden = sel >= 0 || hand.length > 0; // a tapped card shows all of its lines
+  $('kinds').hidden = sel >= 0 || hand.length > 0 || !!zoomed; // a tapped card, or the inside of a package, shows all of its lines
   const focus = sel >= 0 || hand.length || only, boxes = [[W - 96, H - 48, W, H], [0, H - 50, 100, H], ...($('kinds').hidden ? [] : [[0, 0, 300, 40]])]; // keep labels off the buttons
-  // Combo lines are solid, bright if the whole combo is in the deck. Commander lines end at a crown. Tutor lines are dashed.
+  // Combo lines are solid, bright if the whole combo is in the deck. Tutor lines are dashed.
   const own_ = only && !only.startsWith('in:'), hot = l => sel >= 0 ? true : hand.length ? hand.includes(l.i) && hand.includes(l.j) : own_ ? fits(l.i) || fits(l.j) : !only || fits(l.i) && fits(l.j);
   if (over && blast < 1) globeOf();
   // Bands from package to package once exploded. Tutors reach so much that theirs are bands on the sphere too.
-  if (sel < 0 && !hand.length && !own_) for (const o of roads) { const tut = o.kind === 'tutor', see = tut ? 1 : blast; if (!kinds[o.kind] || !see) continue;
+  if (sel < 0 && !hand.length && (!own_ || zoomed)) for (const o of roads) { const tut = o.kind === 'tutor', see = tut ? 1 : blast; if (zoomed ? !tut || o.x !== zoomed && o.y !== zoomed || zoomed === 'tutor' : !kinds[o.kind] || !see) continue; // inside a package, combos show card by card
     const [p, q] = [o.x, o.y].map(id => ball(packs.find(p => p.id === id))), dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, two = o.a && o.b, wide = n => Math.min(tut ? 7 : 13, 1 + (tut ? .6 : 1.3) * n), a = wide(o.a), b = wide(o.b), pr = p.r * blast, qr = q.r * blast;
     for (const [w, n, off] of [['a', o.a, two ? -b / 2 - .5 : 0], ['b', o.b, two ? a / 2 + .5 : 0]]) { if (!n) continue; g.strokeStyle = over ? SIDE[w] : LINE[o.kind][0]; g.setLineDash(tut ? [6, 5] : []); g.globalAlpha = see * (only === 'in:' + (w === 'a' ? 'b' : 'a') ? .05 : tut ? .75 : .5); g.lineWidth = w === 'a' ? a : b;
       g.beginPath(); g.moveTo(p.x + dx / d * pr - dy / d * off, p.y + dy / d * pr + dx / d * off); g.lineTo(q.x - dx / d * qr - dy / d * off, q.y - dy / d * qr + dx / d * off); g.stroke(); } }
   g.setLineDash([]); if (blast > 0) clouds();
   for (const l of sel >= 0 ? reach()[2] : hand.length ? links.filter(l => l.kind === 'combo') : links.filter(l => onShow(l) && (l.kind !== 'tutor' || own_))) { const A = P[l.i], B = P[l.j], on = hot(l), same = cards[l.i].packages[0] === cards[l.j].packages[0], show_ = focus && !(only && !own_) ? 1 : same ? 1 : 1 - blast; if (show_ <= 0) continue;
-    const deep = Math.max(.3, Math.min(1, .75 + .4 * (A.z + B.z) / 2)); const strong = l.full || l.kind === 'lead'; g.strokeStyle = over ? SIDE[l.in] : l.kind === 'combo' && !l.full ? '#a9bdbc' : LINE[l.kind][0]; g.setLineDash(l.kind === 'tutor' ? [4, 4] : []);
-    g.globalAlpha = show_ * (on ? (strong ? .8 : l.kind === 'tutor' ? .6 : .42) * (focus ? 1 : blast > .5 ? 1 : deep) : .04); g.lineWidth = (l.full ? 1.6 : 1) + Math.min(2.2, Math.log2(Math.max(1, l.n)) * .5);
+    const deep = Math.max(.3, Math.min(1, .75 + .4 * (A.z + B.z) / 2)); g.strokeStyle = over ? SIDE[l.in] : l.kind === 'combo' && !l.full ? '#a9bdbc' : LINE[l.kind][0]; g.setLineDash(l.kind === 'tutor' ? [4, 4] : []);
+    g.globalAlpha = show_ * (on ? (l.full ? .8 : l.kind === 'tutor' ? .6 : .42) * (focus ? 1 : blast > .5 ? 1 : deep) : .04); g.lineWidth = (l.full ? 1.6 : 1) + Math.min(2.2, Math.log2(Math.max(1, l.n)) * .5);
     g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }
   g.setLineDash([]);
   const base = (over ? 4.6 - blast : 5.2 - 1.2 * blast) * Math.min(1.5, Math.sqrt(zoom));
@@ -230,19 +243,20 @@ function draw() {
   if (sel >= 0) { name(sel, 700); [...reach()[3]].sort((x, y) => key.has(y) - key.has(x)).slice(0, 14).forEach(j => name(j, 500)); }
   else hand.forEach(i => name(i, 500));
   const parts = over || blast > .5; if (sel < 0 && !hand.length && !only && blast < .5) cards.forEach((c, i) => c.lead && name(i, 700));
-  if (parts && sel < 0 && !hand.length) { // name and both counts beside each cloud; just the counts where the name would hit another label
+  if (parts && (sel < 0 || zoomed) && !hand.length) { // name and both counts beside each cloud; just the counts where the name would hit another label
     const font = i => i ? '700 15px "Alegreya Sans",sans-serif' : '600 16px Alegreya,Georgia,serif'; g.globalAlpha = 1;
-    for (const p of packs.filter(p => blast > .5 || p.id !== 'lead').sort((x, y) => blast > .5 ? Math.max(y.a, y.b) - Math.max(x.a, x.b) : ball(y).z - ball(x).z)) { if (blast < .5 && ball(p).z < .15) continue; // names only on the side facing you
-      if (only && !only.startsWith('in:') && only !== p.id) continue;
+    for (const p of packs.filter(p => blast > .5 || p.id !== 'lead').sort((x, y) => (y.id === zoomed) - (x.id === zoomed) || (blast > .5 ? Math.max(y.a, y.b) - Math.max(x.a, x.b) : ball(y).z - ball(x).z))) { if (blast < .5 && ball(p).z < .15) continue; // names only on the side facing you
+      if (!zoomed && only && !only.startsWith('in:') && only !== p.id || zoomed && sel >= 0 && !p.m.some(lit)) continue;
       const q = ball(p), bits = [[nameOf(pk[p.id]) + ' ', '#f0e2b6'], ...(p.id === 'lead' ? [] : over ? [[p.a + ' ', SIDE.a], [String(p.b), SIDE.b]] : [[String(p.a), '#eef3ee']])].map(([t, c], i) => { g.font = font(i); return [t, c, g.measureText(t).width, i]; });
       for (const [l, y, last] of blast < .5 ? [[bits, q.y]] : [[bits, q.y - q.r - 9], [bits, q.y + q.r + 10], [bits.slice(1), q.y - q.r - 9], [bits.slice(1), q.y + q.r + 10], [bits.slice(1), q.y, true]]) { if (!l.length) continue;
         const w = l.reduce((t, b) => t + b[2], 0); let x = Math.max(4, Math.min(W - 4 - w, q.x - w / 2)); const b = [x - 2, y - 8, x + w + 2, y + 8];
         if (!last && (b[1] < 0 || b[3] > H || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]))) continue; boxes.push(b);
         for (const [t, c, wide, i] of l) { g.font = font(i); g.strokeStyle = '#0f1f22'; g.lineWidth = 4; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); x += wide; } break; } } }
+  if (zoomed && sel < 0) cards.map((_, i) => i).filter(i => fits(i) && cards[i].copy === undefined).sort((x, y) => key.has(y) - key.has(x)).forEach(i => name(i, 500));
   if (sel < 0 && !hand.length) {
     if (!parts) for (const p of packages) if (mid[p.id] && (!only || only === p.id)) { const m = project(mid[p.id]);
       label(nameOf(p), m.x, m.y, 10, '600 17px Alegreya,Georgia,serif', '#f0e2b6'); }
-    if (only && !only.startsWith('in:') && (!parts || zoom > 1.3) || zoom > 1.7) cards.forEach((c, i) => c.copy === undefined && lit(i) && name(i, 500));
+    if (!zoomed && only && !only.startsWith('in:') && (!parts || zoom > 1.3) || zoom > 1.7) cards.forEach((c, i) => c.copy === undefined && lit(i) && name(i, 500));
   }
 }
 function size() { const d = Math.min(3, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); dirty = true; }
@@ -251,26 +265,29 @@ document.fonts?.ready.then(() => dirty = true);
 let last = 0;
 requestAnimationFrame(function loop(t) { if (spin && !document.hidden) spinBy(0, Math.min(50, t - last) * .00012); last = t; if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); });
 
-const ptr = new Map(); let moved = 0;
-const setZoom = z => { zoom = Math.max(.6, Math.min(5, z)); dirty = true; };
+const ptr = new Map(); let moved = 0, slip = false; // slip: a mouse drag with shift or the right button moves the map
+cv.addEventListener('contextmenu', e => e.preventDefault());
+const shift = (dx, dy) => { const lim = [W, H].map(v => v * (.3 + .4 * zoom)); pan = [pan[0] + dx, pan[1] + dy].map((v, k) => Math.max(-lim[k], Math.min(lim[k], v))); dirty = true; }; // never lost off screen
+const setZoom = (z, x = W / 2 + pan[0], y = H / 2 + pan[1]) => { const was = zoom; zoom = Math.max(.6, Math.min(5, z)); const f = 1 - zoom / was; shift((x - W / 2 - pan[0]) * f, (y - H / 2 - pan[1]) * f); }; // whatever is under your fingers stays there
 const turn = (dx, dy) => { const k = .008 / Math.max(1, zoom); spinBy(dy * k, dx * k); }; // slower when zoomed in, so it stays under the finger
 const two = () => { const [a, b] = [...ptr.values()]; return {gap: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, t: Math.atan2(b[1] - a[1], b[0] - a[0])}; };
 cv.addEventListener('pointerdown', e => { spin = false; try { cv.setPointerCapture(e.pointerId); } catch {}
-  if (e.isPrimary) { ptr.clear(); moved = 0; } // a missed lift must not leave a ghost finger behind
+  if (e.isPrimary) { ptr.clear(); moved = 0; slip = e.shiftKey || e.button === 2; } // a missed lift must not leave a ghost finger behind
   ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size > 1) moved = 99; });
 cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return;
   const was = ptr.size === 2 && two(); ptr.set(e.pointerId, [e.clientX, e.clientY]);
-  if (was) { const now = two(), d = now.t - was.t; // two fingers: pinch zooms, moving together spins, twisting turns
-    if (was.gap > 10) setZoom(zoom * now.gap / was.gap); turn(now.x - was.x, now.y - was.y); roll(Math.atan2(Math.sin(d), Math.cos(d))); }
-  else if (ptr.size === 1) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) turn(dx, dy); } });
-const up = e => { const had = ptr.delete(e.pointerId); if (!had || e.type !== 'pointerup' || moved > 6 || ptr.size) return;
-  const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, bd = boom ? 15 : 26;
-  P.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y) - p.z * 3 + (lit(i) ? 0 : 10); if (d < bd) { bd = d; best = i; } });
-  const hit = best < 0 && boom && !hand.length && packs.map(p => [p, ball(p)]).filter(([, q]) => Math.hypot(q.x - x, q.y - y) < q.r).sort((m, n) => n[1].z - m[1].z)[0];
+  if (was) { const now = two(), d = now.t - was.t, b = cv.getBoundingClientRect(); // two fingers: pinch zooms, moving together moves the whole map, twisting turns it
+    if (was.gap > 10) setZoom(zoom * now.gap / was.gap, was.x - b.left, was.y - b.top); shift(now.x - was.x, now.y - was.y); roll(Math.atan2(Math.sin(d), Math.cos(d))); }
+  else if (ptr.size === 1) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) boom || slip ? shift(dx, dy) : turn(dx, dy); } }); // exploded is flat, so one finger moves it; the sphere spins
+const up = e => { const had = ptr.delete(e.pointerId); if (!had || e.type !== 'pointerup' || moved > 6 || slip || ptr.size) return;
+  const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, bd = zoomed ? 20 : boom ? 15 : 26;
+  P.forEach((p, i) => { if (zoomed && !lit(i) && !fits(i)) return; const d = Math.hypot(p.x - x, p.y - y) - p.z * 3 + (lit(i) ? 0 : 10); if (d < bd) { bd = d; best = i; } });
+  const near = best >= 0 && !zoomed && !cards[best].lead; // from outside, a tap opens the cloud; once inside, it picks the card
+  const hit = (best < 0 || near) && boom && !hand.length && packs.map(p => [p, ball(p)]).filter(([, q]) => Math.hypot(q.x - x, q.y - y) < q.r).sort((m, n) => n[1].z - m[1].z)[0];
   if (hit) return inside(hit[0].id); if ((over || boom) && best < 0 && only && sel < 0) { setOnly(null); return intro(); }
   best < 0 ? clearSel() : pick(best); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('wheel', e => { e.preventDefault(); spin = false; setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); }, {passive: false}); // a trackpad pinch arrives as a small wheel step with ctrlKey
+cv.addEventListener('wheel', e => { e.preventDefault(); spin = false; const b = cv.getBoundingClientRect(); setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), e.clientX - b.left, e.clientY - b.top); }, {passive: false}); // a trackpad pinch arrives as a small wheel step with ctrlKey
 let from = 1; // Safari's own pinch events: used on a Mac trackpad, only silenced on a phone
 cv.addEventListener('gesturestart', e => { e.preventDefault(); from = zoom; });
 cv.addEventListener('gesturechange', e => { e.preventDefault(); if (!ptr.size) { spin = false; setZoom(from * e.scale); } });
@@ -278,7 +295,7 @@ const face = () => over || boom ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : START.map(
 $('boom').onclick = () => { if (sel >= 0) { sel = -1; hand.length ? showHand() : intro(); } explode(!boom); if (view === 'intro') intro(); };
 function drawKinds() { $('kinds').innerHTML = Object.entries(LINE).map(([k, [c, n]]) => `<button data-kind="${k}" aria-pressed="${kinds[k]}"><svg viewBox="0 0 20 8" aria-hidden="true"><path d="M0 4H20" stroke="${over ? SIDE.ab : c}" stroke-width="2.5"${k === 'tutor' ? ' stroke-dasharray="4 4"' : ''}/></svg>${n}</button>`).join(''); }
 $('kinds').onclick = e => { const b = e.target.closest('button'); if (!b) return; kinds[b.dataset.kind] = !kinds[b.dataset.kind]; b.setAttribute('aria-pressed', kinds[b.dataset.kind]); dirty = true; };
-$('reset').onclick = () => { R = face(); zoom = 1; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(null); intro(); };
+$('reset').onclick = () => { R = face(); zoom = 1; pan = [0, 0]; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(null); intro(); };
 
 /* ---- panel ---- */
 const row = (i, right = '') => `<button class="row" data-card="${i}"><span>${icon(cards[i].packages[0], tint(cards[i]))}${esc(short(cards[i].name))}</span><span>${right}</span></button>`;
@@ -295,36 +312,53 @@ const day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', {month: 'sho
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const about = () => deck.rep ? `<p>A real list: ${nth(deck.place)} of ${deck.field} at <a href="${esc(deck.url)}">${esc(deck.rep)}</a>, ${day(deck.date)}. Of ${deck.from} top finishes on <a href="https://cedhstats.org">cedhstats</a>, it shares the most cards with the rest, ${deck.shared} on average.</p>`
   : deck.mine ? `<p>Your list, saved on this device only.${deck.missing.length ? ` Not found in the card data: ${esc(deck.missing.join(', '))}.` : ''}</p>` : '';
-const intro = () => over ? only && !only.startsWith('in:') ? inside(only) : compare() : show('intro', boom ? `<h2>One cloud per package</h2><p>The more cards a package has, the bigger its cloud. Each card counts once, in its main package.</p><p>Bands gather the lines between packages. The thicker the band, the more pairs, or the more tutors that reach it. Tap a cloud to see its cards and connections.</p>${about()}` : `<h2>Drag to spin, pinch to zoom, tap a card</h2>${about()}
+const intro = () => zoomed ? inside(zoomed) : over ? only && !only.startsWith('in:') ? inside(only) : compare() : show('intro', boom ? `<h2>One cloud per package</h2><p>The more cards a package has, the bigger its cloud. Each card counts once, in its main package.</p><p>Bands gather the lines between packages. The thicker the band, the more pairs, or the more tutors that reach it. Tap a cloud to look inside it and see its connections. Drag to move everything.</p>${about()}` : `<h2>Drag to spin, two fingers to move and zoom</h2>${about()}
 <p>Cards that show up in the same tournament lists sit close together, with a pull toward their package. Tap a package name above the map to see it alone.</p>
-<p>Color is a card's job, its package. Lines are how cards work together: known combos, cards the commander wants, and what each tutor can get. Switch them on and off above the map.</p>
+<p>Color is a card's job, its package. Lines are how cards work together: known combos, and what each tutor can get. Switch them on and off above the map.</p>
 <p class="soft"> Draw 7 deals a hand and finds its gameplan. Slide this panel down to see the whole map.</p>`);
 const hold = who => who === 'b' ? over : {deck, T}; // the deck a card belongs to
 const usual = (c, who = c.in === 'b' ? 'b' : 'a') => (who === 'b' ? c.lists2 : c.lists) / hold(who).T.lists;
 const played = (c, who) => { const {deck: d, T: t} = hold(who); return `<p>Played in ${who === 'b' ? c.lists2 : c.lists} of ${t.lists} ${t.shared ? 'lists from the whole field' : over ? esc(lead(d)) + ' lists' : 'lists'} (${pct(usual(c, who))}).</p>`; };
+/* ---- things you write: kept on this device, and stored on the site ---- */
+const keep = {get: (k, none) => { try { return JSON.parse(localStorage.getItem(k)) ?? none; } catch { return none; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }};
+let waiting = keep.get('outbox', []);
+const newId = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+const csrf = async () => { const t = (await (await fetch('/api/session')).json()).csrf; return t ? {'X-CSRF-Token': t} : {}; }; // only the site's admin has one
+// Every entry waits in the outbox until the site confirms it. Its id makes a resend harmless.
+async function flush() { for (const x of waiting.slice()) { try { const r = await fetch('/api/cloud/feedback', {method: 'POST', headers: {'Content-Type': 'application/json', ...await csrf()}, body: JSON.stringify({id: x.id, kind: x.kind, detail: x.detail})}); if (!r.ok) continue; } catch { return; }
+    x.done = true; waiting = waiting.filter(w => w.id !== x.id); keep.set('outbox', waiting); } }
+async function record(kind, detail) { const x = {id: newId(), kind, detail}; waiting.push(x); const here = keep.set('outbox', waiting); await flush(); return x.done ? 'yes' : here ? 'later' : 'no'; }
+const TOLD = {yes: 'Saved.', later: 'Saved on this device. It will be sent the next time you open the page online.', no: 'Could not save. Check your connection and try again.'};
+flush(); addEventListener('online', flush);
+let myNotes = keep.get('cardNotes', {});
+const noteBox = (name, edit = false, told = '') => { const n = short(name), t = myNotes[n]; return `<div class="note" data-of="${esc(n)}">` + (edit ? `<label for="nt">Your note</label><textarea id="nt" class="short" maxlength="2000" placeholder="What it really does, or where it belongs">${esc(t || '')}</textarea><div class="acts"><button data-note="cancel">Cancel</button><button data-note="save" class="main">Save</button></div><p class="soft">Kept on this device and stored on the site, with no name attached.</p>`
+  : t ? `<h3>Your note</h3><p class="said">${esc(t)}</p><button class="link" data-note="edit">Edit note</button>` : '<button class="link" data-note="edit">Add a note</button>') + `<p class="soft" role="status">${esc(told)}</p></div>`; };
+async function noteAct(b) { const box = b.closest('.note'), n = box.dataset.of, put = (...a) => { const el = document.querySelector('.note'); if (el && el.dataset.of === n) el.outerHTML = noteBox(n, ...a); };
+  if (b.dataset.note === 'edit') { put(true); return $('nt').focus(); } if (b.dataset.note === 'cancel') return put();
+  const text = $('nt').value.trim(), was = myNotes[n] || ''; if (text === was) return put(); if (text) myNotes[n] = text; else delete myNotes[n]; keep.set('cardNotes', myNotes); put(false, 'Saving');
+  const c = cards.find(c => short(c.name) === n); put(false, TOLD[await record('note', {card: n, text, packages: c ? c.packages.map(p => pk[p].name) : [], deck: deck.name})]); }
 const some = (n, one) => n + ' ' + one + (n === 1 ? '' : 's'), kind = l => l.full ? 'combo in this deck' : some(l.n, 'known combo');
-const wants = l => [l.n ? some(l.n, 'known combo') : '', l.p ? `${l.p}% vs ${l.q}%` : ''].filter(Boolean).join(', ');
 const byKey = l => l.slice().sort((x, y) => key.has(y.j) - key.has(x.j)), gets_ = i => mates[i].filter(l => l.kind === 'tutor' && l.i === i), anyway = (who = c => true) => cards.filter(c => c.any && who(c)).length;
 const tutorsFor = m => { const n = new Map(); m.forEach(i => mates[i].forEach(l => { if (l.kind === 'tutor' && l.j === i) n.set(l.i, (n.get(l.i) || 0) + 1); })); return [...n].sort((x, y) => y[1] - x[1]); };
 const more_ = n => n ? `<p class="soft">Plus ${some(n, 'tutor')} that can get any card.</p>` : '';
-function works(i) { const c = cards[i], l = mates[i].filter(l => l.kind === 'combo').sort((x, y) => y.full - x.full || y.n - x.n), boss = mates[i].filter(l => l.kind === 'lead' && l.j === i), get = gets_(i), by = tutorsFor([i]);
-  return (c.any ? `<h3>Gets any card</h3><p class="soft">Lines go to this deck's key cards: in a whole combo, or wanted by the commander.</p>` : c.seek ? `<h3>Gets ${esc(c.seek)}</h3>` + (get.length ? byKey(get).slice(0, 12).map(x => row(x.j, key.has(x.j) ? 'key card' : '')).join('') + (get.length > 12 ? `<p class="soft">And ${get.length - 12} more.</p>` : '') : '<p class="soft">Nothing in this deck fits.</p>') : '')
-    + (boss.length ? '<h3>Wanted by the commander</h3>' + boss.map(x => row(x.i, wants(x))).join('') : '')
+function works(i) { const c = cards[i], l = mates[i].filter(l => l.kind === 'combo').sort((x, y) => y.full - x.full || y.n - x.n), get = gets_(i), by = tutorsFor([i]);
+  return (c.any ? `<h3>Gets any card</h3><p class="soft">Lines go to this deck's key cards, the ones in a whole combo.</p>` : c.seek ? `<h3>Gets ${esc(c.seek)}</h3>` + (get.length ? byKey(get).slice(0, 12).map(x => row(x.j, key.has(x.j) ? 'key card' : '')).join('') + (get.length > 12 ? `<p class="soft">And ${get.length - 12} more.</p>` : '') : '<p class="soft">Nothing in this deck fits.</p>') : '')
     + `<h3>Combos with</h3>` + (l.length ? l.slice(0, 12).map(x => row(other(x, i), over && x.full ? 'whole combo' : kind(x))).join('') : '<p class="soft">No known combo pairs it with another card here.</p>')
     + `<h3>Tutors that get it</h3>` + by.map(([t]) => row(t, esc(cards[t].seek))).join('') + (more_(cards.filter((o, t) => o.any && t !== i && together(t, i)).length) || (by.length ? '' : '<p class="soft">None in this deck.</p>')); }
-function chief(i) { const c = cards[i], w = mates[i].filter(l => l.kind === 'lead'), get = gets_(i); // a commander's page
+function chief(i) { const c = cards[i], w = combos.filter(v => (v.zone || []).some(n => short(n) === short(c.name))), get = gets_(i); // a commander's page
   show('card', `<div class="card">${c.img && c.img.length ? pic(i, 'data-zoom') : ''}<div><h2>${esc(c.name)}</h2><p class="soft">Commander${over && c.in !== 'ab' ? ' of ' + esc(hold(c.in).deck.name) : ''}</p></div></div>
-<h3>Cards it wants</h3>${w.some(l => l.p) ? '<p class="soft">Percentages: how many of its lists play the card, against other decks that could.</p>' : ''}${w.length ? w.map(l => row(l.j, wants(l))).join('') : '<p class="soft">Nothing here stands out. The cards this commander plays are ones other decks play too.</p>'}
+${noteBox(c.name)}
+<h3>Combos that use it</h3>${w.length ? w.slice(0, 12).map(v => `<div class="combo"><p>With ${v.cards.map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`).join(' + ')}</p><p class="soft">${esc(v.result.slice(0, 2).join(', '))}. <a href="https://commanderspellbook.com/combo/${esc(v.id)}/">See the steps</a></p></div>`).join('') : '<p class="soft">No whole combo in this deck needs this commander.</p>'}
 ${c.seek ? `<h3>Gets ${esc(c.seek)}</h3>` + byKey(get).slice(0, 12).map(x => row(x.j, key.has(x.j) ? 'key card' : '')).join('') + (get.length > 12 ? `<p class="soft">And ${get.length - 12} more.</p>` : '') : ''}`); }
 // Which packages this one works with, and through which pairs
-function bridges(id) { const mine = roads.filter(o => o.kind === 'combo' && (o.x === id || o.y === id)).sort((p, q) => q.a + q.b - p.a - p.b), m = cards.map((_, i) => i).filter(i => cards[i].packages[0] === id), boss = links.filter(l => l.kind === 'lead' && cards[l.j].packages[0] === id);
+function bridges(id) { const mine = roads.filter(o => o.kind === 'combo' && (o.x === id || o.y === id)).sort((p, q) => q.a + q.b - p.a - p.b), m = cards.map((_, i) => i).filter(i => cards[i].packages[0] === id);
   const tut = tutorsFor(m).filter(([t]) => !cards[t].lead && cards[t].packages[0] !== id), own = m.filter(i => cards[i].seek && !cards[i].lead).sort((x, y) => !!cards[x].any - !!cards[y].any);
   return (own.length ? '<h3>What each one gets</h3>' + own.map(i => row(i, cards[i].any ? 'any card' : some(gets_(i).length, 'card'))).join('') : '')
     + (mine.length ? '<h3>Combos with</h3>' : '') + mine.map(o => { const to = o.x === id ? o.y : o.x, l = links.filter(l => { const [x, y] = [l.i, l.j].map(i => cards[i].packages[0]); return l.kind === 'combo' && (x === id && y === to || y === id && x === to); }).sort((x, y) => y.full - x.full || y.n - x.n), two = k => `<button data-card="${k}">${esc(short(cards[k].name))}</button>`;
     return `<div class="combo"><p><b>${esc(nameOf(pk[to]))}</b> ${over ? `<span class="na">${o.a}</span> <span class="nb">${o.b}</span>` : some(o.a, 'pair')}</p>${l.slice(0, 4).map(l => { const [x, y] = cards[l.i].packages[0] === id ? [l.i, l.j] : [l.j, l.i]; return `<p>${over ? dot(l.in) + ' ' : ''}${two(x)} + ${two(y)}</p>`; }).join('')}${l.length > 4 ? `<p class="soft">And ${l.length - 4} more.</p>` : ''}</div>`; }).join('')
-    + (boss.length ? '<h3>Wanted by the commander</h3>' + boss.map(l => row(l.j, wants(l))).join('') : '')
     + (id === 'tutor' ? '' : '<h3>Tutors that reach it</h3>' + tut.map(([t, n]) => row(t, 'gets ' + n)).join('') + (more_(anyway()) || (tut.length ? '' : '<p class="soft">None in this deck.</p>'))); }
-function pick(i) { if (cards[i].copy !== undefined && view !== 'hand') i = cards[i].copy; slide(document.body.classList.contains('tall') ? 'tall' : ''); sel = i; spin = false; if (!fits(i)) setOnly(null); if (cards[i].lead) return chief(i);
+function pick(i) { if (cards[i].copy !== undefined && view !== 'hand') i = cards[i].copy; slide(document.body.classList.contains('tall') ? 'tall' : ''); sel = i; spin = false; if (zoomed && !cards[i].lead && !hand.length) { const to = cards[i].packages[0]; if (to !== zoomed) { setOnly(to); inspect(to); } } // a linked card takes you to its own package
+  else if (!fits(i)) setOnly(null); if (cards[i].lead) return chief(i);
   const c = cards[i], note = notes[short(c.name)], more = lines.filter(v => v.cards.includes(i)), mine = combos.filter(v => v.cards.includes(i)), cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
   const at = bottoming() && run.drawn.includes(i) && run.bottom.includes(i);
   show('card', `${hand.length ? `<div class="acts"><button id="back">Back to the hand</button>${bottoming() && run.drawn.includes(i) ? `<button data-move="${i}">${at ? 'Return to hand' : 'Put on the bottom'}</button>` : ''}</div>` : ''}<div class="card">${c.img.length ? pic(i, 'data-zoom') : ''}<div><h2>${esc(c.name.replace(/ #\d+$/, ''))}</h2><p class="soft">${esc(c.type)}${cost ? ', ' + esc(cost) : ''}</p>
@@ -332,6 +366,7 @@ function pick(i) { if (cards[i].copy !== undefined && view !== 'hand') i = cards
 ${note ? `<p class="srcs">Note based on ${srcOf(note)}</p>` : ''}
 ${over ? `<p><b>${c.in === 'ab' ? 'In both decks' : 'Only in ' + esc(hold(c.in).deck.name)}.</b></p>` : ''}
 ${c.in === 'b' ? '' : played(c, 'a')}${over && c.in !== 'a' ? played(c, 'b') : ''}
+${noteBox(c.name)}
 ${mine.length + more.length ? '<h3>Combos' + (over ? '' : ' in this deck') + '</h3>' + mine.slice(0, 6).map(v => { const w = [...v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`), ...(v.zone || []).map(n => esc(short(n)))];
   return `<div class="combo"><p>${w.length ? 'With ' : ''}${w.join(' + ')}</p><p class="soft">${esc(v.result.includes('Win the game') ? 'Win the game' : v.result.slice(0, 2).join(', '))}${v.over ? ', in ' + esc(over.deck.name) : ''}. <a href="https://commanderspellbook.com/combo/${esc(v.id)}/">See the steps</a></p></div>`; }).join('') + (mine.length > 6 ? `<p class="soft">And ${mine.length - 6} more.</p>` : '') + more.map(v => `<div class="combo"><p>With ${v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`).join(' + ')}</p><p class="soft">${esc(v.n)} From ${srcOf(v)}</p></div>`).join('') : ''}
 ${works(i)}
@@ -346,7 +381,7 @@ const need = () => 7 - SIZES[run.step], bottoming = () => run && hand.length && 
 const names = l => l.map(i => esc(short(cards[i].name))).join(', ');
 function deal(step) { const d = own.map((_, i) => i); // always from your deck, never from the one laid over it
   for (let i = 0; i < 7; i++) { const j = i + Math.floor(Math.random() * (d.length - i)); [d[i], d[j]] = [d[j], d[i]]; }
-  run = {step, drawn: d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])), bottom: [], kept: false, plans: {}};
+  run = {step, drawn: d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])), bottom: [], kept: false, plans: {}, said: {}};
   setOnly(null); $('draw').textContent = 'New hand'; showHand(); $('body').scrollTop = 0; }
 // Judge the cards you chose once the bottom is full; until then, the best cards to keep out of the seven.
 function plan() { const full = run.bottom.length === need(), l = full ? run.drawn.filter(i => !run.bottom.includes(i)) : run.drawn, key = l.join();
@@ -360,14 +395,23 @@ function planText(p) { const G = p.goal, size = SIZES[run.step];
   return why + `<p class="soft">Grade ${p.grade}. ${p.cutoff ? `At ${size} cards, ${p.cutoff} or better is a keep.` : `At ${size} cards, keep whatever you have.`}${G && G.guess ? ` ${esc(G.title)} is not in your engine ranking, so its grade is a placeholder.` : ''}</p>`; }
 function showHand() { sel = -1; const {step, drawn, bottom, kept} = run, size = SIZES[step], left = need() - bottom.length, p = plan(), y = view === 'hand' ? $('body').scrollTop : 0;
   hand = drawn.filter(i => !bottom.includes(i)); const G = p && p.goal, drag = need() > 0 && !kept;
-  const word = kept ? 'Kept ' + size : !p ? 'Thinking' : !ranked ? G ? 'Turn ' + G.turn : 'No line' : p.keep ? 'Keep' : 'Ship';
+  const word = !p ? 'Thinking' : !ranked ? G ? 'Turn ' + G.turn : 'No line' : p.keep ? 'Keep' : 'Ship';
   show('hand', `<ol class="steps" aria-label="Mulligans">${SIZES.slice(0, Math.max(5, step + 1)).map((_, i) => `<li class="${i === step ? 'on' : i < step ? 'off' : ''}"${i === step ? ' aria-current="step"' : ''}>${stepName(i)}</li>`).join('')}</ol>`
-    + `<div class="verdict"><b>${word}</b><span>${!p ? '' : G ? `${ranked || kept ? `Turn ${G.turn} ` : ''}${esc(G.title)}` : ranked ? 'No gameplan' : 'by turn 3'}</span></div>`
-    + (kept ? '' : `<div class="acts"><button data-act="keep"${left ? ' disabled' : p && ranked && p.keep ? ' class="main"' : ''}>${left ? `Bottom ${left} to keep` : 'Keep ' + size}</button>${size > 1 ? `<button data-act="mull"${p && ranked && !p.keep ? ' class="main"' : ''}>${step ? 'Mulligan to ' + SIZES[step + 1] : 'Free mulligan'}</button>` : ''}</div>`)
+    + (kept ? `<div class="verdict"><b>Kept ${size}</b></div>` : `<div class="acts"><button data-act="keep"${left ? ' disabled' : ''}>${left ? `Bottom ${left} to keep` : 'Keep ' + size}</button>${size > 1 ? `<button data-act="mull">${step ? 'Mulligan to ' + SIZES[step + 1] : 'Free mulligan'}</button>` : ''}</div>`)
     + `<div class="${drag ? 'drag' : ''}"><div class="hand">${hand.map(i => pic(i, 'data-card')).join('')}</div></div>`
-    + (p ? planText(p) : '') + (kept && need() ? `<p>On the bottom: ${names(bottom)}.</p>` : '')
-    + (drag ? `<div class="tray" id="tray">${bottom.map(i => pic(i, 'data-card')).join('')}<p>${left ? `Drag ${left}${bottom.length ? ' more' : ''} here to bottom` : 'Going to the bottom'}</p>${p && left ? '<button data-act="auto">Pick for me</button>' : ''}</div>` : ''));
+    + (kept && need() ? `<p>On the bottom: ${names(bottom)}.</p>` : '')
+    + (drag ? `<div class="tray" id="tray">${bottom.map(i => pic(i, 'data-card')).join('')}<p>${left ? `Drag ${left}${bottom.length ? ' more' : ''} here to bottom` : 'Going to the bottom'}</p></div>` : '')
+    + `<section class="guess"><h3>The app's guess</h3><p class="soft">Often wrong. Tell it why and it can improve.</p><div class="verdict"><b>${word}</b><span>${!p ? '' : G ? `${ranked ? `Turn ${G.turn} ` : ''}${esc(G.title)}` : ranked ? 'No gameplan' : 'by turn 3'}</span></div>`
+    + (p ? planText(p) + (drag && left && p.tip.length ? `<p>It would bottom ${names(p.tip)}. <button class="link" data-act="auto">Do that</button></p>` : '') + `<div id="fb">${rating()}</div>` : '') + '</section>');
   $('body').scrollTop = y; }
+// What you think of the guess. It belongs to this exact hand, so moving a card starts a new one.
+const said = () => run.said[hand.join()] ||= {right: null, why: '', sent: ''};
+function rating() { const f = said(); if (f.sent) return `<p role="status">${f.sent === 'busy' ? 'Saving' : TOLD[f.sent]}</p>`;
+  return `<div class="acts"><button data-rate="1" aria-pressed="${f.right === true}">It's right</button><button data-rate="0" aria-pressed="${f.right === false}">It's wrong</button></div>` + (f.right === null ? '' : `<label for="why">Why?</label><textarea id="why" class="short" maxlength="2000" placeholder="${f.right ? 'What makes this the right call' : 'What it missed, and what you would do'}">${esc(f.why)}</textarea><button class="go" data-send>Send</button><p class="soft">Saves the hand, the guess and your words. No name attached.</p>`); }
+async function sendRating() { const f = said(), p = plan(), at = run, G = p && p.goal, n = l => l.map(i => cards[i].name); if (f.sent || !p) return; f.sent = 'busy'; $('fb').innerHTML = rating();
+  const ok = await record('mulligan', {deck: deck.name, deckId: base.id.startsWith('mine-') ? 'import' : base.id, commanders: deck.commanders.map(c => c.name), step: stepName(at.step), hand: n(hand), bottom: n(at.bottom), stillToBottom: Math.max(0, need() - at.bottom.length), kept: at.kept,
+    guess: {call: !ranked ? null : p.keep ? 'keep' : 'ship', grade: ranked ? p.grade : null, plan: G ? {turn: G.turn, title: G.title, turns: p.turns} : null, bottom: p.tip ? n(p.tip) : []}, right: f.right, why: f.why.trim()});
+  f.sent = ok === 'no' ? '' : ok; if (run === at && view === 'hand') $('fb').innerHTML = rating(); }
 const move = (i, down) => { const b = run.bottom.filter(x => x !== i); if (down) b.push(i); run.bottom = b.slice(-need()); showHand(); };
 const ACT = {keep: () => { run.kept = true; showHand(); }, mull: () => deal(run.step + 1), auto: () => { const p = plan(); if (p) run.bottom = p.tip.slice(); showHand(); }};
 // Drag a card to the bottom tray and back. A plain tap still opens the card.
@@ -392,27 +436,30 @@ $('t-about').onclick = () => show('about', `<h2>How to read this map</h2>
 <p>Cards nearly everyone plays, such as Sol Ring, give no pairing signal. Their package places them.</p>
 <p>Data: ${T.lists} ${T.shared ? 'lists sampled from every commander, because this one has too few of its own' : 'distinct lists'}, ${day(T.from)} to ${day(T.to)}, from TopDeck.gg events with 16 or more players.${deck.home ? ` Without the deck owner's lists. Deck: <a href="${esc(deck.url)}">Moxfield version ${deck.moxfield_version}</a>, ${deck.updated}.` : ''}</p>${about()}
 <h3>The deck menu</h3><p>The ${DATA.meta.decks.length} most played commanders on <a href="https://cedhstats.org/commanders">cedhstats</a> over six months, read ${day(DATA.meta.retrieved)}. Each is one real tournament list, not a blend. Lists you import are built on your device and never uploaded.</p>
-<h3>Lines</h3><p>A package says what a card does. A line says two cards do something together. There are three kinds.</p>
+<h3>Lines</h3><p>A package says what a card does. A line says two cards do something together. There are two kinds.</p>
 <p><b>Combos</b>, solid. Some combo of two or three cards on <a href="https://commanderspellbook.com">Commander Spellbook</a> uses both. Bright if this deck holds the whole combo, thicker if more combos use the pair.</p>
-<p><b>Commander</b>, ending at a crown. Either they share a known combo, or the commander's lists play the card at least 2.5 times as often as other decks that could, and in at least half of them. The strongest 12 for each commander. Staples that every deck plays never count.</p>
-<p><b>Tutors</b>, dashed, read from each tutor's rules text. Tutors reach so much that these are drawn as bands from package to package, thicker when more tutors reach it. Tap Tutors in the package list for lines to key cards, meaning part of a whole combo here or wanted by the commander. Tap one tutor to see everything it can get, or any card to see which tutors find it. Tutors that get any card are not in the bands. Mana and sacrifice costs are ignored, and fetch lands, Demonic Consultation and Tainted Pact are left out.</p>
+<p><b>Tutors</b>, dashed, read from each tutor's rules text. Tutors reach so much that these are drawn as bands from package to package, thicker when more tutors reach it. Tap Tutors in the package list for lines to key cards, meaning part of a whole combo in this deck. Tap one tutor to see everything it can get, or any card to see which tutors find it. Tutors that get any card are not in the bands. Mana and sacrifice costs are ignored, and fetch lands, Demonic Consultation and Tainted Pact are left out.</p>
 <p>A missing line does not prove two cards ignore each other. Rituals paying for spells and combos of four or more cards are not drawn. Being played by the same lists is not a line either. That is what closeness shows on a single deck's sphere.</p>
-<h3>Explode</h3><p>Pulls the sphere apart into one cloud per package, sized by its number of cards. Tap Sphere to put it back together.</p>
+<h3>Explode</h3><p>Pulls the sphere apart into one cloud per package, sized by its number of cards. Tap Sphere to put it back together. Tap a cloud to look inside: it fills the middle, the others circle it, and tapping a card shows its lines to them. Drag moves everything.</p>
 <h3>Overlay</h3><p>Lays a second deck over this one. The sphere holds both decks at once, with a patch per package. Explode it and each package becomes a cloud for each deck, in that deck's color. A cloud's area is its number of cards, so the bigger color puts more cards there. Every card counts once, in its main package. Dots are the cards: pale for shared, colored for one deck only. Tap a cloud to see what is in it. Draw 7 keeps drawing from ${esc(deck.name)}.</p>
 <h3>Gameplans</h3><p>Draw 7 plays out turns 1 to 3 with real colors, using only your hand and what its tutors can fetch. It finds the best engine or win you can land, then grades it on the deck owner's own table: how strong the engine is, and how early it lands. A turn-two Smothering Tithe is an S. A turn-three Rhystic Study is a C+.</p>
 <p>Keep or ship is only for Thrasios and Tymna decks, because the table was written for them. Other decks show their best line without a call.</p>
 <p>Keep at C or better on seven cards, D or better on six or five, anything on four. A plan loses a step if nothing backs it up, and several if it needs a land off the top.</p>
 <p>Tutors on top of your library cost a draw, and fetching would shuffle the card away. Not counted: opponents, seat, Gemstone Caverns starting in play, Chord of Calling, Sowing Mycospawn, and using Birthing Pod or Survival after they land.</p>
 <p>Gleaming Splendor, The Queen of Dale, Lotho and The Cabbage Merchant are not in the owner's table yet, so their grades are placeholders.</p>
+<h3>What you write</h3><p>Card notes, and what you say about the app's guesses, are kept on this device and stored on this site so the app can improve. They carry no name. Only the site's owner can read them, and other visitors never see them.</p>
 <h3>Mulligans</h3><p>The first mulligan is free. After that you see seven and bottom down to six, five, four. Drag cards to the tray, or tap one and choose from its page.</p>
 <h3>Packages</h3><p>Packages come from public sources, not hand picks: <a href="https://scryfall.com/docs/tagger-tags">Scryfall Tagger</a> community tags (${DATA.labels.scryfall_tags_updated}) say what each card does, and <a href="https://commanderspellbook.com">Commander Spellbook</a> lists the ${combos.length} combos this deck completes. Cards with no matching tag go to Toolbox.</p>
 <h3>Card notes</h3><p>Only for Creature Factory so far. Short notes on what each card does, written from public primers and cEDH articles, with sources linked. They are opinions, and people disagree.</p>
 <p class="soft">Card images from <a href="https://scryfall.com">Scryfall</a>, © Wizards of the Coast. Unofficial fan content. Not affiliated with Wizards of the Coast or any site above.</p>`);
 $('body').addEventListener('click', e => { if (dragged) { dragged = false; return; } if (e.target.closest('#back')) return showHand(); const z = e.target.closest('[data-zoom]'); if (z) return enlarge(+z.dataset.zoom); const pack = e.target.closest('[data-pack]'); if (pack) return inside(pack.dataset.pack); const act = e.target.closest('[data-act]'); if (act) return ACT[act.dataset.act]();
+  const rate = e.target.closest('[data-rate]'); if (rate) { said().right = rate.dataset.rate === '1'; $('fb').innerHTML = rating(); $('why').focus({preventScroll: true}); $('fb').scrollIntoView({block: 'end'}); return; }
+  if (e.target.closest('[data-send]')) return sendRating(); const nt = e.target.closest('[data-note]'); if (nt) return noteAct(nt);
   const mv = e.target.closest('[data-move]'); if (mv) return move(+mv.dataset.move, !run.bottom.includes(+mv.dataset.move));
   const b = e.target.closest('[data-card]'); if (b) pick(+b.dataset.card); });
-function setOnly(id) { only = id; document.querySelectorAll('#legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === id)); dirty = true; }
-$('legend').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.p; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(only === id ? null : id); intro(); };
+$('body').addEventListener('input', e => { if (e.target.id === 'why') said().why = e.target.value; });
+function setOnly(id) { only = id; if (zoomed && id !== zoomed) inspect(null); document.querySelectorAll('#legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === id)); dirty = true; }
+$('legend').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.p; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; const on = only !== id; if (on && pk[id]) return inside(id); setOnly(on ? id : null); intro(); };
 
 /* ---- sliding panel ---- */
 const slide = to => { document.body.classList.toggle('down', to === 'down'); document.body.classList.toggle('tall', to === 'tall'); $('panel').style.height = ''; $('grip').setAttribute('aria-expanded', to !== 'down'); };
@@ -428,7 +475,7 @@ $('panel').addEventListener('click', e => { if (swallow) { swallow = false; e.st
 $('grip').onclick = () => slide(document.body.classList.contains('down') ? '' : 'down');
 
 /* ---- choosing a deck ---- */
-const HOME = {deck: {...DATA.deck, home: true}, tournaments: DATA.tournaments, combos: DATA.combos, links: DATA.links, lead: DATA.lead, seek: DATA.seek, cards: DATA.cards, notes: DATA.notes, lines: DATA.lines};
+const HOME = {deck: {...DATA.deck, home: true}, tournaments: DATA.tournaments, combos: DATA.combos, links: DATA.links, seek: DATA.seek, cards: DATA.cards, notes: DATA.notes, lines: DATA.lines};
 const box = $('decks'), store = {get all() { try { return JSON.parse(localStorage.getItem('decks')) || []; } catch { return []; } }, set all(v) { localStorage.setItem('decks', JSON.stringify(v)); }};
 const lead = d => d.commanders.map(c => d.commanders.length > 1 ? c.name.split(/[ ,]/)[0] : short(c.name)).join(' and ');
 let base = null; // {d, id} of the deck underneath
@@ -444,8 +491,8 @@ function refresh() { settle(); drawKinds(); explode(boom, true); if (!boom && !o
   $('legend').scrollLeft = 0; address(); setOnly(null); slide(''); intro(); if (box.open) box.close(); }
 // Lay a second deck over the open one
 // Keep both places for every card: its spot in the sphere and its spot in the package clouds.
-function adopt(u) { cards.forEach((c, i) => { if (!over && !c.lead) c.home = c.xyz; c.apart = over ? c.xyz : u.cards[i].xyz; }); packs = u.packs; links = u.links; mates = cards.map(() => []); links.forEach(l => { mates[l.i].push(l); mates[l.j].push(l); });
-  key = new Set(links.flatMap(l => l.kind === 'lead' ? [l.j] : l.full ? [l.i, l.j] : []));
+function adopt(u) { zoomed = null; deep = 0; cards.forEach((c, i) => { if (!over && !c.lead) c.home = c.xyz; c.apart = over ? c.xyz : u.cards[i].xyz; }); packs = u.packs; links = u.links; mates = cards.map(() => []); links.forEach(l => { mates[l.i].push(l); mates[l.j].push(l); });
+  key = new Set(combos.flatMap(v => v.cards));
   // package to package, per kind of line and deck: how many pairs, or for tutors, how many of them can get something there
   const road = new Map(), of = i => cards[i].packages[0]; for (const l of links) { let x = of(l.i), y = of(l.j); if (x === y) continue; if (l.kind === 'combo' && x > y) [x, y] = [y, x]; const k = l.kind + x + '-' + y, o = road.get(k) || road.set(k, {kind: l.kind, x, y, A: new Set(), B: new Set()}).get(k), it = l.kind === 'tutor' ? l.i : l; if (l.in !== 'b') o.A.add(it); if (l.in !== 'a') o.B.add(it); }
   roads = [...road.values()].map(o => ({...o, a: o.A.size, b: o.B.size}));
@@ -458,19 +505,20 @@ const lists = m => [['a', 'Only in ' + deck.name], ['b', 'Only in ' + over.deck.
   return `<h3>${dot(who)} ${esc(title)}, ${l.length}</h3>` + [...seen.values()].sort((x, y) => usual(cards[y.i]) - usual(cards[x.i])).map(({i, n}) => row(i, (n > 1 ? `x${n}, ` : '') + pct(usual(cards[i])))).join(''); }).join('') + '<p class="soft">Percentages: how many tournament lists with that deck\'s commanders play the card.</p>';
 const bar = (n, top, who) => `<svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="${n / top * 100}" height="8" fill="${SIDE[who]}"/></svg><b>${n}</b>`;
 const versus = p => p.a === p.b ? `Both decks run ${p.a}.` : `${esc(p.a > p.b ? deck.name : over.deck.name)} runs ${Math.abs(p.a - p.b)} more.`;
-function inside(id) { if (id === 'lead') { const m = cards.map((_, i) => i).filter(i => cards[i].lead); return pick(m[0]); } if (!over) { sel = -1; setOnly(id); if (document.body.classList.contains('down')) slide(''); return show('inside', `<div class="acts"><button data-act="all">All packages</button></div>${listing(id)}${bridges(id)}`); } const p = packs.find(p => p.id === id); sel = -1; setOnly(id); if (document.body.classList.contains('down')) slide('');
-  show('over', `<div class="acts"><button data-act="all">All packages</button></div><h2>${esc(nameOf(pk[id]))}</h2><p>${dot('a')} ${esc(deck.name)} ${p.a} &nbsp; ${dot('b')} ${esc(over.deck.name)} ${p.b}</p><p>${versus(p)}</p>${bridges(id)}${lists(p.m)}`); }
+function inside(id) { if (id === 'lead') { const m = cards.map((_, i) => i).filter(i => cards[i].lead); return pick(m[0]); } if (boom && zoomed !== id) { setOnly(id); inspect(id); } if (!over) { sel = -1; setOnly(id); if (document.body.classList.contains('down')) slide(''); return show('inside', `<div class="acts"><button data-act="all">All packages</button>${boom ? '' : `<button data-act="look">Look inside</button>`}</div>${listing(id)}${bridges(id)}`); } const p = packs.find(p => p.id === id); sel = -1; setOnly(id); if (document.body.classList.contains('down')) slide('');
+  show('over', `<div class="acts"><button data-act="all">All packages</button>${boom ? '' : `<button data-act="look">Look inside</button>`}</div><h2>${esc(nameOf(pk[id]))}</h2><p>${dot('a')} ${esc(deck.name)} ${p.a} &nbsp; ${dot('b')} ${esc(over.deck.name)} ${p.b}</p><p>${versus(p)}</p>${bridges(id)}${lists(p.m)}`); }
 function compare() { const l = packs.filter(p => p.id !== 'lead').sort((x, y) => Math.abs(y.a - y.b) - Math.abs(x.a - x.b)), top = Math.max(...l.flatMap(p => [p.a, p.b])), one = l[0];
   show('over', `<h2>${one.a === one.b ? 'Same number of cards in every package' : `Biggest gap: ${esc(nameOf(pk[one.id]))}`}</h2>${one.a === one.b ? '' : `<p>${versus(one)}</p>`}
 <p>${dot('a')} ${esc(deck.name)} &nbsp; ${dot('b')} ${esc(over.deck.name)}</p>
 ${l.map(p => `<button class="pack" data-pack="${p.id}"><span>${esc(nameOf(pk[p.id]))}</span><span>${bar(p.a, top, 'a')}${bar(p.b, top, 'b')}</span></button>`).join('')}
 <div class="acts"><button data-act="swap">Swap</button><button data-act="other">Change</button><button data-act="lift">Remove</button></div>`); }
-Object.assign(ACT, {swap: async () => { const under = base, o = over; open(o.d, o.id); await lay(under.d, under.id).catch(() => {}); }, other: () => menu(true), lift: () => open(base.d, base.id), all: () => { setOnly(null); intro(); }});
+Object.assign(ACT, {swap: async () => { const under = base, o = over; open(o.d, o.id); await lay(under.d, under.id).catch(() => {}); }, other: () => menu(true), lift: () => open(base.d, base.id), all: () => { setOnly(null); intro(); }, look: () => { const id = only; explode(true, false, () => inside(id)); }});
 $('t-over').onclick = () => { if (!over) return menu(true); setOnly(null); sel = -1; hand = []; $('draw').textContent = 'Draw 7'; compare(); };
 const file = async (name, zip) => { const r = await fetch('/cloud/data/' + name); if (!r.ok) throw Error(name); return !zip ? r : new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(); };
-const tables = async () => { [db, book, sig] = await Promise.all([db || file('cards.json.gz', true), book || file('combos.json.gz', true), sig || file('signatures.json.gz', true)]); };
-async function relink(d) { if (!d || d.v === 2) return d; // saved before these lines existed
-  try { await tables(); const by = numbers(db); Object.assign(d, interactions(db, book, sig, d.cards, d.combos, d.deck.commanders.map(c => c.name)));
+const tables = async () => { [db, book] = await Promise.all([db || file('cards.json.gz', true), book || file('combos.json.gz', true)]); };
+async function relink(d) { if (!d || d.v === 3) return d; // saved before the current lines and packages: bring it up to date, places on the map stay
+  try { await tables(); const by = numbers(db); for (const c of d.cards) { const r = db.cards[by.get(plain(short(c.name)))]; if (r) c.packages = r[3] ? r[3].split(' ') : []; }
+    settlePackages(d.cards, d.combos); delete d.lead; Object.assign(d, interactions(db, book, d.cards, d.combos, d.deck.commanders.map(c => c.name)));
     d.deck.commanders = d.deck.commanders.map(c => { const r = db.cards[by.get(plain(c.name.split(' // ')[0]))]; return r ? {...cardOf(r), img: imageOf(r[4])} : c; }); store.all = store.all.map(x => x.id === d.id ? d : x); } catch {} return d; }
 const load = async id => id === 'home' ? HOME : await relink(store.all.find(d => d.id === id)) || (DATA.meta.decks.some(d => d.slug === id) ? (await file(`decks/${id}.json`)).json() : null);
 // address: '#deck' or '#deck+deck laid over it'
@@ -490,7 +538,7 @@ ${DATA.meta.decks.filter(d => !laying || d.slug !== base.id).map(d => entry(d.sl
 $('deck').onclick = () => menu();
 
 /* ---- importing ---- */
-let db = null, book = null, sig = null, read = null;
+let db = null, book = null, read = null;
 function importer(text = '', name = '') { $('list').innerHTML = `<div class="top"><h2>Import a deck</h2><button data-menu>Back</button></div>
 <label for="text">Decklist</label><textarea id="text" spellcheck="false" placeholder="1 Sol Ring&#10;1 Mana Vault&#10;..."></textarea>
 <p class="soft">On Moxfield, open the deck, then More, Export, Copy for plain text. Archidekt, MTGO and Arena exports work too.</p>
@@ -515,8 +563,8 @@ async function build(btn) { const cmd = [...new Set([$('c1').value, $('c2').valu
   const name = $('dn').value.trim() || 'My deck'; btn.disabled = true; say('Building the map');
   try { const main = [...read.main].map(([k, q]) => [k, q]); for (const c of cmd) { const m = main.find(x => x[0] === c); if (m) m[1]--; }
     const use = main.filter(x => x[1] > 0), key = slugOf(cmd.map(i => db.cards[i][0])), own = db.lists[key], [, count, from, to] = own || db.lists._all;
-    const lists = readLists(await (await file(`lists/${own ? key : '_all'}.bin`)).arrayBuffer()), d = await shapeDeck(db, book, sig, lists, use, cmd, () => new Promise(r => setTimeout(r)));
-    const saved = {id: 'mine-' + Date.now().toString(36), deck: {name, commanders: d.commanders, mine: true, missing: read.missing}, tournaments: {lists: count, from, to, shared: !own}, combos: d.combos, v: d.v, links: d.links, lead: d.lead, seek: d.seek, cards: d.cards};
+    const lists = readLists(await (await file(`lists/${own ? key : '_all'}.bin`)).arrayBuffer()), d = await shapeDeck(db, book, lists, use, cmd, () => new Promise(r => setTimeout(r)));
+    const saved = {id: 'mine-' + Date.now().toString(36), deck: {name, commanders: d.commanders, mine: true, missing: read.missing}, tournaments: {lists: count, from, to, shared: !own}, combos: d.combos, v: d.v, links: d.links, seek: d.seek, cards: d.cards};
     let kept = true; try { store.all = [saved, ...store.all]; } catch { kept = false; }
     if (laying) await lay(saved, saved.id); else open(saved, kept ? saved.id : 'home'); if (!kept) $('sub').textContent += ', not saved because storage is full';
   } catch (e) { btn.disabled = false; say('That did not work. Check your connection and try again.'); console.error(e); } }

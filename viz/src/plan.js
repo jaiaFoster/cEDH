@@ -59,7 +59,7 @@ function prepare(all, commanders = [], ranked = true) {
     if (ranked) continue;
     if (c.dork && value <= 2 && c.mana && !(n in DORKS) && !(n in HELPERS) && c.type.includes('Creature')) x.dorks[n] = [c.cost, value, maskOf(c.mana)];
     else if (c.rock && value <= 2 && c.mana && !['Sol Ring', 'Mana Vault', 'Grim Monolith', 'Chrome Mox', 'Mox Diamond', 'Mox Amber', 'Mox Opal', 'Springleaf Drum'].includes(n) && c.type.includes('Artifact')) x.rocks[n] = [c.cost, maskOf(c.mana)];
-    else if (['cardeng', 'manaeng'].includes(c.packages[0]) && !x.engines[n] && !(n in HELPERS) && !(n in DORKS) && /Creature|Enchantment|Artifact|Planeswalker/.test(c.type) && value >= 1 && value <= 5
+    else if (['cardeng', 'manaeng'].includes(c.packages[0]) && !(c.dork && c.packages[0] === 'manaeng') && !x.engines[n] && !(n in HELPERS) && !(n in DORKS) && /Creature|Enchantment|Artifact|Planeswalker/.test(c.type) && value >= 1 && value <= 5
       && !(c.packages[0] === 'manaeng' && value === 1 && !c.type.includes('Creature')) && n !== "Biomancer's Familiar") // Candelabra or Training Grounds helps a plan but is not one
       x.engines[n] = [c.cost, 'B', Math.max(1, value > 2 ? value - 1 : value), 'guess'];
   }

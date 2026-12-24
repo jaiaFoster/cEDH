@@ -1,5 +1,5 @@
 {
-  "note": "Every label is derived, not hand-picked. A card joins a package when it has any listed Scryfall Tagger oracle tag (parent tags count; 'a+b' needs both), when its type line says Land, or when Commander Spellbook lists it in a combo this deck completes. The first match in 'order' is the primary package. 'fallback' tags count only for a card that nothing else labels, outside the owner's deck.",
+  "note": "Every label is derived, not hand-picked. A card joins a package when it has any listed Scryfall Tagger oracle tag (parent tags count; 'a+b' needs both), when its type line says Land, or when Commander Spellbook lists it in a combo this deck completes. Creatures that tap for mana again and again are mana engines; ones that give mana once, like Tinder Wall, are fast mana. The first match in 'order' is the primary package. 'fallback' tags count only for a card that nothing else labels, outside the owner's deck.",
   "packages": [
     {"id": "land", "name": "Lands"},
     {"id": "fast", "name": "Fast mana"},
@@ -16,8 +16,8 @@
     "oracle": ["alternate-win-condition", "consult"],
     "tutor": ["tutor"],
     "cardeng": ["draw-engine", "repeatable-draw"],
-    "manaeng": ["mana-increaser", "gives-mana-ability", "repeatable-treasures", "cost-reducer", "untapper-permanent", "untapper-land", "ramp+tap-fuel-artifact", "ramp+creature-count-matters"],
-    "fast": ["mana-dork", "mana-rock", "mana-egg", "ramp+manaless-value"],
+    "manaeng": ["mana-dork", "mana-increaser", "gives-mana-ability", "repeatable-treasures", "cost-reducer", "untapper-permanent", "untapper-land", "ramp+tap-fuel-artifact", "ramp+creature-count-matters"],
+    "fast": ["mana-dork-egg", "mana-rock", "mana-egg", "ramp+manaless-value"],
     "toolbox": ["clone", "copy-permanent", "gives-flash", "trigger-doubler"],
     "answer": ["counterspell", "removal", "prevent-cast", "theft", "gives-player-hexproof"]
   },

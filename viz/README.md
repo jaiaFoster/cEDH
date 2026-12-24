@@ -69,15 +69,17 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
 - **Sphere and explode:** every deck and overlay opens as one sphere. Explode moves the same cards into one cloud per
   package, area by card count. A single deck's sphere is its co-play map; an overlay's is an
   even sphere with one patch per package.
-- **Lines** (`interactions` in `src/shape.js`): a package is a card's job, a line means two cards work together. Three kinds, each with a switch:
+- **Lines** (`interactions` in `src/shape.js`): a package is a card's job, a line means two cards work together. Two kinds, each with a switch:
   - *Combos*, solid: some Commander Spellbook combo of two or three cards uses both. Bright if the deck holds the whole combo.
-  - *Commander*, ending at a crown: a shared combo, or the commander's lists play the card in at least half and at least 2.5 times
-    as often as other decks whose colors allow it (`signatures.json.gz`). Strongest 12 per commander. Tymna has none by this rule.
   - *Tutors*, dashed: what each tutor can get, read from its rules text by `finds()` in `build_cards.py` and matched by `gets()`.
     Mana and sacrifice costs are ignored. Fetch lands, Demonic Consultation and Tainted Pact are left out. Drawn as bands between
-    packages, because single lines were unreadable. Tapping the Tutors package shows lines to key cards (in a whole combo, or wanted
-    by a commander), and tapping one tutor shows everything it gets. Tutors that get any card have lines only when tapped.
-  Exploded, all lines gather into bands. Being played by the same lists only sets closeness and never draws a line.
+    packages, because single lines were unreadable. Tapping one tutor shows everything it gets. Tutors that get any card have lines
+    only when tapped, to key cards (part of a whole combo in the deck).
+  Commander lines (cards a commander's lists favor) were tried and removed at the owner's request; commanders stay as crowns.
+- **Looking inside** (`inspect`): exploded, tapping a cloud puts it large in the middle with the others in a ring.
+- **Moving**: two fingers move, zoom and twist. One finger spins the sphere, or moves the map when exploded. Mouse: shift or right drag moves.
+- **Feedback and notes** (`record`): card notes and ratings of the hand guess wait in the browser's `outbox` until
+  `POST /api/cloud/feedback` on the site confirms them. The table is `cloud_feedback`; the admin reads it at `/api/admin/cloud-feedback`.
 - **Overlay** (`overlayDeck` in `src/shape.js`) compares two decks package by package. Each package has one cloud per
   deck, in the deck's color, sharing a center. Area is the number of cards; each card counts once, in its main package.
   Packages keep about the same spot in every overlay. Address: `/cloud#home+kraum-tymna`. Draw 7 always draws from the
