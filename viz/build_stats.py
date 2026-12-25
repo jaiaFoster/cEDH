@@ -11,6 +11,7 @@ draw. The difference compares lists of one commander with and without the packag
 import gzip
 import json
 import math
+import re
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
@@ -25,7 +26,7 @@ def results(tid):
     for r in read_event(tid):
         e = norm[r["pid"]]
         games = e["wins"] + e["draws"] + e["losses"]
-        out.append((r["cmd"], frozenset(r["main"]), 5 * e["wins"] + e["draws"], games, r["date"]))
+        out.append((r["cmd"], frozenset(r["main"]), 5 * e["wins"] + e["draws"], games, r["date"], e["wins"]))
     return out
 
 
@@ -43,26 +44,42 @@ def versus(a, b):
     return [round(x - y, 2), round(x - y - half, 2), round(x - y + half, 2)]
 
 
+def value(cost):
+    """Mana value of a printed cost."""
+    return sum(int(m) if m.isdigit() else 0 if m == "X" else 1 for m in re.findall(r"{([^}]+)}", cost.split(" // ")[0]))
+
+
+def profile(lists, jobs):
+    """What an average list of a build is made of, and how it did."""
+    games, n = sum(r[3] for r in lists), len(lists)
+    out = {"ppg": round(sum(r[2] for r in lists) / games, 2), "win": round(sum(r[5] for r in lists) / games, 3), "draw": round(sum(r[2] - 5 * r[5] for r in lists) / games, 3)}
+    known = [[jobs[c] for c in r[1] if c in jobs] for r in lists]
+    out["land"] = round(sum(l for r in known for *_, l in r) / n, 1)
+    out["mv"] = round(sum(v for r in known for _, v, l in r if not l) / sum(not l for r in known for *_, l in r), 2)
+    for job in ("fast", "tutor", "answer", "cardeng"):
+        out[job] = round(sum(j == job for r in known for j, *_ in r) / n, 1)
+    return out
+
+
 def main():
     stats = json.loads((VIZ / "data/card_stats.json").read_text())
     reps = json.loads((VIZ / "data/reps.json").read_text())["decks"]
-    table = {front(c[0]) for c in json.loads(gzip.decompress((OUT / "cards.json.gz").read_bytes()))["cards"]}
+    cards = json.loads(gzip.decompress((OUT / "cards.json.gz").read_bytes()))["cards"]
+    table = {front(c[0]) for c in cards}
     with ProcessPoolExecutor() as pool:
         rows = [r for chunk in pool.map(results, sorted(EVENTS), chunksize=40) for r in chunk]
     by = defaultdict(list)
     for r in rows:
         by[r[0]].append(r)
     known = json.loads((VIZ / "data/known_packages.json").read_text())
+    jobs = {front(c[0]): (c[3].split(" ")[0], value(c[1]), "Land" in c[2].split(" // ")[0]) for c in cards}
+    middle = sorted(r[4] for r in rows)[len(rows) // 2]
     for kind in known["builds"]:  # the same rule as buildOf() in swaps.js
-        mine = [r for d in reps if d["lists"] == kind["lists"] for r in by[tuple(d["commanders"])]]
-        def build(cards):
-            n = [sum(c in cards for c in b["marks"]) for b in kind["builds"]]
-            return 0 if max(n) < kind["least"] or n.count(max(n)) > 1 else n.index(max(n))
+        mine = next(by[tuple(d["commanders"])] for d in reps if d["lists"] == kind["lists"])
         parts = defaultdict(list)
         for r in mine:
-            parts[build(r[1])].append(r)
-        kind["cards"] = {}
-        count = [Counter(c for r in parts[i] for c in r[1]) for i in range(len(kind["builds"]))]
+            parts[next(i for i, b in enumerate(kind["builds"]) if not b["marks"] or sum(c in r[1] for c in b["marks"]) >= b["least"])].append(r)
+        count, kind["cards"] = [Counter(c for r in parts[i] for c in r[1]) for i in range(len(kind["builds"]))], {}
         for c in sorted(set().union(*count)):
             share = [round(count[i][c] / len(parts[i]), 2) for i in range(len(count))]
             if max(share) >= .1:
@@ -70,8 +87,12 @@ def main():
         for i, b in enumerate(kind["builds"]):
             assert not [n for n in b["marks"] if n not in table]
             a, z = [r for r in parts[i] if r[3]], [r for j in parts if j != i for r in parts[j] if r[3]]
-            b["who"] = [len(parts[i]), round(len(parts[i]) / len(mine), 3), *versus(a, z)]
-            print(b["name"], b["who"])
+            b["who"] = [len(parts[i]), round(len(parts[i]) / len(mine), 3), *(versus(a, z) if len(a) >= 25 else [])]
+            b["stats"] = profile(parts[i], jobs)
+            old, new = [[r for r in q if r[4] < middle] for q in (parts[i], mine)], [[r for r in q if r[4] >= middle] for q in (parts[i], mine)]
+            b["stats"]["trend"] = [round(len(x) / max(1, len(y)), 3) for x, y in (old, new)]
+        print(kind["lists"][:30], [(b["name"], b["who"][1], b["stats"]) for b in kind["builds"]][:2])
+    known["middle"] = middle
     packs = []
     for p in known["packages"]:
         assert not [n for n in p["needs"] + p["extra"] if n not in table], p["id"]
@@ -89,7 +110,7 @@ def main():
         packs.append({**p, "lists": len(every), "who": dict(sorted(who.items(), key=lambda w: -w[1][1]))})
         print(p["name"], len(every), {k[:12]: v[1:] for k, v in list(packs[-1]["who"].items())[:4]})
     decks = {d["lists"]: {"slug": d["slug"], "name": d["nick"] or d["name"], **stats["decks"][d["slug"]]} for d in reps}
-    dump(OUT / "stats.json.gz", {"read": stats["retrieved"], "decks": decks, "packs": packs, "builds": known["builds"], "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
+    dump(OUT / "stats.json.gz", {"read": stats["retrieved"], "decks": decks, "packs": packs, "builds": known["builds"], "middle": known["middle"], "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
 
 
 if __name__ == "__main__":
