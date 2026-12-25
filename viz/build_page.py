@@ -48,9 +48,12 @@ data["sources"] = {k: {"by": "Deck owner's own testing"} if k == "own" else {"by
                    for k, s in known["sources"].items()}
 code = lambda f: (VIZ / "src" / f).read_text(encoding="utf-8").split("if (typeof module")[0]
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js")), ("/*AMULET*/", code("amulet.js"))):
+for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js")), ("/*AMULET*/", code("amulet.js")), ("/*SWAPS*/", code("swaps.js")), ("/*EDIT*/", code("edit.js"))):
     assert page.count(mark) == 1, mark
     page = page.replace(mark, text)
+
+names = re.findall(r"^(?:async )?function (\w+)", page, re.M)
+assert len(names) == len(set(names)), [n for n in names if names.count(n) > 1]  # a second function of one name silently replaces the first
 
 site = VIZ / "dist/cloud"
 site.mkdir(parents=True, exist_ok=True)

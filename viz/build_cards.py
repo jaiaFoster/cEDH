@@ -182,6 +182,8 @@ def row_of(n, c, have, packs):
     cmd = "Legendary" in kind.split(" // ")[0] and re.search(r"Creature|Vehicle|Spacecraft|Background", kind.split(" // ")[0]) or "can be your commander" in text
     if cmd:
         extra["c"] = "".join(c["color_identity"]) or "C"
+    if c["color_identity"]:
+        extra["i"] = "".join(x for x in "WUBRG" if x in c["color_identity"])
     get = finds(n, kind, int(c.get("cmc") or 0), text)
     if get:
         extra["f"] = get

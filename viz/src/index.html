@@ -38,7 +38,7 @@ nav button[aria-pressed=true]{background:var(--bg)}
 footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
 #deck{display:flex;align-items:center;gap:8px;padding:0}#deck::after{content:"";width:9px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);flex:none;margin:0 6px}
 #grip{height:26px;min-height:0;width:100%;flex:none;touch-action:none;cursor:grab;display:grid;place-items:center}#grip::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--soft)}
-nav{touch-action:none}@media(max-width:374px){nav button{padding:0 7px}#draw{padding:0 12px}}
+::placeholder{color:var(--soft);opacity:1}nav{touch-action:none}@media(max-width:859px){nav{gap:0}nav button{padding:0 9px}#draw{padding:0 14px}}@media(max-width:374px){nav button{padding:0 5px}#draw{padding:0 9px}}
 .down #panel{height:calc(34px + env(safe-area-inset-bottom,0px))!important}.down #grip{height:34px}.down nav,.down #body,.down footer{display:none}
 .tall #panel{height:86%!important}.sliding #panel{transition:none}#panel{transition:height .18s ease-out}
 #decks{background:var(--panel);width:min(560px,100vw);height:min(760px,100dvh);border-radius:12px;padding:0;overflow:hidden}
@@ -84,6 +84,12 @@ label{display:block;margin:12px 0 4px;font-weight:700}.go{background:var(--accen
 .acts button{flex:1;text-align:center;border-radius:8px;font-weight:700;padding:0 10px;box-shadow:inset 0 0 0 1px var(--soft)}
 .acts .main{background:var(--accent);color:#1c2415;box-shadow:none}.acts button:disabled{opacity:.45;cursor:default}
 blockquote{margin:8px 0;padding:0 0 0 12px;border-left:3px solid var(--accent)}cite{display:block;font-style:normal;font-size:14px}
+.tools{display:flex;gap:10px}.tools label{flex:1;margin:0;font-size:14px;font-weight:500;color:var(--soft)}.tools select{padding:9px 6px}details{margin-top:8px}summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--accent)}.ticks{display:flex;flex-wrap:wrap;gap:6px}.ticks button{min-height:40px;padding:0 12px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line)}.ticks [aria-pressed=true],.seg [aria-pressed=true]{background:var(--accent);color:#1c2415;font-weight:700}
+.up_{color:#5fd67a;font-weight:700}.down_{color:#ff8f8a;font-weight:700}.nums{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:4px 16px;margin:4px 0}.nums dt{color:var(--soft);font-size:14px}.nums dd{margin:0;font-weight:700}
+.seg{display:flex;margin:8px 0 12px;padding:3px;border-radius:8px;background:var(--bg)}.seg button{flex:1;text-align:center;min-height:40px;border-radius:6px}
+.opt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:5px 0}.opt>button:nth-child(2){padding:0}.opt b,.opt small{display:block;line-height:1.25}.opt small{color:var(--soft);font-size:14px}.opt>span{text-align:right;line-height:1.3}.mini{width:44px}.mini span{font-size:9px;padding:2px;overflow:hidden}.ref{background:var(--bg);margin:8px -16px;padding:0 16px}.ref .opt{border:0}
+.swap{border-bottom:1px solid var(--line);padding:12px 0}.two{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:8px;align-items:center;text-align:center}.two .mini{width:84px;margin:0 auto 4px}.two b{display:block;line-height:1.2}.hole{width:100%;min-height:118px;text-align:center;border:2px dashed var(--soft);border-radius:8px;padding:0 10px;color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 0 5px 10px;border-bottom:1px solid var(--line);vertical-align:top}tr>:first-child{text-align:left;padding-left:0;font-weight:500;color:var(--soft)}
 .srcs{font-size:14px;color:var(--soft)}
 dialog{border:0;padding:0;margin:auto;background:none;color:inherit;max-width:none;max-height:none}
 dialog::backdrop{background:#081214e6}
@@ -95,7 +101,7 @@ dialog::backdrop{background:#081214e6}
 ul{list-style:none;margin:8px 0;padding:0}li{padding:3px 0 3px 26px;position:relative}
 li::before{content:"✓";position:absolute;left:4px;font-weight:700}li.no::before{content:"✕"}
 li small{display:block;font-size:14px;color:var(--soft)}
-@media(max-width:859px){#panel{height:45%}#grip+nav{padding-top:0}.over #panel{height:38%}.run #panel{height:70%}.run.low #panel{height:83%}.run.low #boom{display:none}.run .hand{grid-template-columns:repeat(5,minmax(0,1fr))}.run #legend,.run header p{display:none}.run #body{padding-top:8px}}
+@media(max-width:859px){#panel{height:45%}#grip+nav{padding-top:0}.over #panel{height:38%}.work #panel{height:auto;flex:1;min-height:0}.work:not(.down) :is(#legend,#stage,header p){display:none}.run #panel{height:70%}.run.low #panel{height:83%}.run.low #boom{display:none}.run .hand{grid-template-columns:repeat(5,minmax(0,1fr))}.run #legend,.run header p{display:none}.run #body{padding-top:8px}}
 @media(min-width:860px){
  #grip{display:none}.down #panel,.tall #panel{height:auto!important}.down nav{display:flex}.down #body,.down footer{display:block}
  body{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 380px}
@@ -106,7 +112,7 @@ li small{display:block;font-size:14px;color:var(--soft)}
 <header><div id="formats" role="group" aria-label="Format"></div><div><button id="deck" aria-haspopup="dialog"><h1 id="name">Deck shape</h1></button><p id="sub"></p></div></header>
 <div id="legend" role="group" aria-label="Show one package"></div>
 <div id="stage"><canvas id="map" role="img" aria-label="3D map of the deck. Use the Cards list for the same information as text."></canvas><div id="kinds" role="group" aria-label="Lines to show"></div><button id="boom" aria-pressed="false">Explode</button><button id="reset">Reset view</button></div>
-<section id="panel"><button id="grip" aria-label="Slide the panel" aria-expanded="true"></button><nav><button id="draw">Draw 7</button><button id="t-over">Overlay</button><button id="t-cards">Cards</button><button id="t-about">About</button></nav><div id="body" aria-live="polite"></div></section>
+<section id="panel"><button id="grip" aria-label="Slide the panel" aria-expanded="true"></button><nav><button id="draw">Draw 7</button><button id="t-cards">Cards</button><button id="t-edit">Edit</button><button id="t-over">Overlay</button><button id="t-about">About</button></nav><div id="body" aria-live="polite"></div></section>
 <footer id="credit"></footer>
 <dialog id="decks" aria-label="Choose a deck"><div id="list"></div></dialog>
 <dialog id="zoom" aria-label="Card image"><div id="faces"></div><button id="shut">Close</button></dialog>
@@ -115,6 +121,7 @@ li small{display:block;font-size:14px;color:var(--soft)}
 const DATA = /*DATA*/null;
 /*PLAN*/
 /*SHAPE*/
+/*SWAPS*/
 const {ingredients, quotesFor, isAmulet, nick} = (() => { /*AMULET*/
 return {ingredients, quotesFor, isAmulet, nick}; })();
 // Everything that differs from one format to the next. A new format needs an entry here, its data files and its packages.
@@ -196,7 +203,7 @@ const mark = (id, x, y, r, paint) => { const [own_, s] = LOOK[id], c = paint || 
   else g.arc(x, y, r * (s === 'ring' ? .85 : 1), 0, 7);
   if (s === 'ring') { g.fillStyle = '#0f1f22'; g.fill(); g.strokeStyle = c; g.lineWidth = r * .6; g.stroke(); } else { g.fillStyle = c; g.fill(); } };
 const WHO = {a: c => c.in !== 'b', b: c => c.in !== 'a', both: c => c.in === 'ab', diff: c => c.in !== 'ab'};
-const fits = i => !only || (only.startsWith('in:') ? WHO[only.slice(3)](cards[i]) : over || boom ? cards[i].packages[0] === only : cards[i].packages.includes(only));
+const fits = i => passes(cards[i]) && inGroup(i), inGroup = i => !only || (only.startsWith('in:') ? WHO[only.slice(3)](cards[i]) : over || boom ? cards[i].packages[0] === only : cards[i].packages.includes(only));
 // One cloud per package and deck. Area is the number of cards.
 const paint = (p, w) => over ? SIDE[w] : LOOK[p.id][0], clouded = () => over || blast > 0;
 const ball = p => { const q = project(p.xyz), s = Math.min(W * .56, H * .57) * zoom * fit * q.k; const k = s * (p.k || 1); return {...q, ra: p.ra * k, rb: p.rb * k, r: Math.max(p.ra, p.rb) * k}; };
@@ -223,9 +230,9 @@ function draw() {
   g.clearRect(0, 0, W, H);
   P = cards.map(c => project(c.xyz));
   $('kinds').hidden = sel >= 0 || hand.length > 0 || !!zoomed; // a tapped card, or the inside of a package, shows all of its lines
-  const focus = sel >= 0 || hand.length || only, boxes = [[W - 96, H - 48, W, H], [0, H - 50, 100, H], ...($('kinds').hidden ? [] : [[0, 0, 300, 40]])]; // keep labels off the buttons
+  const focus = sel >= 0 || hand.length || only || sifting(), boxes = [[W - 96, H - 48, W, H], [0, H - 50, 100, H], ...($('kinds').hidden ? [] : [[0, 0, 300, 40]])]; // keep labels off the buttons
   // Combo lines are solid, bright if the whole combo is in the deck. Tutor lines are dashed.
-  const own_ = only && !only.startsWith('in:'), hot = l => sel >= 0 ? true : hand.length ? hand.includes(l.i) && hand.includes(l.j) : own_ ? fits(l.i) || fits(l.j) : !only || fits(l.i) && fits(l.j);
+  const own_ = only && !only.startsWith('in:'), hot = l => sel >= 0 ? true : hand.length ? hand.includes(l.i) && hand.includes(l.j) : own_ ? fits(l.i) || fits(l.j) : !only && !sifting() || fits(l.i) && fits(l.j);
   if (over && blast < 1) globeOf();
   // Bands from package to package once exploded. Tutors reach so much that theirs are bands on the sphere too.
   if (sel < 0 && !hand.length && (!own_ || zoomed)) for (const o of roads) { const tut = o.kind === 'tutor', see = tut ? 1 : blast; if (zoomed ? !tut || o.x !== zoomed && o.y !== zoomed || zoomed === 'tutor' : !kinds[o.kind] || !see) continue; // inside a package, combos show card by card
@@ -325,7 +332,7 @@ const zoomBox = $('zoom');
 function enlarge(i) { $('faces').innerHTML = cards[i].img.map((_, f) => pic(i, 'data-shut', f)).join(''); zoomBox.showModal(); }
 zoomBox.onclick = () => zoomBox.close();
 const srcOf = n => n.s.map(k => { const q = DATA.sources[k], t = esc(q.by); return q.url ? `<a href="${esc(q.url)}">${t}</a>` : t; }).join('; ');
-const show = (v, html) => { view = v; $('t-over').setAttribute('aria-pressed', v === 'over'); document.body.classList.toggle('run', v === 'hand' || v === 'card' && hand.length > 0); document.body.classList.toggle('low', v === 'hand' && !!bottoming()); $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-about').setAttribute('aria-pressed', v === 'about'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
+const show = (v, html) => { view = v; $('t-over').setAttribute('aria-pressed', v === 'over'); document.body.classList.toggle('run', v === 'hand' || v === 'card' && hand.length > 0); document.body.classList.toggle('low', v === 'hand' && !!bottoming()); $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-edit').setAttribute('aria-pressed', v === 'edit'); document.body.classList.toggle('work', v === 'edit'); $('t-about').setAttribute('aria-pressed', v === 'about'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
 const day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const about = () => sixty() && deck.rep ? `<p>A real list: ${nth(deck.place)}${deck.field ? ' of ' + deck.field : ''} in the <a href="${esc(deck.url)}">${esc(deck.rep)}</a> on Magic Online, ${day(deck.date)}. Of the ${deck.from} best finishes with this deck, it shares the most cards with the rest, ${deck.shared} of 60 on average.</p>`
@@ -355,7 +362,7 @@ const noteBox = (name, edit = false, told = '') => { const n = short(name), t = 
 async function noteAct(b) { const box = b.closest('.note'), n = box.dataset.of, put = (...a) => { const el = document.querySelector('.note'); if (el && el.dataset.of === n) el.outerHTML = noteBox(n, ...a); };
   if (b.dataset.note === 'edit') { put(true); return $('nt').focus(); } if (b.dataset.note === 'cancel') return put();
   const text = $('nt').value.trim(), was = myNotes[n] || ''; if (text === was) return put(); if (text) myNotes[n] = text; else delete myNotes[n]; keep.set('cardNotes', myNotes); put(false, 'Saving');
-  const c = cards.find(c => short(c.name) === n); put(false, TOLD[await record('note', {card: n, text, packages: c ? c.packages.map(p => pk[p].name) : [], deck: deck.name})]); }
+  const c = cards.find(c => short(c.name) === n); put(false, TOLD[await record('note', {card: n, text, packages: c ? (c.jobs || c.packages).map(p => pk[p].name) : [], deck: deck.name})]); }
 const some = (n, one) => n + ' ' + one + (n === 1 ? '' : 's'), kind = l => l.full ? 'combo in this deck' : some(l.n, 'known combo');
 const byKey = l => l.slice().sort((x, y) => key.has(y.j) - key.has(x.j)), gets_ = i => mates[i].filter(l => l.kind === 'tutor' && l.i === i), anyway = (who = c => true) => cards.filter(c => c.any && who(c)).length;
 const tutorsFor = m => { const n = new Map(); m.forEach(i => mates[i].forEach(l => { if (l.kind === 'tutor' && l.j === i) n.set(l.i, (n.get(l.i) || 0) + 1); })); return [...n].sort((x, y) => y[1] - x[1]); };
@@ -381,10 +388,12 @@ function pick(i) { if (cards[i].copy !== undefined && view !== 'hand') i = cards
   const c = cards[i], note = notes[short(c.name)], more = lines.filter(v => v.cards.includes(i)), mine = combos.filter(v => v.cards.includes(i)), cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
   const at = bottoming() && run.drawn.includes(i) && run.bottom.includes(i);
   show('card', `${hand.length ? `<div class="acts"><button id="back">Back to the hand</button>${bottoming() && run.drawn.includes(i) ? `<button data-move="${i}">${at ? 'Return to hand' : 'Put on the bottom'}</button>` : ''}</div>` : ''}<div class="card">${c.img.length ? pic(i, 'data-zoom') : ''}<div><h2>${esc(c.name.replace(/ #\d+$/, ''))}</h2><p class="soft">${esc(c.type)}${cost ? ', ' + esc(cost) : ''}</p>
-<div class="tags">${c.packages.map(p => `<span>${icon(p, tint(c))}${esc(nameOf(pk[p]))}</span>`).join('')}</div>${sixty() ? `<p>${counts(c)}</p>` : ''}${note ? `<p>${esc(note.n)}</p>` : ''}</div></div>
+<div class="tags">${(c.jobs || c.packages).map(p => `<span>${icon(p, tint(c))}${esc(nameOf(pk[p]))}</span>`).join('')}</div>${sixty() ? `<p>${counts(c)}</p>` : ''}${note ? `<p>${esc(note.n)}</p>` : ''}</div></div>
 ${note ? `<p class="srcs">Note based on ${srcOf(note)}</p>` : ''}
 ${over ? `<p><b>${c.in === 'ab' ? 'In both decks' : 'Only in ' + esc(hold(c.in).deck.name)}.</b></p>` : ''}
 ${c.in === 'b' ? '' : played(c, 'a')}${over && c.in !== 'a' ? played(c, 'b') : ''}
+${swapLinks(i)}
+${numberBlock(c)}
 ${noteBox(c.name)}
 ${mine.length + more.length ? '<h3>Combos' + (over ? '' : ' in this deck') + '</h3>' + mine.slice(0, 6).map(v => { const w = [...v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`), ...(v.zone || []).map(n => esc(short(n)))];
   return `<div class="combo"><p>${w.length ? 'With ' : ''}${w.join(' + ')}</p><p class="soft">${esc(v.result.includes('Win the game') ? 'Win the game' : v.result.slice(0, 2).join(', '))}${v.over ? ', in ' + esc(over.deck.name) : ''}. <a href="https://commanderspellbook.com/combo/${esc(v.id)}/">See the steps</a></p></div>`; }).join('') + (mine.length > 6 ? `<p class="soft">And ${mine.length - 6} more.</p>` : '') + more.map(v => `<div class="combo"><p>With ${v.cards.filter(j => j !== i).map(j => `<button data-card="${j}">${esc(short(cards[j].name))}</button>`).join(' + ')}</p><p class="soft">${esc(v.n)} From ${srcOf(v)}</p></div>`).join('') : ''}
@@ -500,9 +509,10 @@ const letGo = e => { if (!lift || e.pointerId !== lift.id) return; const {ghost,
   ghost.remove(); el.classList.remove('lift'); if (e.type === 'pointerup') move(i, overTray(e)); else $('tray')?.classList.remove('over'); };
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
 $('draw').onclick = () => deal(0);
-const listing = id => { const p = pk[id], m = own.map((c, i) => i).filter(i => cards[i].packages[0] === id); if (!m.length) return '';
-  return `<h3>${esc(nameOf(p))}, ${m.length}</h3>` + m.filter(i => cards[i].copy === undefined).map(i => row(i, sixty() ? 'x' + (1 + m.filter(j => cards[j].copy === i).length) + (cards[i].side && cards[i].packages[1] ? ', ' + esc(nameOf(pk[cards[i].packages[1]])) : '') : m.some(j => cards[j].copy === i) ? 'x' + (1 + m.filter(j => cards[j].copy === i).length) : cards[i].packages.length > 1 ? esc('also ' + cards[i].packages.slice(1).map(q => nameOf(pk[q])).join(', ')) : '')).join(''); };
-$('t-cards').onclick = () => show('cards', packages.map(p => listing(p.id)).join(''));
+const listing = id => { const p = pk[id], all = own.map((c, i) => i).filter(i => cards[i].packages[0] === id), m = all.filter(i => passes(cards[i])); if (!m.length) return '';
+  const many = i => 1 + all.filter(j => cards[j].copy === i).length, also = i => sixty() ? 'x' + many(i) + (cards[i].side && cards[i].packages[1] ? ', ' + esc(nameOf(pk[cards[i].packages[1]])) : '') : many(i) > 1 ? 'x' + many(i) : cards[i].jobs ? esc(cards[i].jobs.map(q => nameOf(pk[q])).join(', ')) : cards[i].packages.length > 1 ? esc('also ' + cards[i].packages.slice(1).map(q => nameOf(pk[q])).join(', ')) : '';
+  const one = m.filter(i => cards[i].copy === undefined); if (showing !== 'also') one.sort((x, y) => weight(cards[y], showing) - weight(cards[x], showing));
+  return `<h3>${esc(nameOf(p))}, ${m.length}</h3>` + one.map(i => row(i, showing === 'also' ? also(i) : (many(i) > 1 ? 'x' + many(i) + ', ' : '') + reading(cards[i], showing))).join(''); };
 const mapHelp = () => `<h3>Lines</h3><p>A line says two cards do something together. <b>Combos</b>, solid: some combo of two or three cards on ${link_('commanderspellbook.com', 'Commander Spellbook')} uses both. Bright if this deck holds the whole combo. That site is written for Commander, so Modern combos can be missing. <b>Tutors</b>, dashed: what each tutor can get, read from its rules text. Sideboard cards have no lines.</p>
 <h3>Explode and overlay</h3><p>Explode gives each package its own cloud, sized by its number of cards, copies included. Overlay lays a second Modern deck over this one. A card at 4 copies in one deck and 2 in the other counts as 2 shared and 2 extra.</p>
 <h3>Moving around</h3><p>One finger spins the map. Two fingers move it, pinch to zoom, and twist to roll it. With a mouse, hold Shift to move it.</p>`;
@@ -529,6 +539,9 @@ $('t-about').onclick = () => sixty() ? about60() : show('about', `<h2>How to rea
 <h3>Explode</h3><p>Pulls the sphere apart into one cloud per package, sized by its number of cards. Tap Sphere to put it back together. Tap a cloud to look inside: it fills the middle, the others circle it, and tapping a card shows its lines to them.</p>
 <h3>Moving around</h3><p>The same in every view. One finger spins the map. Two fingers move it, pinch to zoom, and twist to roll it. With a mouse, hold Shift to move it.</p>
 <h3>Overlay</h3><p>Lays a second deck over this one. The sphere holds both decks at once, with a patch per package. Explode it and each package becomes a cloud for each deck, in that deck's color. A cloud's area is its number of cards, so the bigger color puts more cards there. Every card counts once, in its main package. Dots are the cards: pale for shared, colored for one deck only. Tap a cloud to see what is in it. Draw 7 keeps drawing from ${esc(deck.name)}.</p>
+<h3>Groups and numbers</h3><p>In Cards, Group by sorts the map into other groups, such as mana value, card type, or how decks do with a card. Show picks the number beside each card. Filters dim everything else on the map.</p>
+<p>Lift is how many times more often this commander's lists play a card than the rest of the field. Points per game is 5 for a win and 1 for a draw, comparing lists with the card and lists without it. Better and worse are called clear only when the whole 90% range is on one side of zero.</p>
+<h3>Edit</h3><p>Try swaps and see both cards' numbers, what the list gains and loses, and the new list laid over the old one. Packages are groups of cards that go in together. Your deck stays as it is, and the result saves as a new deck on this device.</p>
 <h3>Gameplans</h3><p>Draw 7 plays out turns 1 to 3 with real colors, using only your hand and what its tutors can fetch. It finds the best engine or win you can land, then grades it on the deck owner's own table: how strong the engine is, and how early it lands. A turn-two Smothering Tithe is an S. A turn-three Rhystic Study is a C+.</p>
 <p>Keep or ship is only for Thrasios and Tymna decks, because the table was written for them. Other decks show their best line without a call.</p>
 <p>Keep at C or better on seven cards, D or better on six or five, anything on four. A plan loses a step if nothing backs it up, and several if it needs a land off the top.</p>
@@ -547,7 +560,7 @@ $('body').addEventListener('click', e => { if (dragged) { dragged = false; retur
   const b = e.target.closest('[data-card]'); if (b) pick(+b.dataset.card); });
 $('body').addEventListener('input', e => { if (e.target.id === 'why') said().why = e.target.value; });
 function setOnly(id) { only = id; if (zoomed && id !== zoomed) inspect(null); document.querySelectorAll('#legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === id)); dirty = true; }
-$('legend').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.p; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; const on = only !== id; if (on && pk[id]) return inside(id); setOnly(on ? id : null); intro(); };
+$('legend').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sift') { sift = {ranks: new Set(), clear: false}; siftChip(); dirty = true; if (view === 'cards') cardList(); return; } const id = b.dataset.p; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; const on = only !== id; if (on && pk[id]) return inside(id); setOnly(on ? id : null); intro(); };
 
 /* ---- sliding panel ---- */
 const slide = to => { document.body.classList.toggle('down', to === 'down'); document.body.classList.toggle('tall', to === 'tall'); $('panel').style.height = ''; $('grip').setAttribute('aria-expanded', to !== 'down'); };
@@ -562,6 +575,7 @@ let swallow = false; addEventListener('pointerup', drop); addEventListener('poin
 $('panel').addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 $('grip').onclick = () => slide(document.body.classList.contains('down') ? '' : 'down');
 
+/*EDIT*/
 /* ---- choosing a deck ---- */
 const HOME = {deck: {...DATA.deck, home: true}, tournaments: DATA.tournaments, combos: DATA.combos, links: DATA.links, seek: DATA.seek, cards: DATA.cards, notes: DATA.notes, lines: DATA.lines};
 const box = $('decks'), store = {get all() { try { return JSON.parse(localStorage.getItem('decks')) || []; } catch { return []; } }, set all(v) { localStorage.setItem('decks', JSON.stringify(v)); }};
@@ -569,9 +583,9 @@ box.addEventListener('close', () => { if (run && hand.length && view === 'hand')
 box.addEventListener('change', e => { const t = e.target; if (t.dataset.foe) { const at = pod.at.slice(); at[+t.dataset.foe] = t.value; setPod({...pod, at}); } else if (t.id === 'fresh') setPod({...pod, fresh: t.checked}); });
 const lead = d => d.format ? d.name : d.commanders.map(c => d.commanders.length > 1 ? c.name.split(/[ ,]/)[0] : short(c.name)).join(' and ');
 let base = null; // {d, id} of the deck underneath
-const address = () => history.replaceState(null, '', base.id === 'home' && !over ? location.pathname : '#' + base.id + (over ? '+' + over.id : ''));
+const address = () => history.replaceState(null, '', base.id === 'home' && !over ? location.pathname : '#' + base.id + (over && over.id !== 'edit' ? '+' + over.id : ''));
 const lastOf = {};
-function open(d, id) { base = {d, id}; lastOf[formatOf(d.deck)] = base; setFormat(formatOf(d.deck)); over = null; own = d.cards; ({deck, combos} = d); { const u = overlayDeck(d, {cards: [], combos: []}); cards = [...own.map(c => ({...c, seek: u.cards[own.indexOf(c)].seek, any: u.cards[own.indexOf(c)].any})), ...u.cards.slice(own.length).map(c => ({...c, in: undefined}))]; adopt(u); } T = d.tournaments; notes = d.notes || {}; lines = d.lines || []; sel = -1; hand = []; run = null; 
+function open(d, id) { base = {d, id}; lastOf[formatOf(d.deck)] = base; setFormat(formatOf(d.deck)); useGroups(d); over = null; own = d.cards; ({deck, combos} = d); slot = null; d = grouped(d); { const u = overlayDeck(d, {cards: [], combos: []}); cards = [...d.cards.map((c, i) => ({...c, seek: u.cards[i].seek, any: u.cards[i].any})), ...u.cards.slice(own.length).map(c => ({...c, in: undefined}))]; adopt(u); } T = d.tournaments; notes = d.notes || (deck.from === 'home' ? HOME.notes : {}); lines = d.lines || []; sel = -1; hand = []; run = null; 
   ranked = !sixty() && deck.commanders.map(c => c.name).sort().join() === 'Thrasios, Triton Hero,Tymna the Weaver';
   $('name').textContent = deck.name; $('sub').textContent = sixty() ? `${own.filter(c => !c.side).length} cards, ${own.filter(c => c.side).length} in the sideboard` : (lead(deck) === deck.name ? '' : lead(deck) + ', ') + own.length + ' cards'; document.title = deck.name + ' deck shape'; $('draw').textContent = 'Draw 7';
   refresh(); }
@@ -579,7 +593,7 @@ const chip = (id, mark, name, n) => `<button data-p="${id}" aria-pressed="false"
 const dot = s => `<svg viewBox="-1.6 -1.6 3.2 3.2" aria-hidden="true"><circle r="1.2" fill="${SIDE[s]}"/></svg>`;
 function refresh() { settle(); drawKinds(); explode(boom, true); if (!boom && !over) R = START.map(r => r.slice()); $('legend').innerHTML = (over ? chip('in:a', dot('a'), deck.name, side('a')) + chip('in:b', dot('b'), over.deck.name, side('b')) + chip('in:both', dot('ab'), 'Shared', side('both')) + chip('in:diff', '', 'Different', side('diff')) : '')
     + packages.filter(p => mid[p.id]).map(p => chip(p.id, icon(p.id), nameOf(p), cards.filter(c => c.packages[0] === p.id).length)).join('');
-  $('legend').scrollLeft = 0; address(); setOnly(null); slide(''); intro(); if (box.open) box.close(); }
+  siftChip(); $('legend').scrollLeft = 0; address(); setOnly(null); slide(''); intro(); if (box.open) box.close(); }
 // Lay a second deck over the open one
 // Keep both places for every card: its spot in the sphere and its spot in the package clouds.
 function adopt(u) { zoomed = null; deep = 0; cards.forEach((c, i) => { if (!over && !c.lead) c.home = c.xyz; c.apart = over ? c.xyz : u.cards[i].xyz; }); packs = u.packs; links = u.links; mates = cards.map(() => []); links.forEach(l => { mates[l.i].push(l); mates[l.j].push(l); });
@@ -588,7 +602,7 @@ function adopt(u) { zoomed = null; deep = 0; cards.forEach((c, i) => { if (!over
   const road = new Map(), of = i => cards[i].packages[0]; for (const l of links) { let x = of(l.i), y = of(l.j); if (x === y) continue; if (l.kind === 'combo' && x > y) [x, y] = [y, x]; const k = l.kind + x + '-' + y, o = road.get(k) || road.set(k, {kind: l.kind, x, y, A: new Set(), B: new Set()}).get(k), it = l.kind === 'tutor' ? l.i : l; if (l.in !== 'b') o.A.add(it); if (l.in !== 'a') o.B.add(it); }
   roads = [...road.values()].map(o => ({...o, a: o.A.size, b: o.B.size}));
   for (const p of packs) { p.apart = p.xyz; if (!over) { const m = p.m.map(i => cards[i].home); p.home = [0, 1, 2].map(k => m.reduce((s, v) => s + v[k], 0) / m.length); } } }
-async function lay(d, id) { if (formatOf(d.deck) !== formatOf(deck)) return; const under = base.d, u = overlayDeck(under, d);
+async function lay(d, id) { if (formatOf(d.deck) !== formatOf(deck)) return; const under = base.d, u = overlayDeck(grouped(under), grouped(d));
   ({cards, combos} = u); over = {d, id, deck: d.deck, T: d.tournaments}; adopt(u); notes = {...d.notes, ...under.notes}; sel = -1; hand = []; run = null; $('draw').textContent = 'Draw 7';
   $('sub').textContent = `with ${d.deck.name} laid over it, ${some(side('both'), 'card')} shared`; refresh(); }
 const lists = m => [['a', 'Only in ' + deck.name], ['b', 'Only in ' + over.deck.name], ['ab', 'In both']].map(([who, title]) => { const l = m.filter(i => cards[i].in === who), seen = new Map(); if (!l.length) return '';
@@ -602,8 +616,8 @@ function compare() { const l = packs.filter(p => p.id !== 'lead').sort((x, y) =>
   show('over', `<h2>${one.a === one.b ? 'Same number of cards in every package' : `Biggest gap: ${esc(nameOf(pk[one.id]))}`}</h2>${one.a === one.b ? '' : `<p>${versus(one)}</p>`}
 <p>${dot('a')} ${esc(deck.name)} &nbsp; ${dot('b')} ${esc(over.deck.name)}</p>
 ${l.map(p => `<button class="pack" data-pack="${p.id}"><span>${esc(nameOf(pk[p.id]))}</span><span>${bar(p.a, top, 'a')}${bar(p.b, top, 'b')}</span></button>`).join('')}
-<div class="acts"><button data-act="swap">Swap</button><button data-act="other">Change</button><button data-act="lift">Remove</button></div>`); }
-Object.assign(ACT, {swap: async () => { const under = base, o = over; open(o.d, o.id); await lay(under.d, under.id).catch(() => {}); }, other: () => menu(true), lift: () => open(base.d, base.id), all: () => { setOnly(null); intro(); }, look: () => { const id = only; explode(true, false, () => inside(id)); }});
+${over.id === 'edit' ? '<div class="acts"><button class="main" data-act="edit">Back to editing</button></div>' : '<div class="acts"><button data-act="swap">Swap</button><button data-act="other">Change</button><button data-act="lift">Remove</button></div>'}`); }
+Object.assign(ACT, {swap: async () => { const under = base, o = over; open(o.d, o.id); await lay(under.d, under.id).catch(() => {}); }, other: () => menu(true), lift: () => open(base.d, base.id), edit: () => editor(), all: () => { setOnly(null); intro(); }, look: () => { const id = only; explode(true, false, () => inside(id)); }});
 $('t-over').onclick = () => { if (!over) return menu(true); setOnly(null); sel = -1; hand = []; $('draw').textContent = 'Draw 7'; compare(); };
 const file = async (name, zip) => { const r = await fetch('/cloud/data/' + name); if (!r.ok) throw Error(name); return !zip ? r : new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(); };
 const tabs = {}, tables = async (f = 'cedh') => { const at = FORMATS[f].data; [db, book] = await (tabs[f] ||= Promise.all([file(at + 'cards.json.gz', true), file(at + 'combos.json.gz', true)])).catch(e => { delete tabs[f]; throw e; }); };
