@@ -11,7 +11,7 @@ draw. The difference compares lists of one commander with and without the packag
 import gzip
 import json
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
 from build_cards import EVENTS, OUT, SNAP, VIZ, dump, front, read_event
@@ -36,6 +36,13 @@ def mean(rows):
     return m, sum((r[2] - m * r[3]) ** 2 for r in rows) / games ** 2
 
 
+def versus(a, b):
+    """Difference in points per game, with a 90% range."""
+    (x, vx), (y, vy) = mean(a), mean(b)
+    half = 1.645 * math.sqrt(vx + vy)
+    return [round(x - y, 2), round(x - y - half, 2), round(x - y + half, 2)]
+
+
 def main():
     stats = json.loads((VIZ / "data/card_stats.json").read_text())
     reps = json.loads((VIZ / "data/reps.json").read_text())["decks"]
@@ -45,8 +52,28 @@ def main():
     by = defaultdict(list)
     for r in rows:
         by[r[0]].append(r)
+    known = json.loads((VIZ / "data/known_packages.json").read_text())
+    for kind in known["builds"]:  # the same rule as buildOf() in swaps.js
+        mine = [r for d in reps if d["lists"] == kind["lists"] for r in by[tuple(d["commanders"])]]
+        def build(cards):
+            n = [sum(c in cards for c in b["marks"]) for b in kind["builds"]]
+            return 0 if max(n) < kind["least"] or n.count(max(n)) > 1 else n.index(max(n))
+        parts = defaultdict(list)
+        for r in mine:
+            parts[build(r[1])].append(r)
+        kind["cards"] = {}
+        count = [Counter(c for r in parts[i] for c in r[1]) for i in range(len(kind["builds"]))]
+        for c in sorted(set().union(*count)):
+            share = [round(count[i][c] / len(parts[i]), 2) for i in range(len(count))]
+            if max(share) >= .1:
+                kind["cards"][c] = share
+        for i, b in enumerate(kind["builds"]):
+            assert not [n for n in b["marks"] if n not in table]
+            a, z = [r for r in parts[i] if r[3]], [r for j in parts if j != i for r in parts[j] if r[3]]
+            b["who"] = [len(parts[i]), round(len(parts[i]) / len(mine), 3), *versus(a, z)]
+            print(b["name"], b["who"])
     packs = []
-    for p in json.loads((VIZ / "data/known_packages.json").read_text())["packages"]:
+    for p in known["packages"]:
         assert not [n for n in p["needs"] + p["extra"] if n not in table], p["id"]
         need, who = set(p["needs"]), {}
         for d in reps:
@@ -57,14 +84,12 @@ def main():
             who[d["lists"]] = [len(a), round(len(a) / len(mine), 3)]
             a, b = [r for r in a if r[3]], [r for r in b if r[3]]
             if min(len(a), len(b)) >= ENOUGH:
-                (x, vx), (y, vy) = mean(a), mean(b)
-                half = 1.645 * math.sqrt(vx + vy)
-                who[d["lists"]] += [round(x - y, 2), round(x - y - half, 2), round(x - y + half, 2)]
+                who[d["lists"]] += versus(a, b)
         every = [r for r in rows if need <= r[1]]
         packs.append({**p, "lists": len(every), "who": dict(sorted(who.items(), key=lambda w: -w[1][1]))})
         print(p["name"], len(every), {k[:12]: v[1:] for k, v in list(packs[-1]["who"].items())[:4]})
     decks = {d["lists"]: {"slug": d["slug"], "name": d["nick"] or d["name"], **stats["decks"][d["slug"]]} for d in reps}
-    dump(OUT / "stats.json.gz", {"read": stats["retrieved"], "decks": decks, "packs": packs, "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
+    dump(OUT / "stats.json.gz", {"read": stats["retrieved"], "decks": decks, "packs": packs, "builds": known["builds"], "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
 
 
 if __name__ == "__main__":

@@ -149,3 +149,4 @@ Tournament data provided by [TopDeck.gg](https://topdeck.gg).
 - A commander shows up under a package if at least 1% of its lists, and at least 3, hold every card in `needs`. Points per game with and without it needs 40 lists on each side.
 - These are comparisons between players who chose differently, not experiments. The page says so wherever it shows them.
 - Edits live in the browser's storage under the deck's id. Saving makes a new deck there, built the same way as an import.
+- `builds` in the same file names the ways to play one commander. The deck owner named the three for Thrasios and Tymna. The lists also fall into those three groups on their own when clustered by card choice. `marks` came from that clustering.

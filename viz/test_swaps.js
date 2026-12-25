@@ -1,6 +1,6 @@
 // node viz/test_swaps.js   Grouping by statistics, swaps, and the package numbers.
 const assert = require('assert'), fs = require('fs'), zlib = require('zlib');
-const {GROUPINGS, regroup, put, lift_, swapped, tally, clearly} = require('./src/swaps.js'), {overlayDeck, slugOf} = require('./src/shape.js');
+const {GROUPINGS, regroup, put, lift_, buildOf, swapped, tally, clearly} = require('./src/swaps.js'), {overlayDeck, slugOf} = require('./src/shape.js');
 const D = __dirname + '/dist/cloud/data/', gz = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(D + f))), db = gz('cards.json.gz'), book = gz('combos.json.gz'), stats = gz('stats.json.gz');
 const short = n => n.split(' // ')[0].replace(/ #\d+$/, ''), names = new Set(db.cards.map(c => short(c[0])));
 for (const f of fs.readdirSync(D + 'decks')) { const d = JSON.parse(fs.readFileSync(D + 'decks/' + f)), S = stats.decks[slugOf(d.deck.commanders.map(c => c.name))]; assert(d.deck.format || S, f);
@@ -12,6 +12,7 @@ assert.strictEqual(GROUPINGS.mana.by({type: 'Sorcery', cost: '{1}{G}'}), '2 mana
 for (const [k, d] of Object.entries(stats.decks)) { assert(db.lists[k], k); const l = Object.entries(d.cards); assert(l.length > 80 && l.filter(([n]) => names.has(n)).length > .97 * l.length, k); for (const [n, s] of l) assert(s[0] > 0 && s[0] <= 100 && (s[1] === null || s[1] >= 0) && (s[4] === null || s[4] <= s[3] && s[3] <= s[5]), k + n); }
 assert.deepStrictEqual([clearly([1, 1, 'core', .3, .1, .5]), clearly([1, 1, 'core', -.3, -.5, -.1]), clearly([1, 1, 'core', .3, -.1, .5]), clearly([1, 1, 'core', null, null, null])], [1, -1, 0, 0]);
 assert.strictEqual(stats.packs.length, new Set(stats.packs.map(p => p.id)).size); for (const p of stats.packs) { assert([...p.needs, ...p.extra].every(n => names.has(n)) && p.needs.every(n => !p.extra.includes(n)), p.id); for (const w of Object.values(p.who)) assert(w[1] > 0 && w[1] <= 1 && (w.length === 2 || w[3] <= w[2] && w[2] <= w[4])); }
+for (const k of stats.builds) { assert(db.lists[k.lists] && Math.abs(k.builds.reduce((s, b) => s + b.who[1], 0) - 1) < .01); for (const b of k.builds.slice(1)) { assert.strictEqual(buildOf(k, n => b.marks.includes(n)), b); assert(b.marks.every(n => k.cards[n][k.builds.indexOf(b)] > .5)); } assert.strictEqual(buildOf(k, () => false), k.builds[0]); assert.strictEqual(buildOf(k, () => true), k.builds[0]); }
 assert(!/player|"pid"/i.test(JSON.stringify(stats)));
 // swaps pair up, and undo cleanly
 let s = put(put([], 'out', 'A'), 'in', 'X'); assert.deepStrictEqual(s, [{out: 'A', in: 'X'}]); s = put(s, 'in', 'Y'); assert.deepStrictEqual(s[1], {out: null, in: 'Y'}); assert.deepStrictEqual(put(s, 'out', 'B')[1], {out: 'B', in: 'Y'}); assert.deepStrictEqual(lift_(s, 1, 'in'), [{out: 'A', in: 'X'}]);
