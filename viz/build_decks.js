@@ -1,8 +1,18 @@
-// node viz/build_decks.js   Builds one map per deck in data/reps.json, then the deck menu.
+// node viz/build_decks.js   Builds one map per deck in data/reps.json and data/modern.json.
 const fs = require('fs'), zlib = require('zlib'), {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
 const {readLists, shapeDeck, interactions} = require('./src/shape.js');
 const V = __dirname, OUT = V + '/dist/cloud/data/', gz = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(OUT + f)));
-const reps = JSON.parse(fs.readFileSync(V + '/data/reps.json'));
+const [reps, sixty] = ['reps', 'modern'].map(f => JSON.parse(fs.readFileSync(`${V}/data/${f}.json`)));
+async function modern(todo) {
+  const db = gz('modern/cards.json.gz'), combos = gz('modern/combos.json.gz'), number = new Map(db.cards.map((c, i) => [c[0].split(' // ')[0], i]));
+  for (const r of todo) {
+    const b = fs.readFileSync(`${OUT}modern/lists/${r.lists}.bin`), lists = readLists(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), part = (o, side) => Object.entries(o).map(([n, q]) => [number.get(n), q, side]);
+    const d = await shapeDeck(db, combos, lists, [...part(r.main, false), ...part(r.side, true)], []), [, count, from, to] = db.lists[r.lists];
+    fs.writeFileSync(`${OUT}decks/${r.slug}.json`, JSON.stringify({deck: {format: 'modern', slug: r.slug, name: r.name, rep: r.event, date: r.date, place: r.place, field: r.field, from: r.from, shared: r.shared, url: r.url, colors: r.colors, commanders: []},
+      tournaments: {lists: count, from, to}, combos: d.combos, v: d.v, links: d.links, seek: d.seek, cards: d.cards}));
+    parentPort.postMessage(`${r.slug}: ${d.cards.length} cards, ${d.combos.length} combos, stress ${d.stress}`);
+  }
+}
 async function build(todo) {
   const db = gz('cards.json.gz'), combos = gz('combos.json.gz'), number = new Map(db.cards.map((c, i) => [c[0].split(' // ')[0], i]));
   for (const r of todo) {
@@ -14,11 +24,11 @@ async function build(todo) {
     parentPort.postMessage(`${r.slug}: ${d.cards.length} cards, ${d.combos.length} combos, stress ${d.stress}`);
   }
 }
-if (!isMainThread) build(workerData);
+if (!isMainThread) build(workerData[0]).then(() => modern(workerData[1]));
 else {
   const home = JSON.parse(fs.readFileSync(V + '/data/creature_factory.json'));
   fs.writeFileSync(V + '/data/creature_factory_links.json', JSON.stringify(interactions(gz('cards.json.gz'), gz('combos.json.gz'), home.cards, home.combos, home.deck.commanders)));
   fs.rmSync(OUT + 'decks', {recursive: true, force: true}); fs.mkdirSync(OUT + 'decks', {recursive: true});
   const n = Math.min(4, require('os').cpus().length);
-  for (let k = 0; k < n; k++) new Worker(__filename, {workerData: reps.decks.filter((_, i) => i % n === k)}).on('message', m => console.log(m)).on('error', e => { throw e; });
+  for (let k = 0; k < n; k++) new Worker(__filename, {workerData: [reps, sixty].map(x => x.decks.filter((_, i) => i % n === k))}).on('message', m => console.log(m)).on('error', e => { throw e; });
 }

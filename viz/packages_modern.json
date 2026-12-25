@@ -1,0 +1,128 @@
+{
+ "note": "Jobs in a 60-card Modern deck, read from Scryfall Tagger tags the same way as packages.json. 'a+b' needs both tags, '!a' needs it missing. A creature or planeswalker is a threat unless 'creatures' names another main job for it. The first match leads. Sideboard cards form their own package.",
+ "packages": [
+  {
+   "id": "land",
+   "name": "Lands"
+  },
+  {
+   "id": "fast",
+   "name": "Mana"
+  },
+  {
+   "id": "threat",
+   "name": "Threats"
+  },
+  {
+   "id": "cardeng",
+   "name": "Card advantage"
+  },
+  {
+   "id": "tutor",
+   "name": "Tutors"
+  },
+  {
+   "id": "answer",
+   "name": "Removal"
+  },
+  {
+   "id": "disrupt",
+   "name": "Disruption"
+  },
+  {
+   "id": "combo",
+   "name": "Engines and combo"
+  },
+  {
+   "id": "toolbox",
+   "name": "Other"
+  },
+  {
+   "id": "side",
+   "name": "Sideboard"
+  }
+ ],
+ "tags": {
+  "combo": [
+   "mass-reanimation",
+   "temporary-reanimation",
+   "reanimate-creature",
+   "sneak-creature",
+   "consult-cast",
+   "etb-untapper",
+   "gives-flashback",
+   "copy-instant",
+   "keyword:storm",
+   "keyword:cascade+!removal"
+  ],
+  "disrupt": [
+   "counterspell",
+   "discard-opponent",
+   "hand-disruption",
+   "prevent-cast",
+   "hate+!removal",
+   "rule-of-law",
+   "cost-increaser",
+   "gives-player-hexproof"
+  ],
+  "answer": [
+   "removal",
+   "sweeper"
+  ],
+  "tutor": [
+   "tutor",
+   "wish"
+  ],
+  "fast": [
+   "mana-dork",
+   "mana-dork-egg",
+   "mana-rock",
+   "mana-egg",
+   "ritual",
+   "cost-reducer",
+   "ramp",
+   "mana-increaser"
+  ],
+  "cardeng": [
+   "draw-engine",
+   "repeatable-draw",
+   "draw",
+   "card-advantage",
+   "burst-draw",
+   "cantrip",
+   "impulse",
+   "life-for-cards"
+  ]
+ },
+ "creatures": {
+  "answer": [
+   "keyword:evoke+removal"
+  ],
+  "disrupt": [
+   "keyword:evoke+discard-opponent",
+   "keyword:evoke+counterspell"
+  ],
+  "fast": [
+   "mana-dork",
+   "mana-dork-egg",
+   "cost-reducer"
+  ],
+  "tutor": [
+   "tutor-to-hand",
+   "tutor-equipment"
+  ]
+ },
+ "fallback": {
+  "answer": [
+   "burn",
+   "damage"
+  ],
+  "threat": [
+   "token-maker",
+   "repeatable-token-generator",
+   "gives-evasion",
+   "power-boost",
+   "equipment"
+  ]
+ }
+}

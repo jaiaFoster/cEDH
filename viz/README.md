@@ -19,6 +19,7 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `build_page.py` | Builds the page into `dist/cloud/` |
 | `fetch_meta.py`, `data/meta.json` | The most played commanders on cedhstats and their top finishes |
 | `build_cards.py`, `data/reps.json` | Card table, combos and tournament lists the page loads; picks one real list per commander |
+| `fetch_modern.py`, `build_modern.py`, `packages_modern.json`, `data/modern.json` | Modern: event lists from Magic Online, deck names, shares, one real list per deck, card table and packages |
 | `src/shape.js` | Reads a pasted decklist and builds its map, in the browser or in `build_decks.js` |
 | `build_pods.py`, `data/pods.json` | Opponents for the mulligan pod: how often each commander sits down, average lists, wins by seat |
 | `read_feedback.py`, `FEEDBACK.md`, `data/feedback_log.json` | Reads new card notes and mulligan ratings, how to act on them, and which are done |
@@ -37,6 +38,27 @@ python3 viz/fetch_meta.py 16                   # no pipe, takes about a minute
 python3 viz/build_cards.py <bulk data folder>  # the three files named at its top
 node viz/build_decks.js && python3 viz/build_page.py
 ```
+
+## Formats
+
+The tabs come from `FORMATS` in `src/index.html`. Each entry has its packages, decks, mulligan sizes, data folder and credits. A deck without `format` is cEDH.
+
+Modern data, about once a month and after every ban or big set:
+
+```
+git clone --depth 1 https://github.com/Badaro/MTGOFormatData <rules folder>
+python3 viz/fetch_modern.py <event cache> 2026-12        # months to read; repeat until it says all are in
+python3 viz/build_modern.py <event cache> <rules folder> <bulk data folder>
+node viz/build_decks.js && python3 viz/build_page.py && node viz/test_decks.js
+```
+
+- `SINCE` in `build_modern.py` is the last change to the Modern banned list. Older events are dropped, because they describe a different format. Check https://magic.wizards.com/en/banned-restricted-list first.
+- Magic Online publishes up to 32 lists per event, so a share is a share of those lists, not of everyone who entered.
+- Its site is slow and sometimes answers with an empty page. The fetcher waits between requests and tries again. The cache holds player names, so it stays out of the repository.
+- Deck names follow MTGOFormatData (MIT license). New decks can be unnamed until its maintainers add them.
+- Sideboard cards are their own entries and package, and have no lines. In list files their number has 32768 added.
+- Magic Online prints some licensed cards under other names. `data/mtgo_names.json` maps them, from Scryfall's `set:om1`.
+- No keep or ship call for Modern yet: that needs a gameplan for each deck.
 
 ## Updating the live page
 
