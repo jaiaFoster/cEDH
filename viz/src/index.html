@@ -83,6 +83,7 @@ label{display:block;margin:12px 0 4px;font-weight:700}.go{background:var(--accen
 .acts{display:flex;gap:8px;margin:10px 0}
 .acts button{flex:1;text-align:center;border-radius:8px;font-weight:700;padding:0 10px;box-shadow:inset 0 0 0 1px var(--soft)}
 .acts .main{background:var(--accent);color:#1c2415;box-shadow:none}.acts button:disabled{opacity:.45;cursor:default}
+blockquote{margin:8px 0;padding:0 0 0 12px;border-left:3px solid var(--accent)}cite{display:block;font-style:normal;font-size:14px}
 .srcs{font-size:14px;color:var(--soft)}
 dialog{border:0;padding:0;margin:auto;background:none;color:inherit;max-width:none;max-height:none}
 dialog::backdrop{background:#081214e6}
@@ -114,6 +115,8 @@ li small{display:block;font-size:14px;color:var(--soft)}
 const DATA = /*DATA*/null;
 /*PLAN*/
 /*SHAPE*/
+const {ingredients, quotesFor, isAmulet, nick} = (() => { /*AMULET*/
+return {ingredients, quotesFor, isAmulet, nick}; })();
 // Everything that differs from one format to the next. A new format needs an entry here, its data files and its packages.
 const link_ = (u, t) => `<a href="https://${u}">${t}</a>`;
 const FORMATS = {
@@ -423,6 +426,7 @@ function podMenu() { const o = pod || {seat: 0, at: ['', '', ''], fresh: false},
   if (!box.open) { $('list').scrollTop = 0; box.showModal(); } }
 const stepName = i => sixty() ? String(SIZES[i]) : ['1st 7', '2nd 7'][i] || String(SIZES[i]);
 let first7 = true; // Modern: on the play or on the draw
+let worker = null; // finds Amulet Titan lines
 let run = null; // {step, drawn, bottom: [], kept, plans: cache of planHand results}
 const need = () => 7 - SIZES[run.step], bottoming = () => run && hand.length && !run.kept && need() > 0;
 const names = l => l.map(i => esc(short(cards[i].name))).join(', ');
@@ -432,9 +436,11 @@ function deal(step) { const d = own.map((_, i) => i).filter(i => !own[i].side); 
   run = {step, drawn: d.slice(0, 7).sort((a, b) => isLand(cards[b]) - isLand(cards[a])), bottom: [], kept: false, plans: {}, said: {}};
   setOnly(null); $('draw').textContent = 'New hand'; showHand(); $('body').scrollTop = 0; }
 // Judge the cards you chose once the bottom is full; until then, the best cards to keep out of the seven.
-function plan() { const full = run.bottom.length === need(), l = full ? run.drawn.filter(i => !run.bottom.includes(i)) : run.drawn, key = l.join() + lucky();
+function plan() { const full = run.bottom.length === need(), l = full ? run.drawn.filter(i => !run.bottom.includes(i)) : run.drawn, key = l.join() + (sixty() ? first7 : lucky());
   if (run.plans[key]) return run.plans[key];
-  const mine = run; setTimeout(() => { const p = planHand(l.map(i => cards[i]), SIZES[mine.step], own, deck.commanders, ranked, lucky()); p.tip = p.bottom.map(k => l[k]);
+  const mine = run; if (sixty()) { run.plans[key] = {wait: true}; worker?.terminate(); const w = worker = new Worker('/cloud/amulet.js'), at = l.slice(); w.onmessage = e => { const p = e.data, was = mine.plans[key]; p.tip = p.bottom.map(k => at[k]); mine.plans[key] = p; if (run !== mine || view !== 'hand' || plan() !== p) return; if (was.wait) showHand(); else if ($('proj')) $('proj').innerHTML = projected(p); };
+    w.onerror = () => { mine.plans[key] = {failed: true}; if (run === mine && view === 'hand') showHand(); }; w.postMessage({at, size: SIZES[mine.step], own, onDraw: !first7}); return run.plans[key]; }
+  setTimeout(() => { const p = planHand(l.map(i => cards[i]), SIZES[mine.step], own, deck.commanders, ranked, lucky()); p.tip = p.bottom.map(k => l[k]);
     mine.plans[key] = p; if (run === mine && view === 'hand') showHand(); }, 30); }
 function planText(p) { const G = p.goal, size = SIZES[run.step];
   const why = !G ? `<p>${p.stuck.length ? `${p.stuck.map(esc).join(' and ')} cannot land by turn 3 with this mana.` : 'No engine or win here, and no tutor that lands one by turn 3.'}</p>` : `<h3>Gameplan</h3><dl class="plan">${p.turns.map(([t, l]) => `<dt>Turn ${t}</dt><dd>${esc(l.join('. ').replace(/(^|\. )([a-z])/g, (_, a, b) => a + b.toUpperCase()))}</dd>`).join('')}</dl>`
@@ -444,7 +450,22 @@ function planText(p) { const G = p.goal, size = SIZES[run.step];
 // Plain counts, no opinion: a keep or ship call needs plans for each deck, which Modern does not have yet
 function handText() { const main = own.filter(c => !c.side), lands = main.filter(isLand).length, n = hand.filter(i => isLand(cards[i])).length, mv = c => mvOf(c.cost), spells = hand.filter(i => !isLand(cards[i])), left = main.length - 7, miss = k => { let q = 1; for (let i = 0; i < k; i++) q *= (left - (lands - run.drawn.filter(i => isLand(cards[i])).length) - i) / (left - i); return q; };
   const see = first7 ? 1 : 2; return `<section class="guess"><p><b>${some(n, 'land')}, ${some(spells.length, 'spell')}.</b> ${spells.length ? `${spells.filter(i => mv(cards[i]) <= 2).length} of the spells cost 2 or less.` : ''}</p><p>${pct(1 - miss(see))} to draw a land by turn 2, ${pct(1 - miss(see + 1))} by turn 3.</p><p class="soft">${lands} of the ${main.length} main deck cards are lands.</p></section>`; }
-function showHand() { sel = -1; const {step, drawn, bottom, kept} = run, size = SIZES[step], left = need() - bottom.length, plain60 = sixty(), p = plain60 ? null : plan(), y = view === 'hand' ? $('body').scrollTop : 0;
+// Amulet Titan: what the guide looks for, the best line, and what would speed it up
+const guide = id => { const [q, where, at] = DATA.amulet.quotes[id]; return `<blockquote>“${esc(q)}”<cite><a href="${esc(DATA.amulet.url)}#${at}">${esc(where)}</a></cite></blockquote>`; };
+const five = x => Math.round(x * 20) * 5 + '%';
+function projected(p) { const list = l => l.map(([n, k]) => `${esc(nick(n))}${k > 1 ? ' x' + k : ''}`).join(', '), sum = l => l.reduce((s, o) => s + o[1], 0), outs = p.outs && [2, 3, 4].map(t => [t, p.outs.filter(o => o[2] === t)]).filter(o => o[1].length);
+  return `<h3>One draw away</h3>` + (!outs ? '<p class="soft">Checking every card</p>' : outs.length ? outs.map(([t, l]) => `<p><b>Turn ${t}</b> if your next card is one of ${sum(l)} (${pct(sum(l) / p.left)}): ${list(l)}.</p>`).join('') : `<p>${p.goal ? 'No single card makes it faster.' : 'No single card gets there by turn 4.'}</p>`)
+    + (p.goal && p.goal.turn <= 3 ? '' : `<h3>With random draws</h3>` + (!p.odds ? '<p class="soft">Playing it out</p>' : `<p>A payoff by turn 3 in about <b>${five(p.odds[3])}</b> of games${p.goal ? '' : `, by turn 4 in <b>${five(p.odds[4])}</b>`}.</p><p class="soft">${p.odds.games} games with nobody interfering. It picks lines knowing the draws, so real results are lower.</p>`)); }
+function after(p) { const G = p.goal, lib = n => own.some(c => !c.side && short(c.name) === n), fast = p.r.amulets || p.r.spelunking; if (!G) return '';
+  if (G.title === 'Primeval Titan') return (fast && lib('Hanweir Battlements') && lib('Crumbling Vestige') ? `<p><b>Then:</b> Titan finds Hanweir Battlements and Crumbling Vestige. Vestige's red mana gives Titan haste, and the attack finds two more lands.</p>` + guide('haste') : lib('Tolaria West') ? `<p><b>Then:</b> Titan can find Tolaria West and a bounceland for the next threat.</p>` + guide('west') : '') + (p.r.pact ? '<p>Summoner\'s Pact asks for 2GG on your next upkeep.</p>' : '');
+  if (G.title === 'Cultivator Colossus') return ''; const gone = ['Lotus Field', 'Aftermath Analyst'].filter(n => !lib(n)); return `<p><b>Then:</b> ${gone.length ? `the guide's Scapeshift kill needs ${gone.join(' and ')}, which ${gone.length > 1 ? 'are' : 'is'} not in this main deck. Newer lists win another way, so check that the lands you want are still in the library.` : 'the guide\'s Scapeshift section has the full kill.'}</p>`; }
+function amuletText(p, choosing) { if (p.failed) return '<section class="guess"><p>Could not work out a line. Check your connection and deal again.</p></section>'; if (p.wait) return '<section class="guess"><h3>Projected line</h3><p class="soft">Playing it out</p></section>'; const G = p.goal;
+  return `<section class="guess"><h3>Projected line</h3><div class="verdict"><b>${G ? 'Turn ' + G.turn : 'Not by turn 4'}</b><span>${G ? esc(G.title) : 'without help from the top'}</span></div>`
+    + (choosing && p.tip.length ? `<p>This is the best ${SIZES[run.step]} of the seven. It would bottom ${names(p.tip)}. <button class="link" data-act="auto">Do that</button></p>` : '')
+    + (G ? `<dl class="plan">${p.turns.map(([t, l]) => `<dt>Turn ${t}</dt><dd>${l.length ? esc(l.join('. ')) : 'Nothing to do'}</dd>`).join('')}</dl><p class="soft">Uses only the cards in this hand. Cards you draw can only help.</p>${after(p)}` : '')
+    + `<div id="proj">${projected(p)}</div><h3>What it has</h3><ul>${ingredients(p.hand).map(x => `<li class="${x.have.length ? '' : 'no'}">${esc(x.name)}${x.have.length ? `<small>${x.have.map(n => esc(nick(n))).join(', ')}</small>` : ''}</li>`).join('')}</ul>`
+    + `<h3>From the guide</h3>${quotesFor(p.hand, p.r).map(guide).join('')}<p class="soft">Quotes from <a href="${esc(DATA.amulet.url)}">${esc(DATA.amulet.title)}</a> by ${esc(DATA.amulet.by)}, ${esc(DATA.amulet.edition)}. It is older than some cards in this deck.</p><div id="fb">${rating()}</div></section>`; }
+function showHand() { sel = -1; const {step, drawn, bottom, kept} = run, size = SIZES[step], left = need() - bottom.length, plain60 = sixty(), amulet = plain60 && isAmulet(own), p = plain60 && !amulet ? null : plan(), y = view === 'hand' ? $('body').scrollTop : 0;
   hand = drawn.filter(i => !bottom.includes(i)); const G = p && p.goal, drag = need() > 0 && !kept;
   const word = !p ? 'Thinking' : !ranked ? G ? 'Turn ' + G.turn : 'No line' : p.keep ? 'Keep' : 'Ship';
   show('hand', `<ol class="steps" aria-label="Mulligans">${SIZES.slice(0, Math.max(5, step + 1)).map((_, i) => `<li class="${i === step ? 'on' : i < step ? 'off' : ''}"${i === step ? ' aria-current="step"' : ''}>${stepName(i)}</li>`).join('')}</ol>${plain60 ? `<div class="acts seat"><button data-act="play" aria-pressed="${first7}">On the play</button><button data-act="draw" aria-pressed="${!first7}">On the draw</button></div>` : podLine()}`
@@ -452,19 +473,19 @@ function showHand() { sel = -1; const {step, drawn, bottom, kept} = run, size = 
     + `<div class="${drag ? 'drag' : ''}"><div class="hand">${hand.map(i => pic(i, 'data-card')).join('')}</div></div>`
     + (kept && need() ? `<p>On the bottom: ${names(bottom)}.</p>` : '')
     + (drag ? `<div class="tray" id="tray">${bottom.map(i => pic(i, 'data-card')).join('')}<p>${left ? `Drag ${left}${bottom.length ? ' more' : ''} here to bottom` : 'Going to the bottom'}</p></div>` : '')
-    + (plain60 ? handText() : (pod ? podText() : '') + `<section class="guess"><h3>The app's guess</h3><p class="soft">Often wrong. Tell it why and it can improve.${pod ? ' It does not weigh the pod yet, so say if that changes the call.' : ''}</p><div class="verdict"><b>${word}</b><span>${!p ? '' : G ? `${ranked ? `Turn ${G.turn} ` : ''}${esc(G.title)}` : ranked ? 'No gameplan' : 'by turn 3'}</span></div>`
+    + (plain60 ? handText() + (amulet ? amuletText(p, drag && left) : '') : (pod ? podText() : '') + `<section class="guess"><h3>The app's guess</h3><p class="soft">Often wrong. Tell it why and it can improve.${pod ? ' It does not weigh the pod yet, so say if that changes the call.' : ''}</p><div class="verdict"><b>${word}</b><span>${!p ? '' : G ? `${ranked ? `Turn ${G.turn} ` : ''}${esc(G.title)}` : ranked ? 'No gameplan' : 'by turn 3'}</span></div>`
     + (p ? planText(p) + (drag && left && p.tip.length ? `<p>It would bottom ${names(p.tip)}. <button class="link" data-act="auto">Do that</button></p>` : '') + `<div id="fb">${rating()}</div>` : '') + '</section>'));
   $('body').scrollTop = y; }
 // What you think of the guess. It belongs to this exact hand, so moving a card starts a new one.
-const said = () => run.said[hand.join() + JSON.stringify(pod && [pod.seat, pod.at])] ||= {right: null, why: '', sent: ''};
+const said = () => run.said[hand.join() + (sixty() ? first7 : JSON.stringify(pod && [pod.seat, pod.at]))] ||= {right: null, why: '', sent: ''};
 function rating() { const f = said(); if (f.sent) return `<p role="status">${f.sent === 'busy' ? 'Saving' : TOLD[f.sent]}</p>`;
-  return `<div class="acts"><button data-rate="1" aria-pressed="${f.right === true}">It's right</button><button data-rate="0" aria-pressed="${f.right === false}">It's wrong</button></div>` + (f.right === null ? '' : `<label for="why">Why?</label><textarea id="why" class="short" maxlength="2000" placeholder="${f.right ? 'What makes this the right call' : 'What it missed, and what you would do'}">${esc(f.why)}</textarea><button class="go" data-send>Send</button><p class="soft">Saves the hand, the pod, the guess and your words. No name attached.</p>`); }
-async function sendRating() { const f = said(), p = plan(), at = run, G = p && p.goal, n = l => l.map(i => cards[i].name); if (f.sent || !p) return; f.sent = 'busy'; $('fb').innerHTML = rating();
-  const ok = await record('mulligan', {deck: deck.name, deckId: base.id.startsWith('mine-') ? 'import' : base.id, commanders: deck.commanders.map(c => c.name), step: stepName(at.step), hand: n(hand), bottom: n(at.bottom), stillToBottom: Math.max(0, need() - at.bottom.length), kept: at.kept, pod: pod && {seat: pod.seat, decks: seats().map(x => x.you ? 'You' : x.d ? x.d.cmd.join(' and ') : 'Unknown')},
+  return `<div class="acts"><button data-rate="1" aria-pressed="${f.right === true}">It's right</button><button data-rate="0" aria-pressed="${f.right === false}">It's wrong</button></div>` + (f.right === null ? '' : `<label for="why">Why?</label><textarea id="why" class="short" maxlength="2000" placeholder="${f.right ? 'What makes this the right call' : 'What it missed, and what you would do'}">${esc(f.why)}</textarea><button class="go" data-send>Send</button><p class="soft">Saves the hand, ${sixty() ? 'the line' : 'the pod, the guess'} and your words. No name attached.</p>`); }
+async function sendRating() { const f = said(), p = plan(), at = run, G = p && p.goal, n = l => l.map(i => cards[i].name); if (f.sent || !p || p.wait || p.failed) return; f.sent = 'busy'; $('fb').innerHTML = rating();
+  const ok = await record('mulligan', {deck: deck.name, deckId: base.id.startsWith('mine-') ? 'import' : base.id, commanders: deck.commanders.map(c => c.name), step: stepName(at.step), hand: n(hand), bottom: n(at.bottom), stillToBottom: Math.max(0, need() - at.bottom.length), kept: at.kept, ...sixty() && {format: 'modern', onDraw: !first7}, pod: !sixty() && pod && {seat: pod.seat, decks: seats().map(x => x.you ? 'You' : x.d ? x.d.cmd.join(' and ') : 'Unknown')},
     guess: {call: !ranked ? null : p.keep ? 'keep' : 'ship', grade: ranked ? p.grade : null, plan: G ? {turn: G.turn, title: G.title, turns: p.turns} : null, bottom: p.tip ? n(p.tip) : []}, right: f.right, why: f.why.trim()});
   f.sent = ok === 'no' ? '' : ok; if (run === at && view === 'hand') $('fb').innerHTML = rating(); }
 const move = (i, down) => { const b = run.bottom.filter(x => x !== i); if (down) b.push(i); run.bottom = b.slice(-need()); showHand(); };
-const ACT = {pod: podMenu, play: () => { first7 = true; showHand(); }, draw: () => { first7 = false; showHand(); }, keep: () => { run.kept = true; showHand(); }, mull: () => deal(run.step + 1), auto: () => { const p = plan(); if (p) run.bottom = p.tip.slice(); showHand(); }};
+const ACT = {pod: podMenu, play: () => { first7 = true; showHand(); }, draw: () => { first7 = false; showHand(); }, keep: () => { run.kept = true; showHand(); }, mull: () => deal(run.step + 1), auto: () => { const p = plan(); if (p && p.tip) run.bottom = p.tip.slice(); showHand(); }};
 // Drag a card to the bottom tray and back. A plain tap still opens the card.
 let lift = null, dragged = false;
 $('body').addEventListener('pointerdown', e => { dragged = false; const el = e.target.closest('.drag [data-card], .tray [data-card]'); if (el && e.isPrimary && !e.button) lift = {el, i: +el.dataset.card, x: e.clientX, y: e.clientY, id: e.pointerId}; });
@@ -492,6 +513,7 @@ const about60 = () => show('about', `<h2>How to read this map</h2>
 <p>Deck names follow the community rules in ${link_('github.com/Badaro/MTGOFormatData', 'MTGOFormatData')}. Each deck in the menu is one real list, not a blend.</p>
 ${mapHelp()}
 <h3>Hands</h3><p>Draw 7 draws from the main deck. There is no free mulligan: you see seven each time and bottom down to six, five, four. Drag cards to the tray, or tap one and choose from its page. There is no keep or ship call for Modern.</p>
+<p>Amulet Titan hands also get a projected line: the earliest turn the cards you can see cast Primeval Titan, Cultivator Colossus, or Scapeshift with Amulet or Spelunking and four lands. The search was checked against the worked hands in <a href="${esc(DATA.amulet.url)}">${esc(DATA.amulet.title)}</a> by ${esc(DATA.amulet.by)}. It leaves out opponents, extra draws from Spelunking, and playing around removal.</p>
 <h3>Packages</h3><p>From ${link_('scryfall.com/docs/tagger-tags', 'Scryfall Tagger')} community tags. Creatures and planeswalkers count as threats unless their main use is another job, such as Solitude as removal. Sideboard cards form their own package.</p>
 <h3>What you write</h3><p>Card notes are kept on this device and stored on this site so the app can improve. They carry no name. Only the site's owner can read them.</p>
 <p class="soft">Card images from ${link_('scryfall.com', 'Scryfall')}, © Wizards of the Coast. Unofficial fan content. Not affiliated with Wizards of the Coast or any site above.</p>`);
