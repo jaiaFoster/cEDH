@@ -80,6 +80,7 @@ label{display:block;margin:12px 0 4px;font-weight:700}.go{background:var(--accen
 .acts{display:flex;gap:8px;margin:10px 0}
 .acts button{flex:1;text-align:center;border-radius:8px;font-weight:700;padding:0 10px;box-shadow:inset 0 0 0 1px var(--soft)}
 .acts .main{background:var(--accent);color:#1c2415;box-shadow:none}.acts button:disabled{opacity:.45;cursor:default}
+blockquote{margin:8px 0;padding:0 0 0 12px;border-left:3px solid var(--accent)}cite{display:block;font-style:normal;font-size:14px}
 .srcs{font-size:14px;color:var(--soft)}
 dialog{border:0;padding:0;margin:auto;background:none;color:inherit;max-width:none;max-height:none}
 dialog::backdrop{background:#081214e6}
