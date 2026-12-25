@@ -2,6 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { moxfieldPause, moxfieldTurn } from "./moxfield.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, "public");
@@ -300,6 +301,7 @@ async function fetchMoxfield(id, { fetcher = fetch, timeout = 10000 } = {}) {
     "https://api2.moxfield.com/v3/decks/all/" + encodeURIComponent(id);
   let response;
   try {
+    if (fetcher === fetch) await moxfieldTurn(); // shares one request a second with /cloud
     response = await fetcher(endpoint, {
       signal: AbortSignal.timeout(timeout),
       headers: {
@@ -311,6 +313,7 @@ async function fetchMoxfield(id, { fetcher = fetch, timeout = 10000 } = {}) {
   } catch {
     throw Error("Moxfield is unavailable. Use the pasted export option below.");
   }
+  if (response.status === 429 && fetcher === fetch) moxfieldPause();
   if (
     response.status === 403 ||
     response.status === 429 ||
