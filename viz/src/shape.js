@@ -8,23 +8,25 @@ const mvOf = cost => [...cost.split(' // ')[0].matchAll(/{([^}]+)}/g)].reduce((s
 function gets(rule, row) { if (rule === 1) return true; const type = row[2].split(' // ')[0].toLowerCase(), e = row[5] || {}, mv = mvOf(row[1]), [pow, tou] = (e.p || '/').split('/').map(v => parseInt(v) || 0), front = row[1].split(' // ')[0];
   const is = w => w === 'permanent' ? !/instant|sorcery/.test(type) : type.split(/[^a-z']+/).includes(w);
   return rule.some(a => (a.t || []).every(w => w[0] === '!' ? !is(w.slice(1)) : is(w)) && !(mv > a.hi) && !(mv < a.lo) && (!a.cost || /^{[01]}$/.test(front)) && (!a.col || front.includes(a.col)) && !(a.pow !== undefined && (!e.p || pow > a.pow)) && !(a.tou !== undefined && (!e.p || tou > a.tou)) && (!a.mana || !!e.m)); }
-const ORDER = ['land', 'oracle', 'tutor', 'cardeng', 'manaeng', 'fast', 'toolbox', 'combo', 'answer'];
+const ORDER = ['land', 'oracle', 'tutor', 'cardeng', 'manaeng', 'fast', 'toolbox', 'combo', 'answer', 'threat', 'disrupt', 'side']; // every format's packages; the order only settles cEDH's main package
+const SIDEBOARD = 32768; // added to a card's number in lists when it is in the sideboard
 const readLists = buf => { const a = new Uint16Array(buf), out = []; for (let i = 0; i < a.length; i += a[i] + 1) out.push(a.subarray(i + 1, i + 1 + a[i])); return out; };
 const imageOf = id => { const k = id.replace('+', ''), u = f => `https://cards.scryfall.io/normal/${f}/${k[0]}/${k[1]}/${k}.jpg`; return id.endsWith('+') ? [u('front'), u('back')] : [u('front')]; };
 const cardOf = r => { const e = r[5] || {}; return {name: r[0], cost: r[1], type: r[2], mana: e.m, tapped: e.t, dork: e.d, rock: e.r, colors: e.c}; };
 
 // Combo pieces join that package too, then the first match in ORDER leads
-function settlePackages(cards, found) {
+function settlePackages(cards, found, format) {
   for (const v of found) for (const i of v.cards) if (!cards[i].packages.includes('combo') && !cards[i].packages.includes('oracle')) cards[i].packages.push('combo');
+  if (format) { for (const c of cards) { if (!c.packages.length) c.packages = ['toolbox']; if (c.side && c.packages[0] !== 'side') c.packages.unshift('side'); } return; } // the card table already puts the main job first
   for (const c of cards) { const spell = !c.type.split(' // ')[0].includes('Land'), l = ORDER.filter(p => c.packages.includes(p));
     c.packages = l.length ? spell && l[0] === 'land' && l.length > 1 ? [...l.slice(1), 'land'] : l : ['toolbox']; } }
 
-// main: [[card number or an unknown name, copies]]. cmd: card numbers of the commanders.
+// main: [[card number or an unknown name, copies, true if in the sideboard]]. cmd: card numbers of the commanders.
 // Yields now and then so a phone stays responsive; run it with `await`.
 async function shapeDeck(db, combos, lists, main, cmd, pause = () => null) {
-  const n = main.length, at = new Map(main.map(([id], i) => [id, i])), zone = new Set(cmd);
-  const cards = main.map(([id]) => typeof id === 'number' ? {...cardOf(db.cards[id]), packages: db.cards[id][3] ? db.cards[id][3].split(' ') : [], img: imageOf(db.cards[id][4])}
-    : {name: id, cost: '', type: 'Not in the card data', packages: [], img: []});
+  const n = main.length, at = new Map(main.map(([id, , side], i) => [side && typeof id === 'number' ? id + SIDEBOARD : id, i])), zone = new Set(cmd);
+  const cards = main.map(([id, , side]) => typeof id === 'number' ? {...cardOf(db.cards[id]), ...side && {side}, packages: db.cards[id][3] ? db.cards[id][3].split(' ') : [], img: imageOf(db.cards[id][4])}
+    : {name: id, ...side && {side}, cost: '', type: 'Not in the card data', packages: [], img: []});
   // combos this deck completes, commanders included
   const found = [];
   for (const [id, ids, res] of combos.combos) {
@@ -32,7 +34,7 @@ async function shapeDeck(db, combos, lists, main, cmd, pause = () => null) {
     for (let k = 0; k < ids.length && ok; k++) { if (at.has(all[k]) && ids[k] >= 0) mine++; else ok = zone.has(all[k]); }
     if (ok && mine) found.push({id, cards: all.filter(i => at.has(i)).map(i => at.get(i)), zone: all.filter(i => !at.has(i)).map(i => db.cards[i][0]), result: res.map(r => combos.results[r])});
   }
-  settlePackages(cards, found);
+  settlePackages(cards, found, db.format);
 
   // how often cards share a list
   const N = lists.length, cnt = new Float64Array(n), both = Array.from({length: n}, () => new Float64Array(n));
@@ -91,7 +93,7 @@ async function shapeDeck(db, combos, lists, main, cmd, pause = () => null) {
 // seek, a tutor gets the card: {tutor: [its own words, 'any' or card list]}. A commander that tutors is stored as c0 or c1.
 function interactions(db, book, cards, found, commanders) {
   const ids = numbers(db), of = n => ids.get(plain(n.split(' // ')[0])), at = new Map(), seen = new Map(), seek = {}, key = (i, j) => Math.min(i, j) + '-' + Math.max(i, j);
-  cards.forEach((c, i) => { const id = of(c.name); if (c.copy === undefined && id !== undefined) at.set(id, i); });
+  cards.forEach((c, i) => { const id = of(c.name); if (c.copy === undefined && !c.side && id !== undefined) at.set(id, i); });
   for (const [, l] of book.combos) { const mine = [...new Set(l.map(i => i < 0 ? -i - 1 : i))].filter(i => at.has(i)).map(i => at.get(i));
     mine.forEach((i, k) => { for (const j of mine.slice(k + 1)) seen.set(key(i, j), (seen.get(key(i, j)) || 0) + 1); }); }
   const whole = new Set(); for (const v of found) v.cards.forEach((i, k) => { for (const j of v.cards.slice(k + 1)) if (i !== j) whole.add(key(i, j)); });
@@ -103,9 +105,9 @@ function interactions(db, book, cards, found, commanders) {
 // Two decks compared package by package. Every package has one cloud per deck, sharing a center; a cloud's area is its number of
 // cards, so the bigger color puts more cards there. Each card counts once, in its main package. Returns a's cards first, in order.
 // xyz is the exploded view, flat on with nothing hidden. home is the same cards on one sphere.
-const SPOT = {land: [-.55, .55], cardeng: [.05, .85], fast: [.6, .5], answer: [-.05, -.25], tutor: [-.75, -.35], manaeng: [.75, -.2], lead: [.05, .2], combo: [-.4, -.85], oracle: [.1, -.8], toolbox: [.55, -.75]};
+const SPOT = {land: [-.55, .55], cardeng: [.05, .85], fast: [.6, .5], answer: [-.05, -.25], tutor: [-.75, -.35], manaeng: [.75, -.2], lead: [.05, .2], combo: [-.4, -.85], oracle: [.1, -.8], toolbox: [.55, -.75], threat: [.7, -.15], disrupt: [.1, -.8], side: [.95, -.9]};
 function overlayDeck(a, b) {
-  const key = c => plain(c.name.split(' // ')[0]), cards = a.cards.map(c => ({...c, in: 'a', near: []})), at = new Map(cards.map((c, i) => [key(c), i])), to = [];
+  const key = c => plain(c.name.split(' // ')[0]) + (c.copy === undefined ? '' : c.name.match(/ #\d+$/)[0]) + (c.side ? ' side' : ''), cards = a.cards.map(c => ({...c, in: 'a', near: []})), at = new Map(cards.map((c, i) => [key(c), i])), to = [];
   b.cards.forEach((c, i) => { const j = at.get(key(c)); if (j !== undefined) { cards[j].in = 'ab'; cards[j].lists2 = c.lists; to[i] = j; } else { to[i] = cards.length; cards.push({...c, in: 'b', near: [], lists2: c.lists, from: i}); } });
   for (const c of cards) if (c.from !== undefined) { c.pairs = c.pairs.map(q => ({...q, card: to[q.card]})); if (c.copy !== undefined) c.copy = to[c.copy]; delete c.from; }
   // A shared card uses the open deck's label, so it can never count for two packages.
@@ -162,18 +164,20 @@ function globe(cards, packs) {
 
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
 function numbers(db) { // card number by full name and by front face
-  if (!db.byName) { db.byName = new Map(); db.cards.forEach((c, i) => { const k = plain(c[0]), f = plain(c[0].split(' // ')[0]); if (!db.byName.has(k)) db.byName.set(k, i); if (!db.byName.has(f)) db.byName.set(f, i); }); }
+  if (!db.byName) { db.byName = new Map(); db.cards.forEach((c, i) => { const k = plain(c[0]), f = plain(c[0].split(' // ')[0]); if (!db.byName.has(k)) db.byName.set(k, i); if (!db.byName.has(f)) db.byName.set(f, i); }); for (const [k, i] of Object.entries(db.alias || {})) if (!db.byName.has(plain(k))) db.byName.set(plain(k), i); }
   return db.byName; }
 
 // Reads the text exports of Moxfield, Archidekt, MTGO, Arena and plain "1 Card Name" lists.
 function readDeckText(text, db) {
   numbers(db);
-  const main = new Map(), cmd = [], missing = []; let part = 'main';
+  const main = new Map(), cmd = [], missing = [], side = new Map(), sixty = !!db.format; let part = 'main', total = 0;
   const put = (name, q, isCmd) => { const id = db.byName.get(plain(name)) ?? db.byName.get(plain(name.split(/\s*\/\/?\s*/)[0])), key = id ?? name;
     if (id === undefined) missing.push(name);
+    if (sixty) { const to = isCmd ? side : main; to.set(key, (to.get(key) || 0) + q); if (!isCmd) total += q; return; }
     if (isCmd && id !== undefined) { if (!cmd.includes(id)) cmd.push(id); } else main.set(key, (main.get(key) || 0) + q); };
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim(); if (!line || /^(\/\/|#)/.test(line)) continue;
+    const line = raw.trim(); if (!line && sixty && total >= 60 && part === 'main') part = 'side'; // many exports only leave a blank line before the sideboard
+    if (!line || /^(\/\/|#)/.test(line)) continue;
     const head = line.replace(/[:(].*$/, '').replace(/[^a-z ]/gi, '').trim().toLowerCase();
     if (!/^\d/.test(line) && /^(commanders?|command zone)$/.test(head)) { part = 'cmd'; continue; }
     if (!/^\d/.test(line) && /^(sideboard|maybeboard|considering|tokens?|attractions?|stickers?|companion)$/.test(head)) { part = head === 'sideboard' ? 'side' : 'skip'; continue; }
@@ -185,6 +189,7 @@ function readDeckText(text, db) {
     name = name.replace(/\s*\*[^*]*\*/g, '').replace(/\s*[\[{^].*$/, '').replace(/\s+\([A-Z0-9_]{2,8}\)(\s+\S+)?\s*$/i, '').replace(/\s+#.*$/, '').trim();
     if (name) put(name, q, isCmd);
   }
+  if (sixty) return {main, side, missing, total};
   // MTGO exports keep commanders in the sideboard; anything there that cannot lead a deck is ignored
   const lead = i => (db.cards[i][5] || {}).c !== undefined, named = cmd.filter(lead).slice(0, 2);
   // Otherwise guess: the pair or single legend in the list that people actually play as commanders
@@ -194,5 +199,7 @@ function readDeckText(text, db) {
     if (known) guess = legends.filter(i => known[0].includes(front(i))); }
   return {main, commanders: named, guess, missing, legends: [...ids].filter(lead)};
 }
+// Which known deck a list is nearest to: [slug, share of that deck's usual cards it holds], best first
+const closest = (main, db) => Object.entries(db.lists).filter(([k]) => k !== '_all').map(([k, l]) => [k, l[4].reduce((s, [i, n]) => s + Math.min(n, main.get(i) || 0), 0) / l[4].reduce((s, x) => s + x[1], 0)]).sort((a, b) => b[1] - a[1]);
 const slugOf = names => names.map(n => n.split(' // ')[0]).sort().join(' ').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-if (typeof module !== 'undefined') module.exports = {settlePackages, gets, mvOf, interactions, readLists, shapeDeck, overlayDeck, readDeckText, slugOf, cardOf};
+if (typeof module !== 'undefined') module.exports = {closest, SIDEBOARD, settlePackages, gets, mvOf, interactions, readLists, shapeDeck, overlayDeck, readDeckText, slugOf, cardOf};

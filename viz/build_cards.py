@@ -126,22 +126,21 @@ def finds(name, kind, mv, text):
     return best or [out[0][0], [a for o in out for a in o[1]]]
 
 
-def main():
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
-    tags_date = bulk(folder)
-    cfg = json.loads((VIZ / "packages.json").read_text())
-    with ProcessPoolExecutor() as pool:
-        rows = [r for chunk in pool.map(read_event, sorted(EVENTS), chunksize=40) for r in chunk]
-    seen = Counter(n for r in rows for n in r["main"]) + Counter(n for r in rows for n in r["cmd"])
-
+def pick_cards(folder, wanted, fmt):
+    """One printing per wanted name: {front name: Scryfall card}, a printing legal in the format first."""
     cards = {}
     for line in gzip.open(folder / "oracle_cards.gz"):
         c = json.loads(line)
         if c["layout"] in ("token", "double_faced_token", "art_series", "emblem") or c["set_type"] == "memorabilia":
             continue
         n = front(c["name"])
-        if seen[n] >= 2 and (n not in cards or c["legalities"]["commander"] == "legal"):
+        if wanted(n) and (n not in cards or c["legalities"][fmt] == "legal"):
             cards[n] = c
+    return cards
+
+
+def tags_of(folder, cards):
+    """Every Scryfall Tagger tag of each card, parents included."""
     tags = {}
     for line in gzip.open(folder / "oracle_tags.gz"):
         t = json.loads(line)
@@ -161,42 +160,41 @@ def main():
             if g["oracle_id"] in by_oracle:
                 slugs = slugs or {tags[x]["slug"] for x in up(tid, set())}
                 have[by_oracle[g["oracle_id"]]] |= slugs
-    names = sorted(cards, key=lambda n: (-seen[n], n))
-    number = {n: i for i, n in enumerate(names)}
-    table = []
-    for n in names:
-        c = cards[n]
-        faces = c.get("card_faces", [{}])
-        text = c.get("oracle_text") or " // ".join(f.get("oracle_text", "") for f in faces)
-        kind = c["type_line"]
-        two = "image_uris" not in c
-        extra = {}
-        made = "".join(x for x in "WUBRGC" if x in c.get("produced_mana", []))
-        if made:
-            extra["m"] = made
-        if "Land" in kind and re.search(r"enters tapped\.", text) and "you may pay" not in text:
-            extra["t"] = 1
-        if "mana-dork" in have[n]:
-            extra["d"] = 1
-        if "mana-rock" in have[n]:
-            extra["r"] = 1
-        cmd = "Legendary" in kind.split(" // ")[0] and re.search(r"Creature|Vehicle|Spacecraft|Background", kind.split(" // ")[0]) or "can be your commander" in text
-        if cmd:
-            extra["c"] = "".join(c["color_identity"]) or "C"
-        get = finds(n, kind, int(c.get("cmc") or 0), text)
-        if get:
-            extra["f"] = get
-        if "Creature" in kind.split(" // ")[0]:
-            f0 = c if "power" in c else faces[0]
-            extra["p"] = f0.get("power", "") + "/" + f0.get("toughness", "")
-        # number of lists is implied by order; the image address is built from the id
-        table.append([c["name"], c.get("mana_cost") or faces[0].get("mana_cost", ""), kind, " ".join(packages(c, have[n], cfg)),
-                      c["id"] + ("+" if two else "")] + ([extra] if extra else []))
-    (OUT / "lists").mkdir(parents=True, exist_ok=True)
-    dump = lambda p, x: p.write_bytes(gzip.compress(json.dumps(x, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
+    return have
 
+
+def row_of(n, c, have, packs):
+    """One line of the card table: name, cost, type, packages, picture, then whatever else is worth knowing."""
+    faces = c.get("card_faces", [{}])
+    text = c.get("oracle_text") or " // ".join(f.get("oracle_text", "") for f in faces)
+    kind = c["type_line"]
+    two = "image_uris" not in c
+    extra = {}
+    made = "".join(x for x in "WUBRGC" if x in c.get("produced_mana", []))
+    if made:
+        extra["m"] = made
+    if "Land" in kind and re.search(r"enters tapped\.", text) and "you may pay" not in text:
+        extra["t"] = 1
+    if "mana-dork" in have:
+        extra["d"] = 1
+    if "mana-rock" in have:
+        extra["r"] = 1
+    cmd = "Legendary" in kind.split(" // ")[0] and re.search(r"Creature|Vehicle|Spacecraft|Background", kind.split(" // ")[0]) or "can be your commander" in text
+    if cmd:
+        extra["c"] = "".join(c["color_identity"]) or "C"
+    get = finds(n, kind, int(c.get("cmc") or 0), text)
+    if get:
+        extra["f"] = get
+    if "Creature" in kind.split(" // ")[0]:
+        f0 = c if "power" in c else faces[0]
+        extra["p"] = f0.get("power", "") + "/" + f0.get("toughness", "")
+    # number of lists is implied by order; the image address is built from the id
+    return [c["name"], c.get("mana_cost") or faces[0].get("mana_cost", ""), kind, " ".join(packs), c["id"] + ("+" if two else "")] + ([extra] if extra else [])
+
+
+def combos_of(folder, number, common):
+    """Commander Spellbook combos of two or three cards that are all in the table and not too rare."""
     combos = []
-    common = sum(1 for n in names if seen[n] >= 5)
     for v in json.load(gzip.open(folder / "variants.json.gz"))["variants"]:
         ids = [number.get(front(u["card"]["name"])) for u in v["uses"]]
         if v["status"] != "OK" or v["requires"] or None in ids or not 2 <= len(ids) <= 3 or max(ids) >= common or any(u["quantity"] > 1 for u in v["uses"]):
@@ -207,7 +205,28 @@ def main():
                        ["Win the game"] if "Win the game" in made else made[:2], v.get("popularity") or 0])
     results = sorted({r for c in combos for r in c[2]})
     combos.sort(key=lambda c: -c[3])
-    dump(OUT / "combos.json.gz", {"results": results, "combos": [[c[0], c[1], [results.index(r) for r in c[2]]] for c in combos]})
+    return {"results": results, "combos": [[c[0], c[1], [results.index(r) for r in c[2]]] for c in combos]}
+
+
+def dump(p, x):
+    p.write_bytes(gzip.compress(json.dumps(x, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
+
+
+def main():
+    folder = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
+    tags_date = bulk(folder)
+    cfg = json.loads((VIZ / "packages.json").read_text())
+    with ProcessPoolExecutor() as pool:
+        rows = [r for chunk in pool.map(read_event, sorted(EVENTS), chunksize=40) for r in chunk]
+    seen = Counter(n for r in rows for n in r["main"]) + Counter(n for r in rows for n in r["cmd"])
+    cards = pick_cards(folder, lambda n: seen[n] >= 2, "commander")
+    have = tags_of(folder, cards)
+    names = sorted(cards, key=lambda n: (-seen[n], n))
+    number = {n: i for i, n in enumerate(names)}
+    table = [row_of(n, cards[n], have[n], packages(cards[n], have[n], cfg)) for n in names]
+    (OUT / "lists").mkdir(parents=True, exist_ok=True)
+    combos = combos_of(folder, number, sum(1 for n in names if seen[n] >= 5))
+    dump(OUT / "combos.json.gz", combos)
 
     groups = defaultdict(list)
     for r in sorted(rows, key=lambda r: (r["date"], r["tid"], r["place"]), reverse=True):
@@ -247,7 +266,7 @@ def main():
                      "date": best["date"], "place": best["place"], "field": best["field"], "from": len(cand), "shared": round(shared), "main": dict(sorted(best["main"].items()))})
         print(m["nick"], "|", m["name"], "| candidates", len(cand), "of", len(m["top"]), "| shares", round(shared), "|", best["event"][:40], best["place"], "/", best["field"])
     (VIZ / "data/reps.json").write_text(json.dumps({"retrieved": meta["retrieved"], "decks": reps}, indent=1, ensure_ascii=False) + "\n")
-    print(len(rows), "lists,", len(table), "cards,", len(combos), "combos,", len(index), "list files")
+    print(len(rows), "lists,", len(table), "cards,", len(combos["combos"]), "combos,", len(index), "list files")
 
 
 if __name__ == "__main__":
