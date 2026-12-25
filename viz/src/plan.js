@@ -19,7 +19,9 @@ const ENGINES = {
 const OCULUS = ['', 'A', 2]; // the owner's packet grades a turn-2 Oculus A; no table entry
 const WIN = ['', 'S', 3];
 // Extra goals for decks without the owner's ranking. Used only to choose which line to show, never as a grade.
-const MORE = {'Necropotence': ['BBB', 'A', 2, 'guess'], 'Ad Nauseam': ['3BB', 'S', 3, 'guess'], 'The One Ring': ['4', 'A', 3, 'guess']};
+const MORE = {'Necropotence': ['BBB', 'A', 2, 'guess'], 'Ad Nauseam': ['3BB', 'S', 3, 'guess'], 'The One Ring': ['4', 'A', 3, 'guess'],
+  // payoffs worth keeping a hand for, with the turn they are due, as several Rograkh/Silas primers list them (sources in data/primers.json)
+  'Wheel of Fortune': ['2R', 'A', 2, 'guess'], 'Windfall': ['2U', 'A', 2, 'guess'], 'Timetwister': ['2U', 'B', 2, 'guess'], 'Necrodominance': ['2BBB', 'A', 2, 'guess'], 'Peer into the Abyss': ['4BBB', 'S', 3, 'guess']};
 const RITUALS = {'Dark Ritual': ['B', [B_, B_, B_]], 'Cabal Ritual': ['1B', [B_, B_, B_]], 'Rite of Flame': ['R', [R_, R_]], 'Pyretic Ritual': ['1R', [R_, R_, R_]],
   'Desperate Ritual': ['1R', [R_, R_, R_]], 'Seething Song': ['2R', [R_, R_, R_, R_, R_]]};
 const BASIC = {Plains: W_, Island: U_, Swamp: B_, Mountain: R_, Forest: G_};

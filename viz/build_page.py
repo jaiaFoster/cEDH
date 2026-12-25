@@ -43,6 +43,9 @@ for d in data["pods"]["decks"]:
 known = json.loads((VIZ / "data/card_notes.json").read_text(encoding="utf-8"))
 index = {c["name"].split(" // ")[0]: i for i, c in enumerate(data["cards"])}
 data["notes"] = known["notes"]
+data["primers"] = json.loads((VIZ / "data/primers.json").read_text(encoding="utf-8"))["decks"]
+for slug, p in data["primers"].items():  # every line needs an author with a link
+    assert {a for a, _ in p["hands"]} | {a for a, _ in p["cards"].values()} == set(p["by"]), slug
 data["lines"] = [{**x, "cards": [index[n] for n in x["cards"]]} for x in known["extra_lines"]]
 data["sources"] = {k: {"by": "Deck owner's own testing"} if k == "own" else {"by": s["by"], "url": s["url"]}
                    for k, s in known["sources"].items()}

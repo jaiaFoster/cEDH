@@ -13,6 +13,8 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `data/creature_factory.json` | The saved map. No player names or ids |
 | `src/index.html`, `src/plan.js` | The page, and the planner that finds a hand's gameplan and tutor targets |
 | `data/card_notes.json` | What each card does here, with sources |
+| `data/primers.json` | Opening-hand advice and card notes for 16 commanders, in our words, each line with the primer author it came from |
+| `data/primer_hands.json`, `score_hands.js` | Hands that primer authors judged, and how often the planner agrees |
 | `fetch_images.py`, `data/card_images.json` | Scryfall image links for the deck's own printings; the page loads them from Scryfall |
 | `build_notes.py`, `CARD_NOTES.md` | Checks the notes and writes the readable version |
 | `read_text.py` | Works out jobs from rules text alone, as a second opinion on the packages |
@@ -139,7 +141,7 @@ My own choices, for the owner to review:
 Not modeled: opponents, seat, Gemstone Caverns starting in play, Chord of Calling, Sowing Mycospawn,
 what Birthing Pod and Survival of the Fittest find once in play.
 
-Not built yet: engine rankings and card notes for other decks, winning-list overlay.
+Not built yet: engine rankings for other decks, winning-list overlay.
 
 Tournament data provided by [TopDeck.gg](https://topdeck.gg).
 
@@ -150,3 +152,10 @@ Tournament data provided by [TopDeck.gg](https://topdeck.gg).
 - These are comparisons between players who chose differently, not experiments. The page says so wherever it shows them.
 - Edits live in the browser's storage under the deck's id. They are trials only: nothing here saves or changes a deck. Real edits are made on Moxfield, and swaps already made there are cleared.
 - `builds` in the same file are the ways to play each commander, with the rules explained in `builds_note`. They were found by clustering each commander's lists by the cards they share, then writing down the cards that separate the groups. Three commanders have none because their lists did not form steady groups. Check them again after a new set.
+- `by` on a build is who named it: the owner, or a source and its address. Without it the name is ours, and the page says so.
+
+## Primers
+
+`data/primers.json` was written by hand on 2026-12-25 after reading about 175 public Moxfield primers. Write new lines in our own words and name the author. Never paste primer text.
+
+`node viz/score_hands.js` compares the planner with 49 hands that primer authors judged. It agrees on 34. Of the 49, the authors keep 27, so the planner is better than a coin flip but not good enough to give verdicts. That is why decks other than the owner's show a line and the authors' advice, not keep or ship. Two rules taken from primers, "a plan on time needs a backup" and "a commander alone is not a plan", changed no verdict and were left out.
