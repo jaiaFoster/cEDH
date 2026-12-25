@@ -30,6 +30,7 @@ Routes: `/`, `/rules`, `/points`, `/schedule`, `/teams`, `/history`, `/events/:i
 | `ADMIN_PASSWORD` | Alternative bootstrap password, hashed in memory with scrypt. Never stored in PostgreSQL. |
 | `SESSION_SECRET` | Random secret for hashing login-throttle IP identifiers. |
 | `CHALLONGE_API_KEY` | Challonge account API key, server-side only. |
+| `MOXFIELD_USER_AGENT` | The user agent Moxfield issued for reading decks that visitors link on `/cloud`. Secret, server-side only. Without it, links there ask for a pasted list. |
 | `ALLOW_MOCK` | `true` only on staging/local/CI. Production uses `false`. |
 | `PORT` | HTTP port assigned by Railway; default 3000. |
 | `PUBLIC_URL` | Optional canonical HTTPS origin for strict write-origin checking. |
@@ -140,6 +141,8 @@ Deck imports prefer exact canonical names over face aliases (for example, Demoni
 Current views and new event submissions re-evaluate retained text exports to recover past name-resolution mistakes. Stored deck versions, stored scores, frozen event registrations, and historical prices are not rewritten. Old URL-only imports have no retained original names; reimport them to verify identities if a previous alias was wrong. See [IMPORT_FIX.md](IMPORT_FIX.md) for incident evidence and remaining limitations. Construction checks cover 100-card inventories, command-zone eligibility and legal pairs (Partner, named partners, Backgrounds, Friends forever, and Doctor companions), color identity, singleton/copy-limit exceptions, and paper Commander legality/bans in that pinned catalog. Both faces resolve to one identity and one zone price. Judge rulings, future card releases/ban changes, gameplay policies, and full execution of combo interactions are not certified by these checks. The date and this distinction are shown publicly.
 
 ## Moxfield: verified limitations and fallback
+
+`moxfield.mjs` is the only way out to Moxfield and spaces all requests, for `/cloud` and for league imports, to under one a second. League imports still use their own user agent, as described below.
 
 Moxfield has no supported public application contract for this importer. The adapter calls only the fixed public `api2.moxfield.com/v3/decks/all/{id}` host, with a ten-second timeout, no redirects, and a bounded one-minute in-memory cache. It uses no player passwords, browser sessions, or private cookies. Mainboard and commanders are decoded independently; sideboards and maybeboards are excluded.
 

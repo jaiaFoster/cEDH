@@ -34,6 +34,7 @@ import { providerFor, matchPlayers } from "./providers.mjs";
 import { parseFilters, searchCards, SearchError } from "./card-search.mjs";
 import { installCompositionRoutes } from "./compositions.mjs";
 import { installCloudFeedbackRoutes } from "./cloud-feedback.mjs";
+import { installMoxfieldRoutes } from "./moxfield.mjs";
 import { installRulingRoutes, officialRulesSources } from "./rulings.mjs";
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const fail = (message, status = 400) =>
@@ -1262,6 +1263,7 @@ export function createApp({
     res.attachment("commander-doubles-backup.json").json(out);
   });
   installCloudFeedbackRoutes(app, { q, admin });
+  installMoxfieldRoutes(app, moxfieldOptions);
   app.use("/api", (req, res) =>
     res.status(404).json({ error: "API endpoint not found" }),
   );
