@@ -60,6 +60,14 @@ node viz/build_decks.js && python3 viz/build_page.py && node viz/test_decks.js
 - Magic Online prints some licensed cards under other names. `data/mtgo_names.json` maps them, from Scryfall's `set:om1`.
 - No keep or ship call for Modern yet: that needs a gameplan for each deck.
 
+## Amulet Titan hands
+
+`src/amulet.js` finds the earliest turn a hand casts its payoff (Primeval Titan, Cultivator Colossus, or a Scapeshift effect with Amulet or Spelunking and four lands, three with two Amulets). It tries every sequence of land drops and ramp through turn 4 using only the visible cards, then tries each library card as the next draw, then plays the hand out with random draws. The page runs it as a worker (`dist/cloud/amulet.js`), for any Modern list with Amulet of Vigor and Primeval Titan.
+
+It leaves out opponents, cards drawn by Spelunking or Explore, and Lotus Field's extra mana. The random games choose a line knowing the draws, so they run high.
+
+`data/amulet_guide.json` holds a few short quotes from Dom Harvey's *All About Amulet Titan*, each linked to its section. `node viz/test_amulet.js [guide.txt]` checks the calculator against the guide's worked hands, and the quotes word for word if you pass a saved copy of the text. The guide itself stays out of the repository.
+
 ## Updating the live page
 
 Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy `viz/dist/cloud/` to

@@ -34,6 +34,7 @@ data["meta"] = {"retrieved": reps["retrieved"], "decks": [{k: d[k] for k in ("sl
 modern = json.loads((VIZ / "data/modern.json").read_text(encoding="utf-8"))
 data["modern"] = {**{k: modern[k] for k in ("since", "from", "to", "events", "lists", "average")}, "packages": json.loads((VIZ / "packages_modern.json").read_text(encoding="utf-8"))["packages"],
                   "decks": [{k: d[k] for k in ("slug", "name", "colors", "entries", "share", "wins", "losses")} for d in modern["decks"]]}
+data["amulet"] = json.loads((VIZ / "data/amulet_guide.json").read_text(encoding="utf-8"))
 data["pods"] = json.loads((VIZ / "data/pods.json").read_text(encoding="utf-8"))
 nick = {tuple(sorted(d["commanders"])): d["nick"] for d in reps["decks"] if d.get("nick")}
 for d in data["pods"]["decks"]:
@@ -47,7 +48,7 @@ data["sources"] = {k: {"by": "Deck owner's own testing"} if k == "own" else {"by
                    for k, s in known["sources"].items()}
 code = lambda f: (VIZ / "src" / f).read_text(encoding="utf-8").split("if (typeof module")[0]
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js"))):
+for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js")), ("/*AMULET*/", code("amulet.js"))):
     assert page.count(mark) == 1, mark
     page = page.replace(mark, text)
 
@@ -67,6 +68,7 @@ assert "<style" not in html and "<script>" not in html and "fonts.googleapis" no
 (site / "index.html").write_text(html, encoding="utf-8")
 (site / "deck.css").write_text(faces + style.group(1), encoding="utf-8")
 (site / "deck.js").write_text(script.group(1), encoding="utf-8")
+(site / "amulet.js").write_text(code("amulet.js"), encoding="utf-8")  # the same file again, run as a worker
 for f in (VIZ / "src/fonts").iterdir():
     shutil.copy(f, site / f.name)
 print("built", len(page.encode()) // 1024, "KB page and", site)
