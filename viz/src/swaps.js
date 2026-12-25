@@ -26,6 +26,8 @@ const put = (swaps, side, name) => { const free = swaps.findIndex(s => !s[side])
 const lift_ = (swaps, k, side) => swaps.map((s, i) => i === k ? {...s, [side]: null} : s).filter(s => s.out || s.in);
 // deck: Map of name -> copies. Cuts a copy for every 'out', adds one for every 'in'.
 function swapped(deck, swaps) { const m = new Map(deck); for (const s of swaps) { if (s.out) { const n = (m.get(s.out) || 0) - 1; n > 0 ? m.set(s.out, n) : m.delete(s.out); } if (s.in) m.set(s.in, (m.get(s.in) || 0) + 1); } return m; }
+// Which known build a list is: the first one with enough of its defining cards. The last has none and takes the rest.
+const buildOf = (kind, has) => kind.builds.find(b => !b.marks.length || b.marks.filter(has).length >= b.least);
 // What a list adds up to: cards, lands, mana, jobs and whole combos
 function tally(list, commanders, db, book) { const ids = numbers(db), num = n => ids.get(plain(n)), have = [...list].map(([n, q]) => [num(n), q, n]), at = new Map(have.map(([id], i) => [id, i])), zone = new Set(commanders.map(num));
   const cards = have.map(([id, , n]) => id === undefined ? {name: n, cost: '', type: '', packages: []} : {...cardOf(db.cards[id]), packages: db.cards[id][3] ? db.cards[id][3].split(' ') : []}), found = [];
@@ -33,4 +35,4 @@ function tally(list, commanders, db, book) { const ids = numbers(db), num = n =>
   settlePackages(cards, found, db.format); const jobs = {}; let lands = 0, mana = 0, spells = 0, total = 0;
   cards.forEach((c, i) => { const q = have[i][1]; total += q; jobs[c.packages[0]] = (jobs[c.packages[0]] || 0) + q; if (typeOf(c) === 'Land') lands += q; else { spells += q; mana += q * mvOf(c.cost); } });
   return {total, lands, mana: spells ? mana / spells : 0, jobs, combos: found}; }
-if (typeof module !== 'undefined') module.exports = {GROUPINGS, RANK, HUE, clearly, typeOf, regroup, put, lift_, swapped, tally};
+if (typeof module !== 'undefined') module.exports = {GROUPINGS, RANK, HUE, clearly, typeOf, regroup, put, lift_, swapped, tally, buildOf};

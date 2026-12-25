@@ -98,7 +98,7 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
 - **Meta decks** are the 16 commanders with the most entries on [cedhstats](https://cedhstats.org) over six
   months, in events of 16 or more players. Each is shown as one real list: of that commander's top finishes,
   the one sharing the most cards with the others. No player names are stored.
-- **Imports** are pasted text only. The map is built on the visitor's device and kept in its local storage.
+- **Imports** are a Moxfield link or pasted text. The map is built on the visitor's device and kept in its local storage. A linked deck is compared with its Moxfield page when opened, and rebuilt if the list changed (`src/moxfield.js`). The site's server asks Moxfield, using the user agent they issued, at most one request a second for the whole site. That key is a server setting and must never be in this repository or the page.
   A commander with fewer than 40 stored lists uses a sample of the whole field.
 - **No keep or ship call** outside Thrasios and Tymna. Other decks have no engine ranking, so they show their
   best line only. The strengths used to choose that line are placeholders.
@@ -139,7 +139,7 @@ My own choices, for the owner to review:
 Not modeled: opponents, seat, Gemstone Caverns starting in play, Chord of Calling, Sowing Mycospawn,
 what Birthing Pod and Survival of the Fittest find once in play.
 
-Not built yet: Moxfield links, engine rankings and card notes for other decks, winning-list overlay.
+Not built yet: engine rankings and card notes for other decks, winning-list overlay.
 
 Tournament data provided by [TopDeck.gg](https://topdeck.gg).
 
@@ -148,4 +148,5 @@ Tournament data provided by [TopDeck.gg](https://topdeck.gg).
 - To add a package, add a line to `data/known_packages.json` and run `build_stats.py`. `needs` are the cards that define it, `extra` the ones that usually come along. The build stops if a name is not in the card table.
 - A commander shows up under a package if at least 1% of its lists, and at least 3, hold every card in `needs`. Points per game with and without it needs 40 lists on each side.
 - These are comparisons between players who chose differently, not experiments. The page says so wherever it shows them.
-- Edits live in the browser's storage under the deck's id. Saving makes a new deck there, built the same way as an import.
+- Edits live in the browser's storage under the deck's id. They are trials only: nothing here saves or changes a deck. Real edits are made on Moxfield, and swaps already made there are cleared.
+- `builds` in the same file are the ways to play each commander, with the rules explained in `builds_note`. They were found by clustering each commander's lists by the cards they share, then writing down the cards that separate the groups. Three commanders have none because their lists did not form steady groups. Check them again after a new set.
