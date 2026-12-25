@@ -8,7 +8,7 @@ const mvOf = cost => [...cost.split(' // ')[0].matchAll(/{([^}]+)}/g)].reduce((s
 function gets(rule, row) { if (rule === 1) return true; const type = row[2].split(' // ')[0].toLowerCase(), e = row[5] || {}, mv = mvOf(row[1]), [pow, tou] = (e.p || '/').split('/').map(v => parseInt(v) || 0), front = row[1].split(' // ')[0];
   const is = w => w === 'permanent' ? !/instant|sorcery/.test(type) : type.split(/[^a-z']+/).includes(w);
   return rule.some(a => (a.t || []).every(w => w[0] === '!' ? !is(w.slice(1)) : is(w)) && !(mv > a.hi) && !(mv < a.lo) && (!a.cost || /^{[01]}$/.test(front)) && (!a.col || front.includes(a.col)) && !(a.pow !== undefined && (!e.p || pow > a.pow)) && !(a.tou !== undefined && (!e.p || tou > a.tou)) && (!a.mana || !!e.m)); }
-const ORDER = ['land', 'oracle', 'tutor', 'cardeng', 'manaeng', 'fast', 'toolbox', 'combo', 'answer', 'threat', 'disrupt', 'side']; // every format's packages; the order only settles cEDH's main package
+const ORDER = ['land', 'oracle', 'tutor', 'cardeng', 'manaeng', 'fast', 'toolbox', 'combo', 'answer', 'threat', 'disrupt', 'side', ...Array.from({length: 9}, (_, i) => 'g' + i)]; // every format's packages; the order only settles cEDH's main package
 const SIDEBOARD = 32768; // added to a card's number in lists when it is in the sideboard
 const readLists = buf => { const a = new Uint16Array(buf), out = []; for (let i = 0; i < a.length; i += a[i] + 1) out.push(a.subarray(i + 1, i + 1 + a[i])); return out; };
 const imageOf = id => { const k = id.replace('+', ''), u = f => `https://cards.scryfall.io/normal/${f}/${k[0]}/${k[1]}/${k}.jpg`; return id.endsWith('+') ? [u('front'), u('back')] : [u('front')]; };
@@ -105,7 +105,8 @@ function interactions(db, book, cards, found, commanders) {
 // Two decks compared package by package. Every package has one cloud per deck, sharing a center; a cloud's area is its number of
 // cards, so the bigger color puts more cards there. Each card counts once, in its main package. Returns a's cards first, in order.
 // xyz is the exploded view, flat on with nothing hidden. home is the same cards on one sphere.
-const SPOT = {land: [-.55, .55], cardeng: [.05, .85], fast: [.6, .5], answer: [-.05, -.25], tutor: [-.75, -.35], manaeng: [.75, -.2], lead: [.05, .2], combo: [-.4, -.85], oracle: [.1, -.8], toolbox: [.55, -.75], threat: [.7, -.15], disrupt: [.1, -.8], side: [.95, -.9]};
+const SPOT = {land: [-.55, .55], cardeng: [.05, .85], fast: [.6, .5], answer: [-.05, -.25], tutor: [-.75, -.35], manaeng: [.75, -.2], lead: [.05, .2], combo: [-.4, -.85], oracle: [.1, -.8], toolbox: [.55, -.75], threat: [.7, -.15], disrupt: [.1, -.8], side: [.95, -.9]}; // g0 to g8 are the groups of swaps.js, set in a ring
+for (let i = 0; i < 9; i++) SPOT['g' + i] = [.8 * Math.sin(i * .785), .8 * Math.cos(i * .785)];
 function overlayDeck(a, b) {
   const key = c => plain(c.name.split(' // ')[0]) + (c.copy === undefined ? '' : c.name.match(/ #\d+$/)[0]) + (c.side ? ' side' : ''), cards = a.cards.map(c => ({...c, in: 'a', near: []})), at = new Map(cards.map((c, i) => [key(c), i])), to = [];
   b.cards.forEach((c, i) => { const j = at.get(key(c)); if (j !== undefined) { cards[j].in = 'ab'; cards[j].lists2 = c.lists; to[i] = j; } else { to[i] = cards.length; cards.push({...c, in: 'b', near: [], lists2: c.lists, from: i}); } });
@@ -202,4 +203,4 @@ function readDeckText(text, db) {
 // Which known deck a list is nearest to: [slug, share of that deck's usual cards it holds], best first
 const closest = (main, db) => Object.entries(db.lists).filter(([k]) => k !== '_all').map(([k, l]) => [k, l[4].reduce((s, [i, n]) => s + Math.min(n, main.get(i) || 0), 0) / l[4].reduce((s, x) => s + x[1], 0)]).sort((a, b) => b[1] - a[1]);
 const slugOf = names => names.map(n => n.split(' // ')[0]).sort().join(' ').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-if (typeof module !== 'undefined') module.exports = {closest, SIDEBOARD, settlePackages, gets, mvOf, interactions, readLists, shapeDeck, overlayDeck, readDeckText, slugOf, cardOf};
+if (typeof module !== 'undefined') module.exports = {ORDER, plain, numbers, imageOf, closest, SIDEBOARD, settlePackages, gets, mvOf, interactions, readLists, shapeDeck, overlayDeck, readDeckText, slugOf, cardOf};

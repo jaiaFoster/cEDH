@@ -23,9 +23,12 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `src/shape.js` | Reads a pasted decklist and builds its map, in the browser or in `build_decks.js` |
 | `build_pods.py`, `data/pods.json` | Opponents for the mulligan pod: how often each commander sits down, average lists, wins by seat |
 | `read_feedback.py`, `FEEDBACK.md`, `data/feedback_log.json` | Reads new card notes and mulligan ratings, how to act on them, and which are done |
+| `fetch_stats.py`, `data/card_stats.json` | cedhstats' numbers for each card in the menu decks |
+| `data/known_packages.json`, `build_stats.py` | Known cEDH packages, and how often and how well each commander does with them |
+| `src/swaps.js`, `src/edit.js` | Grouping by statistic, swap math; the Cards and Edit tabs |
 | `build_decks.js` | Builds the maps of the meta decks |
 | `data/creature_factory_links.json` | The deck's lines, written by `build_decks.js` |
-| `test_plan.js`, `test_decks.js` | Checks for the planner, every deck and the list reader |
+| `test_plan.js`, `test_decks.js`, `test_swaps.js` | Checks for the planner, every deck, the list reader, grouping, swaps and packages |
 
 ```
 python3 viz/fetch_labels.py    # only when the deck or its labels should refresh
@@ -36,7 +39,8 @@ node viz/test_plan.js & node viz/test_decks.js
 # refresh the meta decks, about once a month
 python3 viz/fetch_meta.py 16                   # no pipe, takes about a minute
 python3 viz/build_cards.py <bulk data folder>  # the three files named at its top
-node viz/build_decks.js && python3 viz/build_page.py
+python3 viz/fetch_stats.py && python3 viz/build_stats.py  # about a minute, then a few seconds
+node viz/build_decks.js && python3 viz/build_page.py && node viz/test_swaps.js
 ```
 
 ## Formats
@@ -138,3 +142,10 @@ what Birthing Pod and Survival of the Fittest find once in play.
 Not built yet: Moxfield links, engine rankings and card notes for other decks, winning-list overlay.
 
 Tournament data provided by [TopDeck.gg](https://topdeck.gg).
+
+## Packages and swaps
+
+- To add a package, add a line to `data/known_packages.json` and run `build_stats.py`. `needs` are the cards that define it, `extra` the ones that usually come along. The build stops if a name is not in the card table.
+- A commander shows up under a package if at least 1% of its lists, and at least 3, hold every card in `needs`. Points per game with and without it needs 40 lists on each side.
+- These are comparisons between players who chose differently, not experiments. The page says so wherever it shows them.
+- Edits live in the browser's storage under the deck's id. Saving makes a new deck there, built the same way as an import.

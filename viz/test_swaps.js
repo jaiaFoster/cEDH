@@ -1,0 +1,23 @@
+// node viz/test_swaps.js   Grouping by statistics, swaps, and the package numbers.
+const assert = require('assert'), fs = require('fs'), zlib = require('zlib');
+const {GROUPINGS, regroup, put, lift_, swapped, tally, clearly} = require('./src/swaps.js'), {overlayDeck, slugOf} = require('./src/shape.js');
+const D = __dirname + '/dist/cloud/data/', gz = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(D + f))), db = gz('cards.json.gz'), book = gz('combos.json.gz'), stats = gz('stats.json.gz');
+const short = n => n.split(' // ')[0].replace(/ #\d+$/, ''), names = new Set(db.cards.map(c => short(c[0])));
+for (const f of fs.readdirSync(D + 'decks')) { const d = JSON.parse(fs.readFileSync(D + 'decks/' + f)), S = stats.decks[slugOf(d.deck.commanders.map(c => c.name))]; assert(d.deck.format || S, f);
+  for (const [k, G] of Object.entries(GROUPINGS)) { if (G.stats && !S) continue; assert(G.groups.length <= 9); const u = regroup(d, k, c => S && S.cards[short(c.name)]), o = overlayDeck(u, {cards: [], combos: []});
+    for (const c of u.cards) assert(c.packages[0] === 'side' || G.groups[+c.packages[0].slice(1)], `${f} ${k} ${c.name} ${c.packages}`); // every card has a group
+    assert.strictEqual(o.packs.filter(p => p.id !== 'lead').reduce((s, p) => s + p.a, 0), d.cards.length); } }
+assert.strictEqual(GROUPINGS.mana.by({type: 'Sorcery', cost: '{1}{G}'}), '2 mana');
+// cedhstats numbers: sane, and mostly about cards we know
+for (const [k, d] of Object.entries(stats.decks)) { assert(db.lists[k], k); const l = Object.entries(d.cards); assert(l.length > 80 && l.filter(([n]) => names.has(n)).length > .97 * l.length, k); for (const [n, s] of l) assert(s[0] > 0 && s[0] <= 100 && (s[1] === null || s[1] >= 0) && (s[4] === null || s[4] <= s[3] && s[3] <= s[5]), k + n); }
+assert.deepStrictEqual([clearly([1, 1, 'core', .3, .1, .5]), clearly([1, 1, 'core', -.3, -.5, -.1]), clearly([1, 1, 'core', .3, -.1, .5]), clearly([1, 1, 'core', null, null, null])], [1, -1, 0, 0]);
+assert.strictEqual(stats.packs.length, new Set(stats.packs.map(p => p.id)).size); for (const p of stats.packs) { assert([...p.needs, ...p.extra].every(n => names.has(n)) && p.needs.every(n => !p.extra.includes(n)), p.id); for (const w of Object.values(p.who)) assert(w[1] > 0 && w[1] <= 1 && (w.length === 2 || w[3] <= w[2] && w[2] <= w[4])); }
+assert(!/player|"pid"/i.test(JSON.stringify(stats)));
+// swaps pair up, and undo cleanly
+let s = put(put([], 'out', 'A'), 'in', 'X'); assert.deepStrictEqual(s, [{out: 'A', in: 'X'}]); s = put(s, 'in', 'Y'); assert.deepStrictEqual(s[1], {out: null, in: 'Y'}); assert.deepStrictEqual(put(s, 'out', 'B')[1], {out: 'B', in: 'Y'}); assert.deepStrictEqual(lift_(s, 1, 'in'), [{out: 'A', in: 'X'}]);
+assert.deepStrictEqual([...swapped(new Map([['A', 1], ['Forest', 3]]), [{out: 'A', in: 'X'}, {out: 'Forest', in: 'Forest'}, {out: 'Forest', in: null}])], [['Forest', 2], ['X', 1]]);
+// Creature Factory without Swift Reconfiguration loses the Devoted Druid combo and nothing appears from nowhere
+const home = require('./data/creature_factory.json'), list = new Map(); for (const c of home.cards) { const n = short(c.name); list.set(n, (list.get(n) || 0) + 1); } const cmd = home.deck.commanders, a = tally(list, cmd, db, book); assert.strictEqual(a.total, home.cards.length); assert.strictEqual(a.combos.length, home.combos.length);
+const b = tally(swapped(list, [{out: 'Devoted Druid', in: 'Springheart Nantuko'}]), cmd, db, book); assert.strictEqual(b.total, a.total); assert(a.combos.some(v => v.names.includes('Devoted Druid')) && !b.combos.some(v => v.names.includes('Devoted Druid')));
+assert.deepStrictEqual(tally(list, cmd, db, book).jobs, home.cards.reduce((m, c) => (m[c.packages[0]] = (m[c.packages[0]] || 0) + 1, m), {}));
+console.log('ok', stats.packs.length, 'packages,', Object.keys(stats.decks).length, 'decks,', a.combos.length, 'combos before,', b.combos.length, 'after');
