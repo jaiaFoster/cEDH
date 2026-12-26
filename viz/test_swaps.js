@@ -1,6 +1,6 @@
 // node viz/test_swaps.js   Grouping by statistics, swaps, and the package numbers.
 const assert = require('assert'), fs = require('fs'), zlib = require('zlib');
-const {packTheme, GROUPINGS, regroup, put, lift_, buildOf, swapped, tally, clearly} = require('./src/swaps.js'), {overlayDeck, slugOf} = require('./src/shape.js');
+const {closeTo, packTheme, GROUPINGS, regroup, put, lift_, buildOf, swapped, tally, clearly} = require('./src/swaps.js'), {overlayDeck, slugOf} = require('./src/shape.js');
 const D = __dirname + '/dist/cloud/data/', gz = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(D + f))), db = gz('cards.json.gz'), book = gz('combos.json.gz'), stats = gz('stats.json.gz');
 const short = n => n.split(' // ')[0].replace(/ #\d+$/, ''), names = new Set(db.cards.map(c => short(c[0])));
 for (const f of fs.readdirSync(D + 'decks')) { const d = JSON.parse(fs.readFileSync(D + 'decks/' + f)), S = stats.decks[slugOf(d.deck.commanders.map(c => c.name))]; assert(d.deck.format || S, f);
@@ -40,6 +40,8 @@ for (const f of [...fs.readdirSync(D + 'decks'), null]) { const d = f ? JSON.par
 { const [farm, rog] = ['kraum-tymna.json', 'rograkh-thrasios.json'].map(f => scored[f]); assert(farm.size.size / rog.size.size < 1.25 && rog.at[1] > farm.at[1] + 3 && farm.at[5] > rog.at[5] + 3, 'Blue Farm and RogThras: about the same area, different shapes'); }
 // The triangle puts known decks where players do, and protection counts Tayam's stax
 { const [si, tayam, thras] = ['rograkh-silas-renn.json', 'tayam-luminous-enigma.json', 'rograkh-thrasios.json'].map(f => where_[f]); assert(si[0] > .8 && tayam[1] > .7 && thras[1] > .5, 'triangle ' + [si, tayam, thras]); assert(marks.cedh.cards['Grand Abolisher'][2] > 2 * marks.cedh.cards['Force of Will'][2] && marks.cedh.cards['Rule of Law'][2] > marks.cedh.cards['Force of Will'][2]); }
+// Cards to try come from the lists most like this one, never from the list itself, and never name a card it has
+{ const L = [[1, 2, 3, 9], [1, 2, 3, 9], [1, 2, 3, 8], [1, 2, 3], [5, 6, 7, 4], [5, 6, 7, 4], [5, 6, 7, 4]].flatMap(l => Array(5).fill(l)).map(l => new Set(l)), r = closeTo(L, new Set([1, 2, 3])); assert(r.n === 8 && r.has.get(9) > 0 && !r.has.has(4) && !r.has.has(1), JSON.stringify([...r.has])); }
 // Rules about pairs of cards: the ones asked for are caught, and nothing pairs with itself on both sides of one rule only
 { const R = gz('rules.json.gz'), hit = (good, a, b) => R.rules.some(r => r.good === good && r.a.some(i => R.names[i] === a) && r.b.some(i => R.names[i] === b)); assert(R.rules.every(r => r.a.length && r.b.length && r.by > 0 && r.by <= 1 && /\{a\}/.test(r.say) && /\{b\}/.test(r.say)));
   for (const [g, a, b] of [[1, 'Badgermole Cub', 'Birds of Paradise'], [1, 'Kinnan, Bonder Prodigy', 'Sol Ring'], [1, 'Training Grounds', 'Thrasios, Triton Hero'], [1, 'Orcish Bowmasters', 'Wheel of Fortune'], [1, 'Culling the Weak', 'Rograkh, Son of Rohgahh'], [0, 'Culling Ritual', 'Sol Ring'], [0, 'Collector Ouphe', 'Mana Vault'], [0, 'Ad Nauseam', 'Force of Will'], [0, 'Rule of Law', 'Dark Ritual']]) assert(hit(g, a, b), a + ' ' + b); assert(!hit(0, 'Culling Ritual', 'Rhystic Study') && !hit(1, 'Badgermole Cub', 'Sol Ring')); }

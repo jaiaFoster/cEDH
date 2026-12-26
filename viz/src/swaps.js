@@ -45,4 +45,9 @@ function tally(list, commanders, db, book) { const ids = numbers(db), num = n =>
   settlePackages(cards, found, db.format); const jobs = {}; let lands = 0, mana = 0, spells = 0, total = 0;
   cards.forEach((c, i) => { const q = have[i][1]; total += q; jobs[c.packages[0]] = (jobs[c.packages[0]] || 0) + q; if (typeOf(c) === 'Land') lands += q; else { spells += q; mana += q * mvOf(c.cost); } });
   return {total, lands, mana: spells ? mana / spells : 0, jobs, combos: found}; }
-if (typeof module !== 'undefined') module.exports = {packTheme, GROUPINGS, RANK, HUE, clearly, typeOf, regroup, put, lift_, swapped, tally, buildOf};
+const CLOSE = 30;
+// The lists most like this one. A card few lists play says more than one they all play. lists: sets of card numbers. mine: this deck's.
+function closeTo(lists, mine, n = CLOSE) { const count = new Map(); for (const l of lists) for (const i of l) count.set(i, (count.get(i) || 0) + 1); const w = i => Math.log(1 / Math.max(.02, Math.min(.995, count.get(i) / lists.length))); const take = Math.max(8, Math.min(n, Math.floor(lists.length / 4)));
+  const near = lists.map(l => { let both = 0, size = 0, same = 0; for (const i of l) { const v = w(i); size += v; if (mine.has(i)) { both += v; same++; } } return {l, by: same === l.size && same === mine.size ? -1 : both / Math.sqrt(size + 1e-9)}; }).filter(x => x.by >= 0).sort((a, b) => b.by - a.by).slice(0, take); // the deck itself is no advice
+  const has = new Map(); for (const {l} of near) for (const i of l) if (!mine.has(i)) has.set(i, (has.get(i) || 0) + 1); return {n: near.length, has, count}; }
+if (typeof module !== 'undefined') module.exports = {closeTo, packTheme, GROUPINGS, RANK, HUE, clearly, typeOf, regroup, put, lift_, swapped, tally, buildOf};

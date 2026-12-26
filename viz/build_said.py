@@ -5,7 +5,8 @@
 <folder> holds what was read from Moxfield, one request a second: found.json, {commander slug: [[deck id, public id, name], ...]}, and c/, one
 file per answer, named by the sha1 of its address, holding [status, body]. Primers belong to their authors, so none of that is in this repo.
 
-Writes viz/dist/cloud/data/said.json.gz: {commander slug: {by: {author: public id}, names: [...], pairs: [[card, card, [authors]]]}}. A pair counts
+Writes viz/dist/cloud/data/said.json.gz: {commander slug: {by: {author: public id}, names: [...], pairs: [[card, card, [authors]]],
+cards: [[card, [authors]]]}}. `cards` are the ones an author writes a sentence about and also plays in that deck. A pair counts
 once per author, when one sentence of at least eight words names both and at most one more card. Longer runs of names are lists, not reasons.
 It holds no text from any primer, only which cards go together and who says so.
 """
@@ -58,24 +59,30 @@ def main():
             cards = {b: {front(x["card"]["name"]) for x in deck["boards"].get(b, {}).get("cards", {}).values()} for b in ("commanders", "mainboard")}
             who = deck["createdByUser"]["userName"]
             page.setdefault(who, public)
-            texts.append((who, text))
+            texts.append((who, text, cards["mainboard"]))
             heads |= cards["commanders"]
             pool |= (cards["commanders"] | cards["mainboard"]) & known
         find = {n: finder(n, heads) for n in pool if len(n) > 3}
         said = defaultdict(set)
-        for who, text in texts:
+        alone = defaultdict(set)
+        for who, text, plays in texts:
             for s in re.split(r"(?<=[.!?])\s+|\n", text):
                 if len(s.split()) < 8:
                     continue
                 names = [n for n, (word, has) in find.items() if word in s and has(s)]
+                if len(names) <= 3:
+                    for n in set(names) & plays:
+                        alone[n].add(who)
                 if 2 <= len(names) <= 3 and len({find[n][0] for n in names}) == len(names):
                     for pair in combinations(sorted(names), 2):
                         if not set(pair) <= heads:
                             said[pair].add(who)
         good = sorted(((p, sorted(w)) for p, w in said.items() if len(w) >= LEAST), key=lambda x: (-len(x[1]), x[0]))
-        names, by = sorted({n for p, _ in good for n in p}), sorted({w for _, l in good for w in l})
-        out[slug] = {"primers": len(texts), "by": {w: page[w] for w in by}, "names": names, "pairs": [[names.index(a), names.index(b), [by.index(w) for w in l]] for (a, b), l in good]}
-        print(slug[:40], len(texts), "primers,", len(good), "pairs,", sum(len(l) > 2 for _, l in good), "by three or more:", "; ".join(f"{a} + {b} {len(l)}" for (a, b), l in good[:5]))
+        single = sorted(((n, sorted(w)) for n, w in alone.items() if len(w) >= LEAST), key=lambda x: (-len(x[1]), x[0]))
+        names, by = sorted({n for p, _ in good for n in p} | {n for n, _ in single}), sorted({w for _, l in good + single for w in l})
+        out[slug] = {"primers": len(texts), "by": {w: page[w] for w in by}, "names": names, "pairs": [[names.index(a), names.index(b), [by.index(w) for w in l]] for (a, b), l in good],
+                     "cards": [[names.index(n), [by.index(w) for w in l]] for n, l in single]}
+        print(slug[:40], len(texts), "primers,", len(single), "cards,", len(good), "pairs,", sum(len(l) > 2 for _, l in good), "by three or more:", "; ".join(f"{a} + {b} {len(l)}" for (a, b), l in good[:5]))
     dump(OUT / "said.json.gz", out)
 
 

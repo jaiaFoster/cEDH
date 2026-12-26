@@ -129,7 +129,9 @@ def pull(row, card, tags):
     engine, drain, lasting = "cardeng" in jobs, not spell and bool(OPPOSE.search(text)), way in ("shut", "slow", "ward") and not spell
     turbo = burst(jobs, e, text, mv, spell, land) * (.3 if body else 1) + (name in BURST) + .6 * (w[4] >= 1 and spell and mv <= 2) + .5 * (engine and spell and name not in BURST)
     middle = .6 * g * lasting + .8 * bool(AGAIN.search(text)) * (not spell) + .6 * (w[4] > 0 and (not spell or w[4] < 1)) + .3 * (body and "manaeng" in jobs)
-    slop = (not spell and (engine or drain) and way not in ("shut", "ward")) * (.5 if way == "slow" else 1) + .5 * ("answer" in jobs and not lasting)
+    # Slop, as the owner puts it: counterspells, Rhystic Study, Copy Enchantment. Removal is not slop; every kind of deck plays some.
+    copies = bool(re.search(r"copy of (any|an|target|another target)[^.]*enchantment|copy of any [^.]*permanent", text, re.I))
+    slop = (not spell and (engine or drain or copies) and way not in ("shut", "ward")) * (.5 if way == "slow" else 1) + .5 * (way == "counter")
     return [round(float(x), 2) for x in (turbo, middle, slop)]
 
 
