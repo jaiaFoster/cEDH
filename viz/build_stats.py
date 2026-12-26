@@ -3,7 +3,7 @@
     python3 viz/build_stats.py        # a few seconds, no network
 
 Reads  data/card_stats.json (fetch_stats.py), data/known_packages.json, data/reps.json and the TopDeck snapshots
-Writes viz/dist/cloud/data/stats.json.gz and pairs.json.gz (cards that travel together and how lists with both did, see pairs.py). Needs numpy.
+Writes viz/dist/cloud/data/stats.json.gz, scores.json.gz (ability scores, see abilities.py) and pairs.json.gz (cards that travel together and how lists with both did, see pairs.py). Needs numpy.
 
 A list runs a package if it holds every card in `needs`. Results are points per game, as cedhstats counts them: 5 for a win, 1 for a
 draw. The difference compares lists of one commander with and without the package, with a 90% range. It needs 40 lists on each side.
@@ -15,7 +15,9 @@ import re
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
-from abilities import abilities
+import numpy as np
+
+from abilities import RULES, abilities, check
 from build_cards import EVENTS, OUT, SNAP, VIZ, dump, front, read_event
 from pairs import pairs
 
@@ -61,6 +63,26 @@ def profile(lists, jobs):
     for job in ("fast", "tutor", "answer", "cardeng"):
         out[job] = round(sum(j == job for r in known for j, *_ in r) / n, 1)
     return out
+
+
+def pieces(rows, cards):
+    """How many cards of each list are in a combo it holds whole."""
+    at, n = {front(c[0]): i for i, c in enumerate(cards)}, len(rows)
+    held, zone = np.zeros((len(cards), n // 8 + 1), np.uint8), np.zeros((len(cards), n // 8 + 1), np.uint8)
+    for i, r in enumerate(rows):
+        for names, bits in ((r[1], held), (r[0], zone)):
+            for c in names:
+                if c in at:
+                    bits[at[c], i >> 3] |= 1 << (i & 7)
+    either, piece = held | zone, defaultdict(lambda: np.zeros(n // 8 + 1, np.uint8))
+    for _, ids, _ in json.loads(gzip.decompress((OUT / "combos.json.gz").read_bytes()))["combos"]:
+        has = np.full(n // 8 + 1, 255, np.uint8)
+        for i in ids:
+            has = has & (either[i] if i >= 0 else zone[-i - 1])
+        if has.any():
+            for i in ids:
+                piece[i if i >= 0 else -i - 1] |= has
+    return sum(np.unpackbits(bits, bitorder="little")[:n].astype(int) for bits in piece.values())
 
 
 def main():
@@ -121,9 +143,11 @@ def main():
         packs.append({**p, "lists": len(every), "who": dict(sorted(who.items(), key=lambda w: -w[1][1]))})
         print(p["name"], len(every), {k[:12]: v[1:] for k, v in list(packs[-1]["who"].items())[:4]})
     decks = {d["lists"]: {"slug": d["slug"], "name": d["nick"] or d["name"], **stats["decks"][d["slug"]]} for d in reps}
-    scores = abilities(rows, cards, lambda names: re.sub(r"[^a-z0-9]+", "-", " ".join(sorted(names)).lower().replace("'", "")).strip("-"))  # slugOf() in shape.js
-    print("scores", {k: scores[k] for k in ("ppg", "draw")})
-    dump(OUT / "stats.json.gz", {"scores": scores, "read": stats["retrieved"], "decks": decks, "packs": packs, "builds": known["builds"], "middle": known["middle"], "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
+    slug = lambda names: re.sub(r"[^a-z0-9]+", "-", " ".join(sorted(names)).lower().replace("'", "")).strip("-")  # slugOf() in shape.js
+    lists = [{"deck": slug(r[0]), "main": dict.fromkeys(r[1], 1), "heads": r[0], "points": r[2], "games": r[3], "draws": r[2] - 5 * r[5], "date": r[4], "who": r[6]} for r in rows]
+    check(lists, RULES["cedh"]["enough"])
+    dump(OUT / "scores.json.gz", abilities(lists, json.loads((VIZ / "data/ability_cards.json").read_text()), RULES["cedh"], pieces(rows, cards)))
+    dump(OUT / "stats.json.gz", {"read": stats["retrieved"], "decks": decks, "packs": packs, "builds": known["builds"], "middle": known["middle"], "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
 
 
 if __name__ == "__main__":
