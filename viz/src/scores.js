@@ -16,7 +16,7 @@ const ABILITY60 = [['Speed', 'A fast start', 'Fast mana, and cheap cards at half
 const skillsOf = S => S.arch ? ABILITY : ABILITY60;
 const ARCH = [['Turbo', 'Wins first', 'Fast mana, cheap one-shot tutors, and cards that spend everything on one big turn.'],
   ['Midrange', 'Hard to stop in the middle turns', 'Gives up some speed and some of the long game for staying power: cards that shut opponents off, stax, cards that come back, and tutors that work again and again.'],
-  ['Slop', 'Outlasts the table', 'Engines that draw or tax while the others play, and answers to trade for their wins.']];
+  ['Slop', 'Outlasts the table', 'Counterspells, engines that draw or tax while the others play, such as Rhystic Study, and copies of them. Removal does not count: every kind of deck plays some.']];
 const NONE6 = [0, 0, 0, 0, 0, 0], MOST = .15; // cards of one build all get credit for the same strength, so together they add or take at most this many points per game
 // main: Map of card name to copies. heads: commanders. lead: what the most played commanders give, set by hand; the others go by the rules for cards
 const sumsOf = (main, heads, S) => NONE6.map((_, k) => { let s = 0; for (const [n, q] of main) s += q * (S.cards[n] || NONE6)[k]; for (const n of heads) s += S.zone * ((S.lead || {})[n] || S.cards[n] || NONE6)[k]; return s; });
