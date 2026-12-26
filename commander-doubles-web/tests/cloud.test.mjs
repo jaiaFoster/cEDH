@@ -39,7 +39,7 @@ test("deck shape page is served at /cloud within the site's CSP", async () => {
       } else assert.equal(d.cards.length + d.deck.commanders.length, 100, slug);
     }
     for (const f of ["modern-", "legacy-"]) assert.ok(menu.some((slug) => slug.startsWith(f)), f);
-    for (const f of ["cards", "combos", "modern/cards", "modern/combos", "legacy/cards", "legacy/combos", "scores", "modern/scores", "legacy/scores"]) {
+    for (const f of ["cards", "combos", "modern/cards", "modern/combos", "legacy/cards", "legacy/combos", "scores", "modern/scores", "legacy/scores", "modern/stats", "legacy/stats"]) {
       const zip = await fetch(base + `/cloud/data/${f}.json.gz`);
       assert.equal(zip.headers.get("content-encoding"), null);
       JSON.parse(gunzipSync(Buffer.from(await zip.arrayBuffer())));
