@@ -15,6 +15,7 @@ import re
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
+from abilities import abilities
 from build_cards import EVENTS, OUT, SNAP, VIZ, dump, front, read_event
 from pairs import pairs
 
@@ -120,7 +121,9 @@ def main():
         packs.append({**p, "lists": len(every), "who": dict(sorted(who.items(), key=lambda w: -w[1][1]))})
         print(p["name"], len(every), {k[:12]: v[1:] for k, v in list(packs[-1]["who"].items())[:4]})
     decks = {d["lists"]: {"slug": d["slug"], "name": d["nick"] or d["name"], **stats["decks"][d["slug"]]} for d in reps}
-    dump(OUT / "stats.json.gz", {"read": stats["retrieved"], "decks": decks, "packs": packs, "builds": known["builds"], "middle": known["middle"], "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
+    scores = abilities(rows, cards, lambda names: re.sub(r"[^a-z0-9]+", "-", " ".join(sorted(names)).lower().replace("'", "")).strip("-"))  # slugOf() in shape.js
+    print("scores", {k: scores[k] for k in ("ppg", "draw")})
+    dump(OUT / "stats.json.gz", {"scores": scores, "read": stats["retrieved"], "decks": decks, "packs": packs, "builds": known["builds"], "middle": known["middle"], "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
 
 
 if __name__ == "__main__":

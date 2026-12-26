@@ -31,6 +31,8 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `build_decks.js` | Builds the maps of the meta decks and of one more list per build |
 | `pick_builds.py`, `data/build_lists.json` | One real tournament list for each build in `known_packages.json`, no players |
 | `data/moxfield_lists.json` | Public Moxfield decks with a primer, sorted into builds, with their authors. The page opens them live through the site's server |
+| `build_scores.py`, `data/ability_cards.json` | How much each card adds to a deck's ability scores, from its rules text and job. Our weights, for the owner to correct |
+| `abilities.py`, `src/scores.js` | The five scores: the sums, their 1 to 20 scale, and how results went with them. `build_stats.py` puts them in `stats.json.gz` |
 | `pairs.py`, `dist/cloud/data/pairs.json.gz` | Cards that travel together and how lists holding both did. Written by `build_stats.py`; needs numpy |
 | `data/creature_factory_links.json` | The deck's lines, written by `build_decks.js` |
 | `test_plan.js`, `test_decks.js`, `test_swaps.js` | Checks for the planner, every deck, the list reader, grouping, swaps and packages |
@@ -122,6 +124,9 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
   Exploded, lines run as a band between clouds and fan out inside them to each card. With an overlay, color is the deck and the pattern is the kind;
   choosing one deck's lines, or only the shared ones, makes color the kind again (`whose`).
   Commander lines (cards a commander's lists favor) were tried and removed at the owner's request; commanders stay as crowns.
+- **Ability scores** (Scores tab, cEDH only): speed, resilience, consistency, card flow, combos. Each is a sum over the list, commanders counting as three cards,
+  ranked 1 to 20 among every stored list. Combos is the number of cards in a combo the deck holds whole. The stored data has no game lengths, so speed means fast mana, not a measured turn.
+  "Went with results" compares lists of one commander, all five scores at once, one standard deviation apart, with a 90% range. After changing a weight run `build_scores.py`, then `build_stats.py`.
 - **Looking inside** (`inspect`): exploded, tapping a cloud puts it large in the middle with the others in a ring.
 - **Moving**: two fingers move, zoom and twist. One finger spins, in every view. The exploded view starts flat on; `depths()` gives the clouds depth, and it is drawn without perspective so cloud sizes stay honest. Mouse: shift or right drag moves.
 - **Feedback and notes** (`record`): card notes and ratings of the hand guess wait in the browser's `outbox` until
