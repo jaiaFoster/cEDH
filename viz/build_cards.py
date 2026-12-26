@@ -61,6 +61,10 @@ def bulk(folder):
     return index["oracle_tags"]["updated_at"][:10]
 
 
+# "Search your library", said to the player who casts it. Path to Exile and Opposition Agent only name another player's search.
+MINE = re.compile(r"(^|[\n.,:—•] ?|you may |then |and |you )search (?!their|his or her)", re.I | re.M)
+
+
 def packages(c, have, cfg):
     """Same rules as build_layout.label_cards, less the parts that depend on one deck's combos."""
     first = c["type_line"].split(" // ")[0]
@@ -69,6 +73,9 @@ def packages(c, have, cfg):
         why -= {"tutor", "fast"}
     if "Land" in c["type_line"]:
         why.add("land")
+    rules = re.sub(r"\([^)]*\)", "", "\n".join(f.get("oracle_text", "") for f in c.get("card_faces") or [c]))
+    if {"tutor", "answer"} <= why and not MINE.search(rules):
+        why.discard("tutor")  # it stops other players, it finds nothing for its own
     if "manaeng" in why:
         why.discard("fast")
     if not why:

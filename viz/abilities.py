@@ -1,7 +1,7 @@
-"""Six ability scores for a list, the same way in every format. Used by build_stats.py (cEDH) and build_mtgo.py (Modern, Legacy);
+"""Ability scores for a list, seven in cEDH and six elsewhere, the same way in every format. Used by build_stats.py (cEDH) and build_mtgo.py (Modern, Legacy);
 the page does the same sums in src/scores.js.
 
-Shape: six sums over the list, each ranked against every stored list of the format. It shows where a deck puts its strength.
+Shape: sums over the list, each ranked against every stored list of the format. It shows where a deck puts its strength.
 Size:  how lists like this finish. The deck's own results, pulled toward the middle when there are few, then what its cards add.
 A card's effect compares lists of one deck with and without it, and is also pulled in. `check` tests it on later events and new players.
 """
@@ -17,7 +17,7 @@ HOLD = 3000    # games' worth of doubt about a single card
 # pull: games of doubt about a deck's own results. cards: how much of the summed card effects to believe, from `check`.
 # In 60-card formats card effects failed the check for new players (December 2026), so size comes from the deck alone.
 # least: decks whose results lie closer together than this are drawn as nearly the same size, not stretched apart.
-RULES = {"cedh": {"enough": 40, "pull": 150, "cards": .11, "least": 0}, "sixty": {"enough": 40, "pull": 400, "cards": 0, "least": .04}}
+RULES = {"cedh": {"scores": 7, "enough": 40, "pull": 150, "cards": .11, "least": 0}, "sixty": {"scores": 6, "enough": 40, "pull": 400, "cards": 0, "least": .04}}
 
 
 def raw(rows, worth, lead):
@@ -89,14 +89,14 @@ def shares(A, mean, sd):
 
 
 def abilities(rows, worth, rules, lead=None):
-    """worth: {card: six numbers, then in cEDH its pull toward turbo, midrange and slop}. lead: the same for commanders judged by hand."""
-    enough, pull, lead = rules["enough"], rules["pull"], lead or {}
+    """worth: {card: a number for each score, then in cEDH its pull toward turbo, midrange and slop}. lead: the same for commanders judged by hand."""
+    N, enough, pull, lead = rules["scores"], rules["enough"], rules["pull"], lead or {}
     X = raw(rows, worth, lead)
-    X, A = X[:, :6], X[:, 6:]
+    X, A = X[:, :N], X[:, N:]
     if A.shape[1]:
         mid_a, sd_a = A.mean(0).round(3), A.std(0).round(3)
         place = shares(A, mid_a, sd_a)
-    cuts = [[round(float(v), 2) for v in np.quantile(X[:, k], np.arange(1, 20) / 20)] for k in range(6)]
+    cuts = [[round(float(v), 2) for v in np.quantile(X[:, k], np.arange(1, 20) / 20)] for k in range(N)]
     at = defaultdict(list)
     for i, r in enumerate(rows):
         at[r["deck"]].append(i)
@@ -128,11 +128,11 @@ def abilities(rows, worth, rules, lead=None):
     Z, Y, G = np.concatenate(Z), np.concatenate(Y), np.concatenate(G)
     spread = math.sqrt(np.average([(x["result"] - mean) ** 2 for x in decks.values()], weights=[x["n"] for x in decks.values()]))
     count = Counter(n for r in rows for n in r["main"])
-    out = {"zone": ZONE, "cuts": cuts, "decks": decks, "names": names, "cards": {n: w[:6] for n, w in worth.items() if any(w[:6])}, "known": (known := sorted(n for n, k in count.items() if k >= KNOWN)), "field": [round(1000 * count[n] / len(rows)) for n in known],  # field: lists in 1000 that play each known card
+    out = {"zone": ZONE, "cuts": cuts, "decks": decks, "names": names, "cards": {n: w[:N] for n, w in worth.items() if any(w[:N])}, "known": (known := sorted(n for n, k in count.items() if k >= KNOWN)), "field": [round(1000 * count[n] / len(rows)) for n in known],  # field: lists in 1000 that play each known card
            "mean": round(mean, 4), "rare": round(rare, 4), "spread": round(max(spread, rules["least"]), 4), "believe": rules["cards"], "lists": len(rows), "ppg": effect(Z, Y[:, 0], G)}
     if A.shape[1]:
-        out["lead"] = {n: w[:6] for n, w in lead.items()}
-        out["arch"] = {"cards": {n: w[6:] for n, w in worth.items() if any(w[6:])}, "lead": {n: w[6:] for n, w in lead.items()}, "mean": mid_a.tolist(), "sd": sd_a.tolist(), "sharp": SHARP}
+        out["lead"] = {n: w[:N] for n, w in lead.items()}
+        out["arch"] = {"cards": {n: w[N:] for n, w in worth.items() if any(w[N:])}, "lead": {n: w[N:] for n, w in lead.items()}, "mean": mid_a.tolist(), "sd": sd_a.tolist(), "sharp": SHARP}
     if any("draws" in r for r in rows):
         out["draw"] = effect(Z, Y[:, 1], G)
     print(f"scores: {len(rows)} lists, {len(decks)} decks, mean {mean:.3f}, rare {rare:.3f}, spread {spread:.3f}, results {out['ppg']}")
