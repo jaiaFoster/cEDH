@@ -30,15 +30,17 @@ def whole(text):
     return m.group(1) if d.get("decklists") and d.get("starttime") else None
 
 
-events = set()
+events, empty = set(), []
 for month in sys.argv[3:]:
-    for _ in range(5):
+    for _ in range(12):
         found = set(re.findall(rf"/decklist/({fmt}-(?!league)[\w-]+)", get("/decklists/" + month.replace("-", "/"))))
         if found:
             break
         time.sleep(15)
     print(month, len(found), "events", flush=True)
     events |= found
+    if not found:
+        empty.append(month)
 for turn in range(20):
     todo = sorted((e for e in events if not (cache / (e + ".json")).exists()), key=lambda e: re.search(r"\d{4}-\d\d-\d\d", e)[0], reverse=True)  # newest first
     print("pass", turn + 1, "to fetch", len(todo), flush=True)
@@ -54,3 +56,5 @@ for turn in range(20):
     if not todo:
         break
 print("done", len(list(cache.glob("*.json"))), "of", len(events), flush=True)
+if empty or any(not (cache / (e + ".json")).exists() for e in events):
+    sys.exit(f"NOT COMPLETE. Months with no event list: {empty}. Run it again.")
