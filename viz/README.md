@@ -28,7 +28,10 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `fetch_stats.py`, `data/card_stats.json` | cedhstats' numbers for each card in the menu decks |
 | `data/known_packages.json`, `build_stats.py` | Known cEDH packages, and how often and how well each commander does with them |
 | `src/swaps.js`, `src/edit.js` | Grouping by statistic, swap math; the Cards and Edit tabs |
-| `build_decks.js` | Builds the maps of the meta decks |
+| `build_decks.js` | Builds the maps of the meta decks and of one more list per build |
+| `pick_builds.py`, `data/build_lists.json` | One real tournament list for each build in `known_packages.json`, no players |
+| `data/moxfield_lists.json` | Public Moxfield decks with a primer, sorted into builds, with their authors. The page opens them live through the site's server |
+| `pairs.py`, `dist/cloud/data/pairs.json.gz` | Cards that travel together and how lists holding both did. Written by `build_stats.py`; needs numpy |
 | `data/creature_factory_links.json` | The deck's lines, written by `build_decks.js` |
 | `test_plan.js`, `test_decks.js`, `test_swaps.js` | Checks for the planner, every deck, the list reader, grouping, swaps and packages |
 
@@ -42,6 +45,7 @@ node viz/test_plan.js & node viz/test_decks.js
 python3 viz/fetch_meta.py 16                   # no pipe, takes about a minute
 python3 viz/build_cards.py <bulk data folder>  # the three files named at its top
 python3 viz/fetch_stats.py && python3 viz/build_stats.py  # about a minute, then a few seconds
+python3 viz/pick_builds.py                     # one list per build, a few seconds
 node viz/build_decks.js && python3 viz/build_page.py && node viz/test_swaps.js
 ```
 

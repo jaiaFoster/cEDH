@@ -31,6 +31,14 @@ data["deck"]["commanders"] = [{"name": n, "cost": facts[n][1], "colors": facts[n
 reps = json.loads((VIZ / "data/reps.json").read_text(encoding="utf-8"))
 data.update(json.loads((VIZ / "data/creature_factory_links.json").read_text(encoding="utf-8")))
 data["meta"] = {"retrieved": reps["retrieved"], "decks": [{k: d[k] for k in ("slug", "nick", "name", "colors", "share", "ppg")} for d in reps["decks"]]}
+# The deck menu: every commander's builds, each with one tournament list and the Moxfield lists that fit it
+stats = json.loads(gzip.decompress((VIZ / "dist/cloud/data/stats.json.gz").read_bytes()))["builds"]
+picks, mox = [json.loads((VIZ / f"data/{f}.json").read_text(encoding="utf-8")) for f in ("build_lists", "moxfield_lists")]
+for d, r in zip(data["meta"]["decks"], reps["decks"]):
+    kind, theirs = next((k["builds"] for k in stats if k["lists"] == r["lists"]), None), mox["decks"].get(r["lists"], {})
+    found = lambda p: {k: p[k] for k in ("slug", "place", "field", "event")}
+    d["builds"] = [{"name": b["name"], "what": b["what"], "share": b["who"][1], "ppg": b["stats"]["ppg"], "list": found({**r, **picks[r["lists"]][b["id"]]}), "mox": theirs.get(b["id"], [])}
+                   for b in sorted(kind, key=lambda b: -b["who"][1])] if kind else [{"list": found(r), "mox": theirs.get("", [])}]
 modern = json.loads((VIZ / "data/modern.json").read_text(encoding="utf-8"))
 data["modern"] = {**{k: modern[k] for k in ("since", "from", "to", "events", "lists", "average")}, "packages": json.loads((VIZ / "packages_modern.json").read_text(encoding="utf-8"))["packages"],
                   "decks": [{k: d[k] for k in ("slug", "name", "colors", "entries", "share", "wins", "losses")} for d in modern["decks"]]}
