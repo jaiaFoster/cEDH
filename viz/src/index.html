@@ -146,7 +146,7 @@ let SIZES = [7];
 const nameOf = p => p.id === 'oracle' && !(deck.home && (!over || over.deck.home)) ? 'Win conditions' : p.name;
 let pk = {};
 function setFormat(f) { const F = FORMATS[f]; packages = F.packages; SIZES = F.sizes; pk = {...Object.fromEntries(packages.map(p => [p.id, p])), lead: {id: 'lead', name: 'Commander'}};
-  $('formats').innerHTML = Object.entries(FORMATS).map(([k, x]) => `<button data-format="${k}" aria-pressed="${k === f}">${x.name}</button>`).join(''); $('t-score').hidden = f !== 'cedh'; $('credit').innerHTML = 'Data: ' + F.credit.map(c => link_(...c)).join(', '); }
+  $('formats').innerHTML = Object.entries(FORMATS).map(([k, x]) => `<button data-format="${k}" aria-pressed="${k === f}">${x.name}</button>`).join(''); $('credit').innerHTML = 'Data: ' + F.credit.map(c => link_(...c)).join(', '); }
 const poly = (n, r, a = -90) => Array.from({length: n}, (_, i) => { const t = (a + i * 360 / n) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; });
 const SHAPE = {bar: [[-1.5, -.6], [1.5, -.6], [1.5, .6], [-1.5, .6]], square: poly(4, 1.2, 45), tri: poly(3, 1.3), diamond: poly(4, 1.3), down: poly(3, 1.3, 90), hex: poly(6, 1.12), crown: [[-1.4,-.9],[-.7,-.1],[0,-1.4],[.7,-.1],[1.4,-.9],[1.1,1],[-1.1,1]],
   star: poly(10, 1).map(([x, y], i) => i % 2 ? [x * .65, y * .65] : [x * 1.45, y * 1.45]),
@@ -164,7 +164,12 @@ const cv = $('map'), g = cv.getContext('2d');
 const START = [[.94, 0, .34], [.1, .955, -.28], [-.325, .297, .898]];
 let R = START.map(r => r.slice()), zoom = 1, pan = [0, 0], W = 0, H = 0, P = [], dirty = true;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let spin = !calm;
+// The map turns with a speed of its own, in radians per millisecond about the screen's two axes. A flick sets it, it eases toward a slow
+// drift the same way round, and a touch stops it. After a tap or a button the drift waits a moment. The same in every view.
+let rest = -1e9, speed = [0, 0], way = 1, trail = []; const DRIFT = .00012, still = () => { rest = performance.now(); speed = [0, 0]; };
+const coast = ms => { if (calm || ptr.size) return; const go = performance.now() - rest > 2500, k = 1 - Math.exp(-ms / 900), to = [0, go ? DRIFT * way : 0]; speed = speed.map((v, i) => v + (to[i] - v) * k); if (Math.hypot(...speed) > 1e-6) spinBy(speed[0] * ms, speed[1] * ms); };
+const release = () => { const t = performance.now(), l = trail.filter(m => t - m[0] < 100); trail = []; if (calm || l.length < 2 || t - l[l.length - 1][0] > 60) return; // held still before letting go
+  const ms = Math.max(16, t - l[0][0]), v = [1, 2].map(k => l.slice(1).reduce((s, m) => s + m[k], 0) / ms), cap = Math.min(1, .012 / (Math.hypot(...v) || 1)); speed = v.map(x => x * cap); if (Math.abs(speed[1]) > DRIFT) way = Math.sign(speed[1]); rest = -1e9; };
 const spinBy = (ax, ay) => { // rotate about the screen's own axes, so dragging always follows the finger
   const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay), [a, b, c] = R;
   const b2 = b.map((v, i) => cx * v - sx * c[i]), c2 = b.map((v, i) => sx * v + cx * c[i]);
@@ -185,16 +190,16 @@ let zoomed = null, deep = 0;
 function ringOf(id) { const p = packs.find(p => p.id === id), rest = packs.filter(o => o !== p).sort((x, y) => Math.atan2(x.apart[1] - p.apart[1], x.apart[0] - p.apart[0]) - Math.atan2(y.apart[1] - p.apart[1], y.apart[0] - p.apart[0]));
   const big = Math.max(...rest.map(o => Math.max(o.ra, o.rb))), first = Math.atan2(rest[0].apart[1] - p.apart[1], rest[0].apart[0] - p.apart[0]), step = 2 * Math.PI / rest.length, out = new Map([[p, [[0, 0, 0], .54 / Math.max(p.ra, p.rb)]]]);
   rest.forEach((o, i) => { const t = first + i * step; out.set(o, [[.92 * Math.cos(t), .92 * Math.sin(t), rest.length > 2 ? i % 2 ? .3 : -.3 : 0], Math.max(.07, .15 * Math.max(o.ra, o.rb) / big) / Math.max(o.ra, o.rb)]); }); return out; }
-function inspect(id) { if (zoomed === id) return; zoomed = id; spin = false; const run_ = ++go_, t0 = performance.now(), goal = id && ringOf(id), d0 = deep, z0 = zoom, p0 = pan, R0 = R.map(r => r.slice()), R1 = face();
+function inspect(id) { if (zoomed === id) return; zoomed = id; still(); const run_ = ++go_, t0 = performance.now(), goal = id && ringOf(id), d0 = deep, z0 = zoom, p0 = pan, R0 = R.map(r => r.slice()), R1 = face();
   const moves = []; for (const p of packs) { const [at, k] = goal ? goal.get(p) : [p.apart, 1]; p.look = at; p.lookK = k; moves.push([p, p.xyz, at, p.k || 1, k]);
     for (const i of p.m) { const c = cards[i], to = goal ? c.apart.map((v, q) => at[q] + (v - p.apart[q]) * k) : c.apart; c.look = to; moves.push([c, c.xyz, to]); } }
   const step = t => { if (run_ !== go_) return; const f = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 480)), e = f * f * (3 - 2 * f), go = (a, b) => a.map((v, q) => v + (b[q] - v) * e);
     for (const [o, a, b, k0, k1] of moves) { o.xyz = go(a, b); if (k1) o.k = k0 + (k1 - k0) * e; } deep = d0 + (+!!id - d0) * e; zoom = z0 + (1 - z0) * e; pan = go(p0, [0, 0]); if (f === 1) R = R1; else R = R0.map((r, q) => go(r, R1[q])); dirty = true; if (f < 1) requestAnimationFrame(step); }; step(t0); }
-function explode(on, now, then) { const d0 = deep, was = zoomed && packs.map(p => p.id).includes(zoomed); zoomed = null; const p0 = pan; boom = on; $('boom').textContent = on ? 'Sphere' : 'Explode'; $('boom').setAttribute('aria-pressed', on); spin = false; zoom = 1; const run_ = ++go_, a = blast, b = +on, t0 = performance.now(), R0 = R.map(r => r.slice()), R1 = face();
+function explode(on, now, then) { const d0 = deep, was = zoomed && packs.map(p => p.id).includes(zoomed); zoomed = null; const p0 = pan; boom = on; $('boom').textContent = on ? 'Sphere' : 'Explode'; $('boom').setAttribute('aria-pressed', on); still(); zoom = 1; const run_ = ++go_, a = blast, b = +on, t0 = performance.now(), R0 = R.map(r => r.slice()), R1 = face();
   document.body.classList.toggle('over', on || !!over);
   const step = t => { if (run_ !== go_) return; const f = now || calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 650)), e = f * f * (3 - 2 * f); blast = a + (b - a) * e; deep = was ? d0 * (1 - e) : 0; pan = p0.map(v => v * (1 - e)); const [x, y] = R0.map((r, i) => r.map((v, k) => v + (R1[i][k] - v) * e + (e < 1 ? 1e-3 * (k - i) : 0))); // turn to face you while moving
     const unit = v => { const m = Math.hypot(...v) || 1; return v.map(q => q / m); }, X = unit(x), d = X.reduce((s, v, k) => s + v * y[k], 0), Y = unit(y.map((v, k) => v - d * X[k])); R = [X, Y, [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]]];
-    place(); if (f < 1) requestAnimationFrame(step); else { spin = !on && !calm && sel < 0 && !hand.length; then?.(); } }; step(t0); }
+    place(); if (f < 1) requestAnimationFrame(step); else { still(); then?.(); } }; step(t0); }
 function settle() { // whatever depends on the deck but not on the view
   mid = {}; if (over) return;
   for (const p of packages) { const m = cards.filter(c => c.packages[0] === p.id && c.copy === undefined); if (!m.length) continue; // name sits on the package's most central card, so it never floats in an empty gap
@@ -296,23 +301,23 @@ function size() { const d = Math.min(3, devicePixelRatio || 1); W = cv.clientWid
 const ro = new ResizeObserver(size); ro.observe($('stage')); size();
 document.fonts?.ready.then(() => dirty = true);
 let last = 0;
-requestAnimationFrame(function loop(t) { if (spin && !document.hidden) spinBy(0, Math.min(50, t - last) * .00012); last = t; if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); });
+requestAnimationFrame(function loop(t) { if (!document.hidden && cv.clientHeight) coast(Math.min(50, t - last)); last = t; if (dirty) { dirty = false; draw(); } requestAnimationFrame(loop); });
 
 const ptr = new Map(); let moved = 0, slip = false; // slip: a mouse drag with shift or the right button moves the map
 cv.addEventListener('contextmenu', e => e.preventDefault());
 const shift = (dx, dy) => { const lim = [W, H].map(v => v * (.3 + .4 * zoom)); pan = [pan[0] + dx, pan[1] + dy].map((v, k) => Math.max(-lim[k], Math.min(lim[k], v))); dirty = true; }; // never lost off screen
 const setZoom = (z, x = W / 2 + pan[0], y = H / 2 + pan[1]) => { const was = zoom; zoom = Math.max(.6, Math.min(5, z)); const f = 1 - zoom / was; shift((x - W / 2 - pan[0]) * f, (y - H / 2 - pan[1]) * f); }; // whatever is under your fingers stays there
-const turn = (dx, dy) => { const k = .008 / Math.max(1, zoom); spinBy(dy * k, dx * k); }; // slower when zoomed in, so it stays under the finger
+const turn = (dx, dy) => { const k = .008 / Math.max(1, zoom); spinBy(dy * k, dx * k); trail.push([performance.now(), dy * k, dx * k]); if (trail.length > 30) trail.shift(); }; // slower when zoomed in, so it stays under the finger
 const two = () => { const [a, b] = [...ptr.values()]; return {gap: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, t: Math.atan2(b[1] - a[1], b[0] - a[0])}; };
-cv.addEventListener('pointerdown', e => { spin = false; try { cv.setPointerCapture(e.pointerId); } catch {}
+cv.addEventListener('pointerdown', e => { still(); trail = []; try { cv.setPointerCapture(e.pointerId); } catch {}
   if (e.isPrimary) { ptr.clear(); moved = 0; slip = e.shiftKey || e.button === 2; } // a missed lift must not leave a ghost finger behind
   ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size > 1) moved = 99; });
 cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return;
   const was = ptr.size === 2 && two(); ptr.set(e.pointerId, [e.clientX, e.clientY]);
-  if (was) { const now = two(), d = now.t - was.t, b = cv.getBoundingClientRect(); // two fingers: pinch zooms, moving together moves the whole map, twisting turns it
+  if (was) { trail = []; const now = two(), d = now.t - was.t, b = cv.getBoundingClientRect(); // two fingers: pinch zooms, moving together moves the whole map, twisting turns it
     if (was.gap > 10) setZoom(zoom * now.gap / was.gap, was.x - b.left, was.y - b.top); shift(now.x - was.x, now.y - was.y); roll(Math.atan2(Math.sin(d), Math.cos(d))); }
   else if (ptr.size === 1) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 6) slip ? shift(dx, dy) : turn(dx, dy); } }); // the same in every view: one finger spins, two move
-const up = e => { const had = ptr.delete(e.pointerId); if (!had || e.type !== 'pointerup' || moved > 6 || slip || ptr.size) return;
+const up = e => { still(); const had = ptr.delete(e.pointerId); if (had && !ptr.size && !slip && moved > 6 && e.type === 'pointerup') release(); if (!had || e.type !== 'pointerup' || moved > 6 || slip || ptr.size) return;
   const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, bd = zoomed ? 20 : boom ? 15 : 26;
   P.forEach((p, i) => { if (p.hid || zoomed && !lit(i) && !fits(i)) return; const d = Math.hypot(p.x - x, p.y - y) - p.z * 3 + (lit(i) ? 0 : 10); if (d < bd) { bd = d; best = i; } });
   const near = best >= 0 && !zoomed && !cards[best].lead; // from outside, a tap opens the cloud; once inside, it picks the card
@@ -320,16 +325,16 @@ const up = e => { const had = ptr.delete(e.pointerId); if (!had || e.type !== 'p
   if (hit) return inside(hit[0].id); if ((over || boom) && best < 0 && only && sel < 0) { setOnly(null); return intro(); }
   best < 0 ? clearSel() : pick(best); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('wheel', e => { e.preventDefault(); spin = false; const b = cv.getBoundingClientRect(); setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), e.clientX - b.left, e.clientY - b.top); }, {passive: false}); // a trackpad pinch arrives as a small wheel step with ctrlKey
+cv.addEventListener('wheel', e => { e.preventDefault(); still(); const b = cv.getBoundingClientRect(); setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), e.clientX - b.left, e.clientY - b.top); }, {passive: false}); // a trackpad pinch arrives as a small wheel step with ctrlKey
 let from = 1; // Safari's own pinch events: used on a Mac trackpad, only silenced on a phone
 cv.addEventListener('gesturestart', e => { e.preventDefault(); from = zoom; });
-cv.addEventListener('gesturechange', e => { e.preventDefault(); if (!ptr.size) { spin = false; setZoom(from * e.scale); } });
+cv.addEventListener('gesturechange', e => { e.preventDefault(); if (!ptr.size) { still(); setZoom(from * e.scale); } });
 const face = () => over || boom ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : START.map(r => r.slice()); // exploded starts flat on, where no cloud hides another
 $('boom').onclick = () => { if (sel >= 0) { sel = -1; hand.length ? showHand() : intro(); } explode(!boom); if (view === 'intro') intro(); };
 const swatch = k => `<svg viewBox="0 0 28 8" aria-hidden="true"><path d="M0 4H28" stroke="${byDeck() ? SIDE.ab : LINE[k][0]}" stroke-width="2.5" stroke-dasharray="${dashOf(k).join(' ') || 'none'}"/></svg>`;
 function drawKinds() { $('kinds').innerHTML = `<button data-lines>Lines</button>` + Object.keys(LINE).filter(k => kinds[k]).map(k => `<button data-kind="${k}" aria-label="Turn off ${LINE[k][1]}">${swatch(k)}${LINE[k][1]}</button>`).join(''); }
 $('kinds').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.kind) setKind(b.dataset.kind, false); else if (view === 'lines' && !document.body.classList.contains('down')) intro(); else { if (document.body.classList.contains('down')) slide(''); lineMenu(); } };
-$('reset').onclick = () => { R = face(); zoom = 1; pan = [0, 0]; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(null); intro(); };
+$('reset').onclick = () => { still(); R = face(); zoom = 1; pan = [0, 0]; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; setOnly(null); intro(); };
 
 /* ---- panel ---- */
 const row = (i, right = '') => `<button class="row" data-card="${i}"><span>${icon(cards[i].packages[0], tint(cards[i]))}${esc(short(cards[i].name))}</span><span>${right}</span></button>`;
@@ -396,7 +401,7 @@ function bridges(id) { const mine = roads.filter(o => o.kind === 'combo' && (o.x
     + (mine.length ? '<h3>Combos with</h3>' : '') + mine.map(o => { const to = o.x === id ? o.y : o.x, l = links.filter(l => { const [x, y] = [l.i, l.j].map(i => cards[i].packages[0]); return l.kind === 'combo' && (x === id && y === to || y === id && x === to); }).sort((x, y) => y.full - x.full || y.n - x.n), two = k => `<button data-card="${k}">${esc(short(cards[k].name))}</button>`;
     return `<div class="combo"><p><b>${esc(nameOf(pk[to]))}</b> ${over ? `<span class="na">${o.a}</span> <span class="nb">${o.b}</span>` : some(o.a, 'pair')}</p>${l.slice(0, 4).map(l => { const [x, y] = cards[l.i].packages[0] === id ? [l.i, l.j] : [l.j, l.i]; return `<p>${over ? dot(l.in) + ' ' : ''}${two(x)} + ${two(y)}</p>`; }).join('')}${l.length > 4 ? `<p class="soft">And ${l.length - 4} more.</p>` : ''}</div>`; }).join('')
     + (id === 'tutor' ? '' : '<h3>Tutors that reach it</h3>' + tut.map(([t, n]) => row(t, 'gets ' + n)).join('') + (more_(anyway()) || (tut.length ? '' : '<p class="soft">None in this deck.</p>'))); }
-function pick(i) { if (cards[i].copy !== undefined && view !== 'hand') i = cards[i].copy; slide(document.body.classList.contains('tall') ? 'tall' : ''); sel = i; spin = false; if (zoomed && !cards[i].lead && !hand.length) { const to = cards[i].packages[0]; if (to !== zoomed) { setOnly(to); inspect(to); } } // a linked card takes you to its own package
+function pick(i) { if (cards[i].copy !== undefined && view !== 'hand') i = cards[i].copy; slide(document.body.classList.contains('tall') ? 'tall' : ''); sel = i; still(); if (zoomed && !cards[i].lead && !hand.length) { const to = cards[i].packages[0]; if (to !== zoomed) { setOnly(to); inspect(to); } } // a linked card takes you to its own package
   else if (!fits(i)) setOnly(null); if (cards[i].lead) return chief(i);
   const c = cards[i], note = notes[short(c.name)] || primerNote(short(c.name), c.in === 'b' ? over.deck : deck), more = lines.filter(v => v.cards.includes(i)), mine = combos.filter(v => v.cards.includes(i)), cost = c.cost.replace(/[{}]/g, ' ').replace(/ +/g, ' ').trim();
   const at = bottoming() && run.drawn.includes(i) && run.bottom.includes(i);
@@ -528,7 +533,7 @@ const listing = id => { const p = pk[id], all = own.map((c, i) => i).filter(i =>
   return `<h3>${esc(nameOf(p))}, ${m.length}</h3>` + one.map(i => row(i, showing === 'also' ? also(i) : (many(i) > 1 ? 'x' + many(i) + ', ' : '') + reading(cards[i], showing))).join(''); };
 const mapHelp = () => `<h3>Lines</h3><p>A line says two cards do something together. <b>Combos</b>, solid: some combo of two or three cards on ${link_('commanderspellbook.com', 'Commander Spellbook')} uses both. Bright if this deck holds the whole combo. That site is written for Commander, so ${nameOf60()} combos can be missing. <b>Tutors</b>, dashed: what each tutor can get, read from its rules text. Sideboard cards have no lines.</p>
 <h3>Explode and overlay</h3><p>Explode gives each package its own cloud, sized by its number of cards, copies included. Overlay lays a second ${nameOf60()} deck over this one. A card at 4 copies in one deck and 2 in the other counts as 2 shared and 2 extra.</p>
-<h3>Moving around</h3><p>One finger spins the map. Two fingers move it, pinch to zoom, and twist to roll it. With a mouse, hold Shift to move it.</p>`;
+<h3>Moving around</h3><p>One finger spins the map, and a flick keeps it going. Two fingers move it, pinch to zoom, and twist to roll it. With a mouse, hold Shift to move it.</p>`;
 const about60 = () => show('about', `<h2>How to read this map</h2>
 <p>Each dot is a different card. Distance blends two things: how often two cards appear in the same ${T.shared ? '' : esc(T.near || deck.name) + ' '}lists (75%), and whether they share a package (25%). It squeezes many dimensions into three, so treat near and far as a guide. The main deck and the sideboard are counted apart.</p>
 <p>Data: ${T.lists} ${T.shared ? 'lists from the whole field' : 'lists of this deck'}, ${day(T.from)} to ${day(T.to)}, from Magic Online.</p>${about()}
@@ -549,9 +554,9 @@ $('t-about').onclick = () => sixty() ? about60() : show('about', `<h2>How to rea
 <p><b>Combos</b>, solid. Some combo of two or three cards on <a href="https://commanderspellbook.com">Commander Spellbook</a> uses both. Bright if this deck holds the whole combo, thicker if more combos use the pair.</p>
 <p><b>Tutors</b>, dashed, read from each tutor's rules text. Tutors reach so much that these are drawn as bands from package to package, thicker when more tutors reach it. Exploded, every kind of line runs as a band between clouds, then fans out inside them to the cards it joins. Tap Tutors in the package list for lines to key cards, meaning part of a whole combo in this deck. Tap one tutor to see everything it can get, or any card to see which tutors find it. Tutors that get any card are not in the bands. Mana and sacrifice costs are ignored, and fetch lands, Demonic Consultation and Tainted Pact are left out.</p>
 <p>A missing line does not prove two cards ignore each other. Rituals paying for spells and combos of four or more cards are not drawn. Being played by the same lists is not a line either. That is what closeness shows, and what Played together draws.</p>
-<p><b>Played together</b> joins cards that turn up in the same lists of this commander more than chance would have them. Rarely together is the opposite: people tend to pick one. <b>Better and Worse results</b> take cards that travel together and compares lists holding both with the commander's other lists. Better is green, worse is red. Bright lines stay clear after allowing for how many pairs were tried, at a 10% false discovery rate, with repeat entries by one player counted as one voice. Faint lines only lean that way. Good players drift to certain cards, so these are clues, not proof. Each card shows its few strongest lines until you tap it.</p>
+<p><b>Played together</b> joins cards that turn up in the same lists of this commander more than chance would have them. Rarely together is the opposite: people tend to pick one. <b>Better and Worse results</b> take cards that travel together and ask if lists with both do better than the two cards explain on their own. Cards that more than three in four lists play get no such lines, because the few lists without them say little. Better is green, worse is red. Bright lines stay clear after allowing for how many pairs were tried, at a 10% false discovery rate, with repeat entries by one player counted as one voice. Faint lines only lean that way. Good players drift to certain cards, so these are clues, not proof. Each card shows its few strongest lines until you tap it.</p>
 <h3>Explode</h3><p>Pulls the sphere apart into one cloud per package, sized by its number of cards. Tap Sphere to put it back together. Tap a cloud to look inside: it fills the middle, the others circle it, and tapping a card shows its lines to them.</p>
-<h3>Moving around</h3><p>The same in every view. One finger spins the map. Two fingers move it, pinch to zoom, and twist to roll it. With a mouse, hold Shift to move it.</p>
+<h3>Moving around</h3><p>The same in every view. One finger spins the map, and a flick keeps it going. Two fingers move it, pinch to zoom, and twist to roll it. With a mouse, hold Shift to move it.</p>
 <h3>Overlay</h3><p>Lays a second deck over this one. The sphere holds both decks at once, with a patch per package. Explode it and each package becomes a cloud for each deck, in that deck's color. A cloud's area is its number of cards, so the bigger color puts more cards there. Every card counts once, in its main package. Dots are the cards: pale for shared, colored for one deck only. Tap a cloud to see what is in it. Draw 7 keeps drawing from ${esc(deck.name)}.</p>
 <h3>Groups and numbers</h3><p>In Cards, Group by sorts the map and the list into other groups, such as packages of cards that go in together, mana value, card type, or how decks do with a card. When the groups come from a number, the list shows it beside each card. Filters dim everything else on the map.</p>
 <p>Lift is how many times more often this commander's lists play a card than the rest of the field. Points per game is 5 for a win and 1 for a draw, comparing lists with the card and lists without it. Better and worse are called clear only when the whole 90% range is on one side of zero.</p>

@@ -15,7 +15,9 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from abilities import RULES, abilities, check
 from build_cards import VIZ, bulk, combos_of, dump, front, pick_cards, row_of, tags_of
+from build_scores import worth60
 
 # The last change to each banned list. Older events are a different format. https://magic.wizards.com/en/banned-restricted-list
 FORMATS = {"modern": {"since": "2026-11-30", "banned": "Basking Broodscale and Malevolent Rumble"},
@@ -50,7 +52,7 @@ def read_events(cache, since):
             main, side = Counter(main), Counter(side)
             if sum(main.values()) >= 60:
                 rows[d["event_id"], x["loginid"]] = {"event": d["description"], "url": "https://www.mtgo.com/decklist/" + f.stem, "date": d["starttime"][:10], "field": int((d.get("player_count") or {}).get("players") or len(d.get("standings") or [])),
-                                                     "place": rank.get(x["loginid"], 99), "record": rec.get(x["loginid"], (0, 0)), "main": main, "side": side}
+                                                     "place": rank.get(x["loginid"], 99), "record": rec.get(x["loginid"], (0, 0)), "who": x["loginid"], "main": main, "side": side}
     return list(rows.values()), events
 
 
@@ -176,6 +178,10 @@ def main():
     out = {**FORMATS[fmt], "from": index["_all"][2], "to": index["_all"][3], "events": events, "lists": len(rows), "average": round(sum(r["record"][0] for r in rows) / max(1, sum(sum(r["record"]) for r in rows)), 4), "unnamed": len(groups["Other"]), "decks": decks}
     (VIZ / f"data/{fmt}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(events, "events,", len(rows), "lists,", len(table), "cards,", len(groups["Other"]), "unnamed,", len(index) - 1, "list files")
+    # Ability scores: a point is a match won
+    lists = [{"deck": "" if r["deck"] == "Other" else slug(r["deck"]), "main": r["main"], "heads": [], "points": r["record"][0], "games": sum(r["record"]), "date": r["date"], "who": r["who"]} for r in rows]
+    check(lists, RULES["sixty"]["enough"])
+    dump(out_ / "scores.json.gz", abilities(lists, {n: w for n, t in zip(names, table) if any(w := worth60(t, cards[n], have[n]))}, RULES["sixty"]))
     if "--show" in sys.argv:
         pk = defaultdict(list)
         for n, t in zip(names[:220], table):
