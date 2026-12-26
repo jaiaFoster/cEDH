@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
-import { installMoxfieldRoutes, moxfieldTurn } from "../moxfield.mjs";
+import { installMoxfieldRoutes, moxfieldTurn, tidyKey } from "../moxfield.mjs";
 const card = (name, quantity = 1) => ({ card: { name }, quantity });
 const DECK = {
   name: "Test", format: "commander", hasPrimer: true, lastUpdatedAtUtc: "2026-12-06T16:41:36Z", createdByUser: { userName: "someone" },
@@ -23,6 +23,20 @@ async function site(options, run) {
   }
 }
 const KEY = "Secret; agent value";
+test("a key pasted with quotes, a label or a line break still works", () => {
+  for (const x of [KEY, ` "${KEY}"\n`, "Secret; agent\nvalue", "User-Agent: Secret;  agent\u00a0value", `'${KEY}'`]) assert.equal(tidyKey(x), KEY);
+  assert.equal(tidyKey(undefined), "");
+});
+test("a refusal says whether the saved key looks wrong, never what it is", async () => {
+  for (const [key, wrong] of [[KEY, false], ["Secret; agentvalue", true]])
+    await site({ fetcher: async () => ({ ok: false, status: 403 }), key, gap: 1 }, async (get) => {
+      const [status, body] = await get("abcdef9");
+      assert.equal(status, 502);
+      assert.match(body.error, /403/);
+      assert.equal(/not in the form/.test(body.error), wrong);
+      assert.ok(!body.error.includes("agent"));
+    });
+});
 test("a linked deck is read once, trimmed, and the key never leaves the server", async () => {
   const calls = [];
   const fetcher = async (url, o) => (calls.push([url, o.headers["User-Agent"], o.redirect]), { ok: true, status: 200, json: async () => DECK });

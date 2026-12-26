@@ -37,7 +37,12 @@ export function deckFrom(d, id) {
     side: board(d.boards.sideboard),
   };
 }
-async function read(id, { fetcher = fetch, key = process.env.MOXFIELD_USER_AGENT, gap }) {
+// Pasting into a settings box can add quotes, a label or a line break. Moxfield's keys are three parts with single spaces.
+export const tidyKey = (x) =>
+  String(x || "").replace(/[\s\u00a0\u200b]+/g, " ").trim().replace(/^user-agent:\s*/i, "").replace(/^["'`]+|["'`.]+$/g, "").trim();
+const looksRight = (key) => /^\S+; \S+ \S+$/.test(key);
+async function read(id, { fetcher = fetch, key: saved = process.env.MOXFIELD_USER_AGENT, gap }) {
+  const key = tidyKey(saved);
   if (!key) throw fail("Moxfield links are not switched on yet. Paste the exported list instead.", 503);
   await moxfieldTurn(gap);
   let r, body;
@@ -57,7 +62,11 @@ async function read(id, { fetcher = fetch, key = process.env.MOXFIELD_USER_AGENT
     moxfieldPause();
     throw fail(BUSY, 503);
   }
-  if (!r.ok) throw fail("Moxfield refused the request. Paste the exported list instead.", 502);
+  if (!r.ok)
+    throw fail(
+      `Moxfield refused the request (${r.status}${looksRight(key) ? "" : ", and the site's saved key is not in the form Moxfield sent"}). Paste the exported list instead.`,
+      502,
+    );
   return deckFrom(body, id);
 }
 export function installMoxfieldRoutes(app, options = {}) {
