@@ -1,5 +1,5 @@
 {
- "note": "Jobs in a 60-card Modern deck, read from Scryfall Tagger tags the same way as packages.json. 'a+b' needs both tags, '!a' needs it missing. A creature or planeswalker is a threat unless 'creatures' names another main job for it. The first match leads. Sideboard cards form their own package.",
+ "note": "Jobs in a 60-card deck, Modern or Legacy, read from Scryfall Tagger tags the same way as packages.json. 'a+b' needs both tags, '!a' needs it missing. A creature or planeswalker is a threat unless 'creatures' names another main job for it. The first match leads. Sideboard cards form their own package.",
  "packages": [
   {
    "id": "land",
@@ -47,13 +47,21 @@
    "mass-reanimation",
    "temporary-reanimation",
    "reanimate-creature",
-   "sneak-creature",
    "consult-cast",
    "etb-untapper",
    "gives-flashback",
    "copy-instant",
    "keyword:storm",
-   "keyword:cascade+!removal"
+   "keyword:cascade+!removal",
+   "sneak-creature+!charge-counters-matter",
+   "free-cast-another+!tutor",
+   "alternate-win-condition",
+   "any-zone-color-change",
+   "mill-opponent+activated-ability",
+   "reanimate-cast",
+   "extract+restock-to-top",
+   "trigger-from-graveyard+repeatable-token-generator",
+   "mana-producer+sacrifice-outlet-creature+scales-with-mana-value"
   ],
   "disrupt": [
    "counterspell",
@@ -81,7 +89,8 @@
    "ritual",
    "cost-reducer",
    "ramp",
-   "mana-increaser"
+   "mana-increaser",
+   "sneak-creature+charge-counters-matter"
   ],
   "cardeng": [
    "draw-engine",
@@ -100,16 +109,31 @@
   ],
   "disrupt": [
    "keyword:evoke+discard-opponent",
-   "keyword:evoke+counterspell"
+   "keyword:evoke+counterspell",
+   "activate-from-hand+hate-graveyard",
+   "blood-moon-effect",
+   "prevent-etb",
+   "counterspell-reusable"
   ],
   "fast": [
    "mana-dork",
    "mana-dork-egg",
-   "cost-reducer"
+   "cost-reducer",
+   "activate-from-hand+ramp"
   ],
   "tutor": [
    "tutor-to-hand",
    "tutor-equipment"
+  ],
+  "combo": [
+   "alternate-win-condition",
+   "any-zone-color-change",
+   "reanimate-artifact+sacrifice-outlet-artifact",
+   "mill-self+synergy-target",
+   "consult+mill-self"
+  ],
+  "cardeng": [
+   "enchantment-engine"
   ]
  },
  "fallback": {
