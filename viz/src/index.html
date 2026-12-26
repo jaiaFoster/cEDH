@@ -38,7 +38,7 @@ nav button[aria-pressed=true]{background:var(--bg)}
 footer{font-size:13px;color:var(--soft);padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
 #deck{display:flex;align-items:center;gap:8px;padding:0}#deck::after{content:"";width:9px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);flex:none;margin:0 6px}
 #grip{height:26px;min-height:0;width:100%;flex:none;touch-action:none;cursor:grab;display:grid;place-items:center}#grip::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--soft)}
-::placeholder{color:var(--soft);opacity:1}nav{touch-action:none}@media(max-width:859px){nav{gap:0}nav button{padding:0 9px}#draw{padding:0 14px}}@media(max-width:374px){nav button{padding:0 5px}#draw{padding:0 9px}}
+.sa{color:#f2a541}.sb{color:#4ea1f5}#body .penta{display:block;width:100%;height:auto;max-width:400px;margin:0 auto}.penta text{fill:var(--ink);font-size:14px;font-weight:500}.penta .v{font-weight:700;font-size:16px}.penta .sa{fill:#f2a541}.penta .sb{fill:#4ea1f5}.score{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.score small{display:block;font-size:14px;line-height:1.3;color:var(--soft)}.score>i{font-style:normal;font-size:20px;font-weight:700;display:flex;gap:10px}.score i small{font-weight:400;text-align:right}.keys{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center;font-size:14px;color:var(--soft);margin:0 0 6px}.keys svg{width:20px;height:10px;margin-right:6px}footer button{min-height:0;padding:0 4px;color:var(--accent);text-decoration:underline;font-size:13px}::placeholder{color:var(--soft);opacity:1}nav{touch-action:none}@media(max-width:859px){nav{gap:0}nav button{padding:0 9px}#draw{padding:0 14px}}@media(max-width:374px){nav button{padding:0 5px}#draw{padding:0 9px}}
 .down #panel{height:calc(34px + env(safe-area-inset-bottom,0px))!important}.down #grip{height:34px}.down nav,.down #body,.down footer{display:none}
 .tall #panel{height:86%!important}.sliding #panel{transition:none}#panel{transition:height .18s ease-out}
 #decks{background:var(--panel);width:min(560px,100vw);height:min(760px,100dvh);border-radius:12px;padding:0;overflow:hidden}
@@ -112,8 +112,8 @@ li small{display:block;font-size:14px;color:var(--soft)}
 <header><div id="formats" role="group" aria-label="Format"></div><div><button id="deck" aria-haspopup="dialog"><h1 id="name">Deck shape</h1></button><p id="sub"></p></div></header>
 <div id="legend" role="group" aria-label="Show one package"></div>
 <div id="stage"><canvas id="map" role="img" aria-label="3D map of the deck. Use the Cards list for the same information as text."></canvas><div id="kinds" role="group" aria-label="Lines to show"></div><button id="boom" aria-pressed="false">Explode</button><button id="reset">Reset view</button></div>
-<section id="panel"><button id="grip" aria-label="Slide the panel" aria-expanded="true"></button><nav><button id="draw">Draw 7</button><button id="t-cards">Cards</button><button id="t-edit">Edit</button><button id="t-over">Overlay</button><button id="t-about">About</button></nav><div id="body" aria-live="polite"></div></section>
-<footer id="credit"></footer>
+<section id="panel"><button id="grip" aria-label="Slide the panel" aria-expanded="true"></button><nav><button id="draw">Draw 7</button><button id="t-cards">Cards</button><button id="t-edit">Edit</button><button id="t-over">Overlay</button><button id="t-score">Scores</button></nav><div id="body" aria-live="polite"></div></section>
+<footer><span id="credit"></span> <button id="t-about">About</button></footer>
 <dialog id="decks" aria-label="Choose a deck"><div id="list"></div></dialog>
 <dialog id="zoom" aria-label="Card image"><div id="faces"></div><button id="shut">Close</button></dialog>
 <script>
@@ -146,7 +146,7 @@ let SIZES = [7];
 const nameOf = p => p.id === 'oracle' && !(deck.home && (!over || over.deck.home)) ? 'Win conditions' : p.name;
 let pk = {};
 function setFormat(f) { const F = FORMATS[f]; packages = F.packages; SIZES = F.sizes; pk = {...Object.fromEntries(packages.map(p => [p.id, p])), lead: {id: 'lead', name: 'Commander'}};
-  $('formats').innerHTML = Object.entries(FORMATS).map(([k, x]) => `<button data-format="${k}" aria-pressed="${k === f}">${x.name}</button>`).join(''); $('credit').innerHTML = 'Data: ' + F.credit.map(c => link_(...c)).join(', '); }
+  $('formats').innerHTML = Object.entries(FORMATS).map(([k, x]) => `<button data-format="${k}" aria-pressed="${k === f}">${x.name}</button>`).join(''); $('t-score').hidden = f !== 'cedh'; $('credit').innerHTML = 'Data: ' + F.credit.map(c => link_(...c)).join(', '); }
 const poly = (n, r, a = -90) => Array.from({length: n}, (_, i) => { const t = (a + i * 360 / n) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; });
 const SHAPE = {bar: [[-1.5, -.6], [1.5, -.6], [1.5, .6], [-1.5, .6]], square: poly(4, 1.2, 45), tri: poly(3, 1.3), diamond: poly(4, 1.3), down: poly(3, 1.3, 90), hex: poly(6, 1.12), crown: [[-1.4,-.9],[-.7,-.1],[0,-1.4],[.7,-.1],[1.4,-.9],[1.1,1],[-1.1,1]],
   star: poly(10, 1).map(([x, y], i) => i % 2 ? [x * .65, y * .65] : [x * 1.45, y * 1.45]),
@@ -345,7 +345,7 @@ const primerOf = d => DATA.primers[slugOf(d.commanders.map(c => c.name))], autho
 const primerNote = (n, d) => { const P = primerOf(d), x = P && P.cards[n]; return x && {n: x[1], by: author(P, x[0])}; };
 const advice = () => { const P = primerOf(deck); return P ? `<section class="guess"><h3>What ${esc(lead(deck))} players keep</h3>${P.hands.map(([a, t]) => `<p>${esc(t)} <small>${author(P, a)}</small></p>`).join('')}<p class="soft">In our words, from each author's primer on Moxfield. Their lists may differ from yours.</p></section>` : ''; };
 const srcOf = n => n.by || n.s.map(k => { const q = DATA.sources[k], t = esc(q.by); return q.url ? `<a href="${esc(q.url)}">${t}</a>` : t; }).join('; ');
-const show = (v, html) => { view = v; $('t-over').setAttribute('aria-pressed', v === 'over'); document.body.classList.toggle('run', v === 'hand' || v === 'card' && hand.length > 0); document.body.classList.toggle('low', v === 'hand' && !!bottoming()); $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-edit').setAttribute('aria-pressed', v === 'edit'); document.body.classList.toggle('work', v === 'edit'); $('t-about').setAttribute('aria-pressed', v === 'about'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
+const show = (v, html) => { view = v; $('t-over').setAttribute('aria-pressed', v === 'over'); document.body.classList.toggle('run', v === 'hand' || v === 'card' && hand.length > 0); document.body.classList.toggle('low', v === 'hand' && !!bottoming()); $('t-cards').setAttribute('aria-pressed', v === 'cards'); $('t-edit').setAttribute('aria-pressed', v === 'edit'); if (sift.score >= 0 && v !== 'scores' && v !== 'card') { sift.score = -1; siftChip(); } document.body.classList.toggle('work', v === 'edit' || v === 'scores' && sift.score < 0); /* a full page, unless a score is lighting up its cards */ $('t-about').setAttribute('aria-pressed', v === 'about'); $('t-score').setAttribute('aria-pressed', v === 'scores'); $('body').innerHTML = html; $('body').scrollTop = 0; dirty = true; };
 const day = d => new Date(d + 'T12:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const about = () => sixty() && deck.rep ? `<p>A real list: ${nth(deck.place)}${deck.field ? ' of ' + deck.field : ''} in the <a href="${esc(deck.url)}">${esc(deck.rep)}</a> on Magic Online, ${day(deck.date)}. Of the ${deck.from} best finishes with this deck, it shares the most cards with the rest, ${deck.shared} of 60 on average.</p>`
@@ -574,7 +574,7 @@ $('body').addEventListener('click', e => { if (dragged) { dragged = false; retur
   const b = e.target.closest('[data-card]'); if (b) pick(+b.dataset.card); });
 $('body').addEventListener('input', e => { if (e.target.id === 'why') said().why = e.target.value; });
 function setOnly(id) { only = id; if (zoomed && id !== zoomed) inspect(null); document.querySelectorAll('#legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === id)); dirty = true; }
-$('legend').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sift') { sift = {ranks: new Set(), clear: false}; siftChip(); dirty = true; if (view === 'cards') cardList(); return; } const id = b.dataset.p; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; const on = only !== id; if (on && pk[id]) return inside(id); setOnly(on ? id : null); intro(); };
+$('legend').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sift') { sift = {ranks: new Set(), clear: false, score: -1}; siftChip(); dirty = true; if (view === 'cards') cardList(); if (view === 'scores') scoreCard(); return; } const id = b.dataset.p; sel = -1; hand = []; $('draw').textContent = 'Draw 7'; const on = only !== id; if (on && pk[id]) return inside(id); setOnly(on ? id : null); intro(); };
 
 /* ---- sliding panel ---- */
 const slide = to => { document.body.classList.toggle('down', to === 'down'); document.body.classList.toggle('tall', to === 'tall'); $('panel').style.height = ''; $('grip').setAttribute('aria-expanded', to !== 'down'); };
@@ -589,6 +589,7 @@ let swallow = false; addEventListener('pointerup', drop); addEventListener('poin
 $('panel').addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 $('grip').onclick = () => slide(document.body.classList.contains('down') ? '' : 'down');
 
+/*SCORES*/
 /*EDIT*/
 /* ---- choosing a deck ---- */
 const BAKED = {deck: {...DATA.deck, home: true}, tournaments: DATA.tournaments, combos: DATA.combos, links: DATA.links, seek: DATA.seek, cards: DATA.cards, notes: DATA.notes, lines: DATA.lines}; let HOME = BAKED;

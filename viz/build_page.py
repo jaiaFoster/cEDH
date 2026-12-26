@@ -59,7 +59,7 @@ data["sources"] = {k: {"by": "Deck owner's own testing"} if k == "own" else {"by
                    for k, s in known["sources"].items()}
 code = lambda f: (VIZ / "src" / f).read_text(encoding="utf-8").split("if (typeof module")[0]
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js")), ("/*AMULET*/", code("amulet.js")), ("/*SWAPS*/", code("swaps.js")), ("/*EDIT*/", code("edit.js")), ("/*MOXFIELD*/", code("moxfield.js"))):
+for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js")), ("/*AMULET*/", code("amulet.js")), ("/*SWAPS*/", code("swaps.js")), ("/*SCORES*/", code("scores.js")), ("/*EDIT*/", code("edit.js")), ("/*MOXFIELD*/", code("moxfield.js"))):
     assert page.count(mark) == 1, mark
     page = page.replace(mark, text)
 
