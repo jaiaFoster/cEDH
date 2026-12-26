@@ -14,8 +14,8 @@ async function linkedDeck(id) { if (live_[id]) return live_[id]; const m = await
   const pick_ = DATA.meta.decks.flatMap(x => x.builds).flatMap(b => b.mox).find(x => 'mox-' + x.id === id), d = await shape99(r, r.commanders, trim_(pick_ ? pick_.title : m.name)); d.id = id; looked[id] = Date.now(); return live_[id] = d; }
 const trim_ = t => t.length > 40 ? t.slice(0, 41).replace(/\s+\S*$/, '').replace(/[\s(\-:,|]+$/, '').replace(/\s*\([^)]*$/, '').replace(/[\s\-:,|]+$/, '') || t.slice(0, 40) : t;
 const stamp = t => new Date(t).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
-const pullBar = () => linkOf(base.d) ? '<div class="acts"><button data-act="pull">Refresh from Moxfield</button></div><p id="pulled" class="soft" role="status"></p>' : '';
-const tellPull = t => { const el = $('pulled'); if (el) el.textContent = t; };
+// The answer takes the place of the line under the deck name for a while
+let telling = 0; const tellPull = t => { clearTimeout(telling); $('pulled').textContent = t; $('pulled').hidden = !t; $('sub').hidden = !!t; if (t && t !== 'Asking Moxfield') telling = setTimeout(() => tellPull(''), 9000); };
 // What changed between two lists, in words
 const changes = (d, m) => { const sum = l => { const o = new Map(); for (const [n, q] of l) o.set(short(n), (o.get(short(n)) || 0) + q); return o; }, a = sum([...d.cards.map(c => [c.name, 1]), ...d.deck.commanders.map(c => [c.name, 1])]), b = sum([...m.main, ...(m.commanders.length ? m.commanders.map(n => [n, 1]) : m.side)]);
   const more = (x, y) => [...x].filter(([n, q]) => q > (y.get(n) || 0)).map(([n]) => n), say_ = (w, l) => l.length ? ` ${w}: ${l.slice(0, 5).join(', ')}${l.length > 5 ? ` and ${l.length - 5} more` : ''}.` : ''; return say_('In', more(b, a)) + say_('Out', more(a, b)); };

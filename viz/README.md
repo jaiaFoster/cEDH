@@ -33,7 +33,7 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `data/moxfield_lists.json` | Public Moxfield decks with a primer, sorted into builds, with their authors. The page opens them live through the site's server |
 | `build_scores.py`, `data/ability_cards.json` | How much each card adds to a deck's ability scores, from its rules text and job. Our weights, for the owner to correct |
 | `abilities.py`, `src/scores.js` | The six scores: shape, size, and how results went with them. `build_stats.py` and `build_mtgo.py` write `scores.json.gz` for each format |
-| `pairs.py`, `dist/cloud/data/pairs.json.gz` | Cards that travel together and how lists holding both did. Written by `build_stats.py`; needs numpy |
+| `pairs.py`, `dist/cloud/data/pairs.json.gz` | Cards that travel together and how lists holding both did. Written by `build_stats.py`; needs numpy. `hold_up` checks early pair results against later lists |
 | `data/creature_factory_links.json` | The deck's lines, written by `build_decks.js` |
 | `test_plan.js`, `test_decks.js`, `test_swaps.js` | Checks for the planner, every deck, the list reader, grouping, swaps and packages |
 
@@ -70,6 +70,7 @@ node viz/build_decks.js && python3 viz/build_page.py && node viz/test_decks.js
 - Deck names follow MTGOFormatData (MIT license). New decks can be unnamed until its maintainers add them.
 - Sideboard cards are their own entries and package, and have no lines. In list files their number has 32768 added.
 - Magic Online prints some licensed cards under other names. `data/mtgo_names.json` maps them, from Scryfall's `set:om1`.
+- `stats.json.gz` holds, for each card in the whole format, how many lists play it and how many matches those won, with a 90% range worked out per player (`card_results`). Cards in fewer than 30 lists get no win rate. A range that reaches the average is shown as too close to call.
 - No keep or ship call for Modern or Legacy yet: that needs a gameplan for each deck.
 
 ## Amulet Titan hands
@@ -121,6 +122,11 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
     only when tapped, to key cards (part of a whole combo in the deck).
   - *Played together*, *Rarely together*: worked out in the page from the stored lists (`together_`).
   - *Better results*, *Worse results*: from `pairs.json.gz`, built by `pairs.py` (`results_`). Both cards together against what each does alone; cards over 75% of lists play are left out.
+    Modern and Legacy do not offer them. `pairs_hold` in `build_mtgo.py` runs the test on every build. By the cEDH rules no pair has enough lists in either format,
+    because lists of one deck are nearly alike. With much looser rules, what a pair did in the first 60% of lists says little about later ones: slope 0.58 ± 0.22 on 19 pairs
+    in Modern, 0.01 ± 0.21 on 20 in Legacy, where 1 means it comes back in full. Only one pair, in Legacy, could be checked on new players.
+    The same test on the 16 biggest cEDH decks gives 0.41 ± 0.07 on later lists and 0.15 ± 0.10 with new players, so those lines are clues at best.
+  Modern and Legacy start on *Played together*, cEDH on *Combos* (`KINDS`).
   Exploded, lines run as a band between clouds and fan out inside them to each card. With an overlay, color is the deck and the pattern is the kind;
   choosing one deck's lines, or only the shared ones, makes color the kind again (`whose`).
   Commander lines (cards a commander's lists favor) were tried and removed at the owner's request; commanders stay as crowns.
@@ -132,6 +138,14 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
   Finishers are cards in whole combos in cEDH, threats and combo pieces in 60-card formats. The stored data has no game lengths, so speed is not a measured turn.
   "Went with results" compares lists of one deck, all six scores at once, one standard deviation apart, with a 90% range. After changing a weight run `build_scores.py`, then `build_stats.py` and `build_mtgo.py`.
 - **Looking inside** (`inspect`): exploded, tapping a cloud puts it large in the middle with the others in a ring.
+- **Tapping** (`touch`, `back`): a card shows only its lines and their other ends. A line shows its two cards and what joins them (`showPair`). A band shows its
+  whole fan (`showFan`), and one branch narrows it. Empty space steps back one level. Lines take taps within 18 px, and a card wins when both are close.
+- **Less clutter**: cards, lines and names fade with depth in every view (`front`). Inside a package only the five nearest cards are named, and the packages around it lose their names.
+- **Size on screen** (`measure`, `unit`): the sphere fits the stage from any side, so no card leaves the screen as it turns. Exploded, the clouds stay inside the width as they turn about the upright axis.
+- **Double tap** explodes and goes back, like the icon in the corner. The first tap acts at once and the second undoes it, so single taps never wait.
+- **Sheets** (`grab`, `slide`): the page opens on the map, with the panel down to its tabs. The panel and every dialog go down by pulling the handle or the content,
+  by tapping outside, with Escape, or with the handle as a button. From 860 px the panel is a column beside the map and dialogs have a Close button.
+- Credits close every panel (`credits`). The short how-to shows on the first visit only (`seen` in local storage). Reset view shows once the map was moved or zoomed.
 - **Moving**: two fingers move, zoom and twist. One finger spins, in every view. The exploded view starts flat on; `depths()` gives the clouds depth, and it is drawn without perspective so cloud sizes stay honest. Mouse: shift or right drag moves.
 - **Feedback and notes** (`record`): card notes and ratings of the hand guess wait in the browser's `outbox` until
   `POST /api/cloud/feedback` on the site confirms them. The table is `cloud_feedback`; the admin reads it at `/api/admin/cloud-feedback`.
