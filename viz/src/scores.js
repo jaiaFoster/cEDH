@@ -1,8 +1,9 @@
-// Ability scores. Shape: six sums over a list, each ranked from 1 to 20 among every stored list of its format. Size: how lists like it
+// Ability scores, seven in cEDH and six in 60-card formats. Shape: sums over a list, each ranked from 1 to 20 among every stored list of its format. Size: how lists like it
 // finish. The two are joined so that the area of the chart is the size. Same sums as viz/abilities.py. S is a format's scores.json.gz.
 const ABILITY = [['Speed', 'How fast it can start', 'Mana rocks, rituals and one-mana dorks, the cheaper the better, and cards that spend everything on one big turn.'],
   ['Lasting mana', 'Mana that stays on the table', 'Rocks, dorks and mana engines, by how much they make over a game. Rituals count for speed, not here. Normal lands count nothing.'],
-  ['Protection', 'How hard it is to stop', 'Most for cards that shut opponents off on your turn, such as Grand Abolisher. Then stax that slows the table, then hexproof and the like. A counterspell answers one spell and guards an early win, so it counts for less.'],
+  ['Protection', 'How hard it is to stop', 'Most for cards that shut opponents off on your turn, such as Grand Abolisher. Then stax that slows the table, then hexproof and the like. A counterspell guards an early win, so it counts a little here and in full under Interaction.'],
+  ['Interaction', 'Stopping the other players', 'Counterspells, removal, stax, and pieces such as Opposition Agent that get in the way for as long as they stay. Free and cheap ones count more. Silence counts here too, because it can stop a win. Grand Abolisher only covers your own turn, so it does not.'],
   ['Recovery', 'Coming back after a stop', 'Cards that bring things back from the graveyard, and engines that keep refilling the hand.'],
   ['Finding', 'Getting the right card', 'Tutors. Ones that get any card count most. Narrow or slow ones count less.'],
   ['Cards', 'Seeing more cards', 'Cards that draw cards.']];
@@ -17,9 +18,9 @@ const skillsOf = S => S.arch ? ABILITY : ABILITY60;
 const ARCH = [['Turbo', 'Wins first', 'Fast mana, cheap one-shot tutors, and cards that spend everything on one big turn.'],
   ['Midrange', 'Hard to stop in the middle turns', 'Gives up some speed and some of the long game for staying power: cards that shut opponents off, stax, cards that come back, and tutors that work again and again.'],
   ['Slop', 'Outlasts the table', 'Counterspells, engines that draw or tax while the others play, such as Rhystic Study, and copies of them. Removal does not count: every kind of deck plays some.']];
-const NONE6 = [0, 0, 0, 0, 0, 0], MOST = .15; // cards of one build all get credit for the same strength, so together they add or take at most this many points per game
+const MOST = .15; // cards of one build all get credit for the same strength, so together they add or take at most this many points per game
 // main: Map of card name to copies. heads: commanders. lead: what the most played commanders give, set by hand; the others go by the rules for cards
-const sumsOf = (main, heads, S) => NONE6.map((_, k) => { let s = 0; for (const [n, q] of main) s += q * (S.cards[n] || NONE6)[k]; for (const n of heads) s += S.zone * ((S.lead || {})[n] || S.cards[n] || NONE6)[k]; return s; });
+const sumsOf = (main, heads, S) => S.cuts.map((_, k) => { let s = 0; for (const [n, q] of main) s += q * (S.cards[n] || [])[k] || 0; for (const n of heads) s += S.zone * ((S.lead || {})[n] || S.cards[n] || [])[k] || 0; return s; });
 // Turbo, midrange, slop: shares that add up to 1. An average list sits in the middle
 function archOf(main, heads, S) { const A = S.arch, none = [0, 0, 0], pull = none.map((_, k) => { let s = 0; for (const [n, q] of main) s += q * (A.cards[n] || none)[k]; for (const n of heads) s += S.zone * (A.lead[n] || A.cards[n] || none)[k]; return s; }), e = pull.map((x, k) => Math.exp(A.sharp * (x - A.mean[k]) / A.sd[k])), all = e.reduce((a, b) => a + b); return {pull, at: e.map(x => x / all)}; }
 // Halfway through a run of lists with the same sum, so that ties land in the middle
@@ -31,13 +32,13 @@ function sizeOf(main, key, S) { const d = S.decks[key]; S.at ||= new Map(S.names
   return {deck, cards, odd: odd.map(x => x[0]), known: !!d, size: Math.max(1, Math.min(20, (10 + 1.6 * (deck + cards - S.mean) / S.spread) * (1 - off)))}; }
 const around = v => v.reduce((s, x, i) => s + x * v[(i + 1) % v.length], 0);
 // Stretch or shrink a shape until its area is that of an even one of the given size. No score leaves 1 to 20
-function reshape(places, size) { const p = places.map(x => 4 + .8 * x), at = f => p.map(x => Math.max(1, Math.min(20, x * f))); let lo = 0, hi = 20; for (let i = 0; i < 40; i++) { const f = (lo + hi) / 2; around(at(f)) < 6 * size * size ? lo = f : hi = f; } return at(hi); }
+function reshape(places, size) { const p = places.map(x => 4 + .8 * x), at = f => p.map(x => Math.max(1, Math.min(20, x * f))); let lo = 0, hi = 20; for (let i = 0; i < 40; i++) { const f = (lo + hi) / 2; around(at(f)) < p.length * size * size ? lo = f : hi = f; } return at(hi); }
 const scoresOf = (main, heads, key, S) => { const sums = sumsOf(main, heads, S), places = sums.map((x, k) => placeOf(S, k, x)), size = sizeOf(main, key, S); return {sums, places, size, at: reshape(places, size.size)}; };
-// The chart. shapes: [{at: six scores, line, fill, dash, css}], first at the bottom
-function chartOf(shapes, label, names) { const all = names.map((_, k) => k), P = (k, r) => { const a = -Math.PI / 2 + k * Math.PI / 3; return [(Math.cos(a) * r).toFixed(1), (Math.sin(a) * r).toFixed(1)]; }, ring = f => all.map(k => P(k, f(k)).join()).join(' ');
+// The chart. shapes: [{at: the scores, line, fill, dash, css}], first at the bottom
+function chartOf(shapes, label, names) { const all = names.map((_, k) => k), P = (k, r) => { const a = -Math.PI / 2 + k * 2 * Math.PI / names.length; return [(Math.cos(a) * r).toFixed(1), (Math.sin(a) * r).toFixed(1)]; }, ring = f => all.map(k => P(k, f(k)).join()).join(' ');
   return `<svg class="penta" viewBox="-180 -128 360 262" role="img" aria-label="${label}">${[5, 10, 15, 20].map(v => `<polygon points="${ring(() => v * 4.3)}" fill="none" stroke="#dfe7e4" stroke-opacity="${v === 10 ? .4 : .16}"/>`).join('')}${all.map(k => { const [x, y] = P(k, 86); return `<path d="M0 0L${x} ${y}" stroke="#dfe7e4" stroke-opacity=".16"/>`; }).join('')}
 ${shapes.map(s => `<polygon points="${ring(k => s.at[k] * 4.3)}" fill="${s.fill ? s.line : 'none'}" fill-opacity=".22" stroke="${s.line}" stroke-width="${s.dash ? 1.5 : 2.5}" stroke-linejoin="round"${s.dash ? ' stroke-dasharray="4 4"' : ''}/>`).join('')}
-${names.map(([n], k) => { const [x, y] = P(k, 98), at = [-20, -4, 4, 14, 4, -4][k], side = ['middle', 'start', 'start', 'middle', 'end', 'end'][k], v = shapes.filter(s => s.fill).map(s => `<tspan class="${s.css || ''}">${Math.round(s.at[k])}</tspan>`).join(' '); return `<text x="${x}" y="${+y + at}" text-anchor="${side}">${n}</text><text class="v" x="${x}" y="${+y + at + 16}" text-anchor="${side}">${v}</text>`; }).join('')}</svg>`; }
+${names.map(([n], k) => { const [x, y] = P(k, 98), up = y / 98, at = up < -.95 ? -20 : up > .95 ? 14 : up * 9, side = Math.abs(x) < 9 ? 'middle' : x > 0 ? 'start' : 'end', v = shapes.filter(s => s.fill).map(s => `<tspan class="${s.css || ''}">${Math.round(s.at[k])}</tspan>`).join(' '); return `<text x="${x}" y="${+y + at}" text-anchor="${side}">${n}</text><text class="v" x="${x}" y="${+y + at + 16}" text-anchor="${side}">${v}</text>`; }).join('')}</svg>`; }
 // The triangle. dots: [{at: shares, name, line, big, hollow}], the most important first, because it gets its name placed first
 const cornerXY = at => [150 * (at[2] - at[1]), 172 - 260 * at[0]];
 function triangleOf(dots, label) { const used = [], hits = b => b[0] < -178 || b[2] > 178 || used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]); for (const d of dots) { const [x, y] = cornerXY(d.at), r = d.big ? 8 : 4; used.push([x - r, y - r, x + r, y + r]); }
