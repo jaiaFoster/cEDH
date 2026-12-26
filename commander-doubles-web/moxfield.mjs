@@ -5,6 +5,7 @@ const fail = (message, status) => Object.assign(new Error(message), { status });
 const GAP = 1200;
 const LONGEST_WAIT = 10000;
 const KEEP = 60000;
+const FRESH = 5000; // someone tapped Refresh or came back from Moxfield: only a copy this new will do
 const BUSY = "Moxfield is busy. Try again in a minute, or paste the exported list.";
 let next = 0;
 export async function moxfieldTurn(gap = GAP) {
@@ -75,9 +76,10 @@ export function installMoxfieldRoutes(app, options = {}) {
   app.get("/api/cloud/moxfield/:id", limit, async (req, res) => {
     const { id } = req.params;
     if (!/^[A-Za-z0-9_-]{6,100}$/.test(id)) throw fail("That is not a Moxfield deck link.", 400);
+    const now = Date.now();
     let entry = seen.get(id);
-    if (!entry || entry.until < Date.now()) {
-      entry = { until: Date.now() + KEEP, deck: read(id, options) };
+    if (!entry || now - entry.at > (req.query.now ? FRESH : KEEP)) {
+      entry = { at: now, deck: read(id, options) };
       entry.deck.catch(() => {});
       seen.delete(id);
       seen.set(id, entry);

@@ -75,3 +75,17 @@ test("requests are spaced over a second apart, and a refusal pauses everything",
     assert.equal(sent, 1);
   });
 });
+test("a refresh skips the saved copy, but not one that is seconds old", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() + 120000 });
+  let calls = 0;
+  await site({ fetcher: async () => (calls++, { ok: true, status: 200, json: async () => DECK }), key: KEY, gap: 1 }, async (get) => {
+    await get("abcdef7");
+    await get("abcdef7?now=1");
+    assert.equal(calls, 1);
+    t.mock.timers.tick(10000);
+    await get("abcdef7");
+    assert.equal(calls, 1);
+    await get("abcdef7?now=1");
+    assert.equal(calls, 2);
+  });
+});
