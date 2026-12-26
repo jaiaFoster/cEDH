@@ -65,26 +65,6 @@ def profile(lists, jobs):
     return out
 
 
-def pieces(rows, cards):
-    """How many cards of each list are in a combo it holds whole."""
-    at, n = {front(c[0]): i for i, c in enumerate(cards)}, len(rows)
-    held, zone = np.zeros((len(cards), n // 8 + 1), np.uint8), np.zeros((len(cards), n // 8 + 1), np.uint8)
-    for i, r in enumerate(rows):
-        for names, bits in ((r[1], held), (r[0], zone)):
-            for c in names:
-                if c in at:
-                    bits[at[c], i >> 3] |= 1 << (i & 7)
-    either, piece = held | zone, defaultdict(lambda: np.zeros(n // 8 + 1, np.uint8))
-    for _, ids, _ in json.loads(gzip.decompress((OUT / "combos.json.gz").read_bytes()))["combos"]:
-        has = np.full(n // 8 + 1, 255, np.uint8)
-        for i in ids:
-            has = has & (either[i] if i >= 0 else zone[-i - 1])
-        if has.any():
-            for i in ids:
-                piece[i if i >= 0 else -i - 1] |= has
-    return sum(np.unpackbits(bits, bitorder="little")[:n].astype(int) for bits in piece.values())
-
-
 def main():
     stats = json.loads((VIZ / "data/card_stats.json").read_text())
     reps = json.loads((VIZ / "data/reps.json").read_text())["decks"]
@@ -146,7 +126,8 @@ def main():
     slug = lambda names: re.sub(r"[^a-z0-9]+", "-", " ".join(sorted(names)).lower().replace("'", "")).strip("-")  # slugOf() in shape.js
     lists = [{"deck": slug(r[0]), "main": dict.fromkeys(r[1], 1), "heads": r[0], "points": r[2], "games": r[3], "draws": r[2] - 5 * r[5], "date": r[4], "who": r[6]} for r in rows]
     check(lists, RULES["cedh"]["enough"])
-    dump(OUT / "scores.json.gz", abilities(lists, json.loads((VIZ / "data/ability_cards.json").read_text()), RULES["cedh"], pieces(rows, cards)))
+    lead = {n: a + b for n, (a, b) in json.loads((VIZ / "data/commanders.json").read_text())["cards"].items()}
+    dump(OUT / "scores.json.gz", abilities(lists, json.loads((VIZ / "data/ability_cards.json").read_text()), RULES["cedh"], lead))
     dump(OUT / "stats.json.gz", {"read": stats["retrieved"], "decks": decks, "packs": packs, "builds": known["builds"], "middle": known["middle"], "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
 
 

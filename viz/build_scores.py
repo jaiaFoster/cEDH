@@ -1,9 +1,9 @@
-"""How much each card adds to a deck's ability scores, read off its rules text and its job. The scores themselves are in build_stats.py.
+"""How much each card adds to a deck's ability scores, and how it pulls the deck toward turbo, midrange or slop, read off its rules text and its job. The scores themselves are in build_stats.py.
 
     python3 viz/build_scores.py [folder with Scryfall's oracle_cards.gz]     # a few seconds, plus the download the first time
 
-Writes data/ability_cards.json: {card: [speed, mana, resilience, consistency, card flow, finishers]}, cards worth nothing left out.
-Finishers in cEDH are cards in whole combos, from Commander Spellbook, counted deck by deck. build_mtgo.py uses `worth60` for Modern and Legacy.
+Writes data/ability_cards.json: {card: [speed, lasting mana, protection, recovery, finding, cards, turbo, midrange, slop]}, cards worth nothing left out.
+The most played commanders have their own numbers in data/commanders.json, set by hand. build_mtgo.py uses `worth60` for Modern and Legacy, with other scores.
 These weights are ours, a first version for the owner to correct.
 """
 import gzip
@@ -66,20 +66,71 @@ def burst(jobs, e, text, mv, spell, land):
     return .5 if e.get("d") and mv <= 1 else 0
 
 
+# Cards that spend themselves for one big turn
+BURST = set("""Ad Nauseam;Necropotence;Necrodominance;Peer into the Abyss;Wheel of Fortune;Windfall;Timetwister;Bolas's Citadel;Wheel of Misfortune;Echo of Eons;Time Spiral;Reforge the Soul;
+Final Fortune;Last Chance;Warrior's Oath;Underworld Breach;Demonic Consultation;Tainted Pact;Beseech the Mirror;Song of Creation;Tinker""".replace("\n", "").split(";"))
+SHUT = re.compile(r"(opponents|players?|each opponent) can't cast [^.]*(during your turn|this turn)|during your turn, (your )?opponents can't|only any time they could cast a sorcery|except during its controller's turn|(spells|spells you control|spells you cast|creature spells)[^.]* can't be countered", re.I)
+LIMIT = re.compile(r"can't cast (more than (one|two)|additional)|opponents can't cast spells from anywhere other|can't cast (noncreature )?spells with", re.I)
+HATE = re.compile(r"activated abilities of [^.]*can't be activated|spells (your opponents cast )?cost \{\d\} more|(opponents|players?) can't (search|draw|cast|activate)|can't enter the battlefield|opponents control enter tapped|sources with the chosen name can't|can't untap more than|no mana was spent to cast it, counter|costs? \{1\} more to cast for each other|as though they had the chosen|nonbasic lands are|a card would be put into (a|an opponent's) graveyard", re.I)
+WARD = re.compile(r"(gains?|have|has) [^.]*\b(hexproof|shroud|indestructible|protection from|ward)\b|phases? out", re.I)
+ENTERS_TAPPED = re.compile(r"opponents[^.]*enters? tapped|opponents play[^.]*tapped", re.I)
+OPPOSE = re.compile(r"whenever (an opponent|a player|another player|one or more [^.]*opponent)|each opponent[^.]*(can't|draw)|opponents? (draws?|casts?)|unless (that player|they) pays?", re.I)
+AGAIN = re.compile(r"from (your|a) graveyard (to|onto)|return [^.]{0,50}from your graveyard|(cast|play) [^.]{0,60}from your graveyard", re.I)
+
+
+def guard(jobs, text, kind, mv, quick, zero, land):
+    """How much a card protects its player's plan, and which way. A card that shuts opponents off on your turn, or slows the whole table, works all game.
+    A counterspell is traded for one spell, so it protects early wins and little else."""
+    spell = "Instant" in kind or "Sorcery" in kind
+    text = re.sub(r"This spell can't be countered[^.]*\.", "", text)
+    if SHUT.search(text):
+        return (1, "shut") if land else (1.25, "once") if spell else (2, "shut")
+    if land:
+        return 0, ""
+    if not spell and LIMIT.search(text):
+        return 1.5, "slow"
+    if not spell and (HATE.search(text) or ENTERS_TAPPED.search(text)):
+        return 1, "slow"
+    if "answer" not in jobs and WARD.search(text) or WARD.search(text) and not re.search("counter target|destroy target|exile target", text, re.I):
+        return (.5, "once") if spell else (1, "ward")
+    if re.search(r"counter (up to one )?target|choose new targets for target|change the target|gain control of target [^.]*spell|exile any number of target spells", text, re.I):
+        return .75 if zero else .5 if mv <= 1 or quick and mv <= 2 else .25, "counter"
+    return (.25, "answer") if "answer" in jobs else (0, "")
+
+
 def worth(row, card, tags):
+    """cEDH: speed, lasting mana, protection, recovery, finding, cards."""
     cost, kind, jobs, e, text, mv, spell, land = parts(row, card)
-    quick = "Instant" in kind or "Flash" in card.get("keywords", [])
-    out = [burst(jobs, e, text, mv, spell, land), mana(card, tags, text, land), 0, 0, 0, 0]
-    # Resilience: answers and protection. Free ones count double, slow ones half.
-    if "answer" in jobs and not land:
-        out[2] = 2 if free(card, cost, text, mv) else 1 if mv <= 1 or quick and mv <= 2 else .5
-    # Consistency: tutors. One that gets only some cards counts for less, and so does a slow one.
+    quick, name = "Instant" in kind or "Flash" in card.get("keywords", []), front(row[0])
+    engine = "cardeng" in jobs and not land
+    out = [burst(jobs, e, text, mv, spell, land) + (.5 if name in BURST else 0), 0 if spell else mana(card, tags, text, land), 0, 0, 0, 0]
+    out[2] = guard(jobs, text, kind, mv, quick, free(card, cost, text, mv), land)[0]
+    # Recovery: gets things back, or keeps refilling the hand
+    if not land:
+        out[3] = (.6 if spell else 1) * bool(AGAIN.search(text)) + (.5 if engine and not spell else 0)
+    # Finding: tutors. One that gets only some cards counts for less, and so does a slow one.
     if e.get("f") and not land:
-        out[3] = (1 if e["f"][1] == 1 else .6) * (1 if mv <= 3 else .5)
-    # Card flow: cards that draw. A spell that only replaces itself hardly counts.
-    if "cardeng" in jobs and not land:
-        out[4] = .25 if spell and re.search(r"(^|\n)Draw a card\.", text) and len(re.findall("draw", text, re.I)) == 1 else 1
+        out[4] = (1 if e["f"][1] == 1 else .6) * (1 if mv <= 3 else .5)
+    # Cards: a spell that only replaces itself hardly counts
+    if engine:
+        out[5] = .25 if spell and re.search(r"(^|\n)Draw a card\.", text) and len(re.findall("draw", text, re.I)) == 1 else 1
     return [round(x, 2) for x in out]
+
+
+def pull(row, card, tags):
+    """cEDH: how hard a card pulls its deck toward turbo, midrange and slop. Turbo wins first. Slop gathers cards and answers and runs the game long.
+    Midrange gives up some of both to be hard to stop in the middle turns: cards that protect all game, slow the table, come back, or find pieces again and again."""
+    cost, kind, jobs, e, text, mv, spell, land = parts(row, card)
+    quick, name = "Instant" in kind or "Flash" in card.get("keywords", []), front(row[0])
+    g, way = guard(jobs, text, kind, mv, quick, free(card, cost, text, mv), land)
+    if land:
+        return [burst(jobs, e, text, mv, spell, land), .6 * g, 0]
+    w, body = worth(row, card, tags), "Creature" in kind
+    engine, drain, lasting = "cardeng" in jobs, not spell and bool(OPPOSE.search(text)), way in ("shut", "slow", "ward") and not spell
+    turbo = burst(jobs, e, text, mv, spell, land) * (.3 if body else 1) + (name in BURST) + .6 * (w[4] >= 1 and spell and mv <= 2) + .5 * (engine and spell and name not in BURST)
+    middle = .6 * g * lasting + .8 * bool(AGAIN.search(text)) * (not spell) + .6 * (w[4] > 0 and (not spell or w[4] < 1)) + .3 * (body and "manaeng" in jobs)
+    slop = (not spell and (engine or drain) and way not in ("shut", "ward")) * (.5 if way == "slow" else 1) + .5 * ("answer" in jobs and not lasting)
+    return [round(float(x), 2) for x in (turbo, middle, slop)]
 
 
 def worth60(row, card, tags):
@@ -110,11 +161,11 @@ def main():
     names = {front(r[0]) for r in rows}
     cards = pick_cards(folder, names.__contains__, "commander")
     have = tags_of(folder, cards)
-    out = {front(r[0]): w for r in rows if any(w := worth(r, cards[front(r[0])], have[front(r[0])]))}
+    out = {n: w for r in rows if any(w := (f := lambda n: worth(r, cards[n], have[n]) + pull(r, cards[n], have[n]))(n := front(r[0])))}
     (VIZ / "data/ability_cards.json").write_text("{\n" + ",\n".join(f"{json.dumps(n, ensure_ascii=False)}: {json.dumps(w)}" for n, w in sorted(out.items())) + "\n}\n")
-    print(len(out), "cards; free answers:", ", ".join(n for n, w in out.items() if w[2] == 2))
-    for v in (3, 2, 1, .5):
-        print("mana", v, "; ".join([n for n, w in out.items() if w[1] == v][:60]))
+    print(len(out), "cards")
+    for k, name in enumerate(["speed", "lasting mana", "protection", "recovery", "finding", "cards", "turbo", "midrange", "slop"]):
+        print(name, "; ".join(f"{n} {w[k]}" for n, w in sorted(out.items(), key=lambda x: -x[1][k])[:30]))
 
 
 if __name__ == "__main__":
