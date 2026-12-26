@@ -33,18 +33,18 @@ test("deck shape page is served at /cloud within the site's CSP", async () => {
     assert.ok(menu.length >= 10);
     for (const slug of menu) {
       const d = await (await fetch(base + `/cloud/data/decks/${slug}.json`)).json();
-      if (d.deck.format === "modern") {
+      if (d.deck.format) {
         const side = d.cards.filter((c) => c.side).length;
         assert.ok(d.cards.length - side >= 60 && side <= 15, slug);
       } else assert.equal(d.cards.length + d.deck.commanders.length, 100, slug);
     }
-    assert.ok(menu.some((slug) => slug.startsWith("modern-")));
-    for (const f of ["cards", "combos", "modern/cards", "modern/combos"]) {
+    for (const f of ["modern-", "legacy-"]) assert.ok(menu.some((slug) => slug.startsWith(f)), f);
+    for (const f of ["cards", "combos", "modern/cards", "modern/combos", "legacy/cards", "legacy/combos"]) {
       const zip = await fetch(base + `/cloud/data/${f}.json.gz`);
       assert.equal(zip.headers.get("content-encoding"), null);
       JSON.parse(gunzipSync(Buffer.from(await zip.arrayBuffer())));
     }
-    for (const f of ["", "modern/"])
+    for (const f of ["", "modern/", "legacy/"])
       assert.equal((await fetch(base + `/cloud/data/${f}lists/_all.bin`)).status, 200);
     // Card notes and mulligan ratings
     const send = (body, headers = {}) =>
