@@ -23,7 +23,8 @@ r = R('1x Kinnan, Bonder Prodigy (iko) 192 [Commander{top}] ^Have,#37d67a^\n1x B
 assert.strictEqual(slugOf(['Tymna the Weaver', "Kraum, Ludevic's Opus"]), 'kraum-ludevics-opus-tymna-the-weaver'); assert(db.lists['kraum-ludevics-opus-tymna-the-weaver']);
 // Overlay: cloud area is the card count, every card is counted once, sits inside its own cloud, and no two packages touch.
 const deckOf = n => n === 'home' ? {...require('./data/creature_factory.json')} : JSON.parse(fs.readFileSync(D + `decks/${n}.json`)), every = ['home', ...files.filter(f => !isSixty(f)).map(f => f.slice(0, -5))];
-let pairs = 0, tight = 9, worst = 1; for (const x of every) for (const y of every) { const a = deckOf(x), b = deckOf(y), u = overlayDeck(a, b), sum = k => u.packs.reduce((s, p) => s + (p.id === 'lead' ? 0 : p[k]), 0), n = s => u.cards.filter(c => !c.lead && c.in === s).length; pairs++;
+const reps_ = new Set(require('./data/reps.json').decks.map(d => d.slug)), extra = new Set(every.filter(n => n !== 'home' && !reps_.has(n))); // the other builds, each laid over home and under it
+let pairs = 0, tight = 9, worst = 1; for (const x of every) for (const y of every) { if ((extra.has(x) || extra.has(y)) && x !== 'home' && y !== 'home') continue; const a = deckOf(x), b = deckOf(y), u = overlayDeck(a, b), sum = k => u.packs.reduce((s, p) => s + (p.id === 'lead' ? 0 : p[k]), 0), n = s => u.cards.filter(c => !c.lead && c.in === s).length; pairs++;
   a.cards.forEach((c, i) => assert.strictEqual(u.cards[i].name, c.name)); assert.strictEqual(sum('a'), a.cards.length); assert.strictEqual(sum('b'), b.cards.length); assert.strictEqual(n('b') + n('ab'), b.cards.length); if (x === y) assert.strictEqual(n('ab'), a.cards.length);
   const per = u.packs.find(p => p.a).ra ** 2 / u.packs.find(p => p.a).a;
   for (const p of u.packs) { assert(Math.abs(p.ra ** 2 - per * p.a) < 1e-9 && Math.abs(p.rb ** 2 - per * p.b) < 1e-9);

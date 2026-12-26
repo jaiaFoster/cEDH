@@ -3,7 +3,7 @@
     python3 viz/build_stats.py        # a few seconds, no network
 
 Reads  data/card_stats.json (fetch_stats.py), data/known_packages.json, data/reps.json and the TopDeck snapshots
-Writes viz/dist/cloud/data/stats.json.gz
+Writes viz/dist/cloud/data/stats.json.gz and pairs.json.gz (cards that travel together and how lists with both did, see pairs.py). Needs numpy.
 
 A list runs a package if it holds every card in `needs`. Results are points per game, as cedhstats counts them: 5 for a win, 1 for a
 draw. The difference compares lists of one commander with and without the package, with a 90% range. It needs 40 lists on each side.
@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
 from build_cards import EVENTS, OUT, SNAP, VIZ, dump, front, read_event
+from pairs import pairs
 
 ENOUGH = 40
 
@@ -26,7 +27,7 @@ def results(tid):
     for r in read_event(tid):
         e = norm[r["pid"]]
         games = e["wins"] + e["draws"] + e["losses"]
-        out.append((r["cmd"], frozenset(r["main"]), 5 * e["wins"] + e["draws"], games, r["date"], e["wins"]))
+        out.append((r["cmd"], frozenset(r["main"]), 5 * e["wins"] + e["draws"], games, r["date"], e["wins"], r["pid"]))
     return out
 
 
@@ -71,6 +72,15 @@ def main():
     by = defaultdict(list)
     for r in rows:
         by[r[0]].append(r)
+    plain = {front(c[0]) for c in cards if c[3] == "land"}  # lands that only make mana follow a deck's colors, not its plan
+    with ProcessPoolExecutor() as pool:
+        found = {}
+        for d, l in zip(reps, pool.map(pairs, [by[tuple(d["commanders"])] for d in reps], [plain] * len(reps))):
+            names = sorted({c for p in l for c in p[:2]} & table)
+            at = {c: i for i, c in enumerate(names)}
+            found[d["lists"]] = {"names": names, "pairs": [[at[p[0]], at[p[1]], *p[2:]] for p in l if p[0] in at and p[1] in at and (p[3] > 0 or p[4] < 0)]}
+    dump(OUT / "pairs.json.gz", found)
+    print("pairs", {k[:12]: (len(v["pairs"]), sum(p[-1] for p in v["pairs"])) for k, v in found.items()})
     known = json.loads((VIZ / "data/known_packages.json").read_text())
     jobs = {front(c[0]): (c[3].split(" ")[0], value(c[1]), "Land" in c[2].split(" // ")[0]) for c in cards}
     middle = sorted(r[4] for r in rows)[len(rows) // 2]

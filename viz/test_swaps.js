@@ -1,12 +1,22 @@
 // node viz/test_swaps.js   Grouping by statistics, swaps, and the package numbers.
 const assert = require('assert'), fs = require('fs'), zlib = require('zlib');
-const {GROUPINGS, regroup, put, lift_, buildOf, swapped, tally, clearly} = require('./src/swaps.js'), {overlayDeck, slugOf} = require('./src/shape.js');
+const {packTheme, GROUPINGS, regroup, put, lift_, buildOf, swapped, tally, clearly} = require('./src/swaps.js'), {overlayDeck, slugOf} = require('./src/shape.js');
 const D = __dirname + '/dist/cloud/data/', gz = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(D + f))), db = gz('cards.json.gz'), book = gz('combos.json.gz'), stats = gz('stats.json.gz');
 const short = n => n.split(' // ')[0].replace(/ #\d+$/, ''), names = new Set(db.cards.map(c => short(c[0])));
 for (const f of fs.readdirSync(D + 'decks')) { const d = JSON.parse(fs.readFileSync(D + 'decks/' + f)), S = stats.decks[slugOf(d.deck.commanders.map(c => c.name))]; assert(d.deck.format || S, f);
   for (const [k, G] of Object.entries(GROUPINGS)) { if (G.stats && !S) continue; assert(G.groups.length <= 9); const u = regroup(d, k, c => S && S.cards[short(c.name)]), o = overlayDeck(u, {cards: [], combos: []});
     for (const c of u.cards) assert(c.packages[0] === 'side' || G.groups[+c.packages[0].slice(1)], `${f} ${k} ${c.name} ${c.packages}`); // every card has a group
     assert.strictEqual(o.packs.filter(p => p.id !== 'lead').reduce((s, p) => s + p.a, 0), d.cards.length); } }
+// Packages: only ones the deck runs whole, every card in one group, and room for all of them on the map
+for (const f of [...fs.readdirSync(D + 'decks'), null]) { const d = f ? JSON.parse(fs.readFileSync(D + 'decks/' + f)) : require('./data/creature_factory.json'); if (d.deck.format) continue; const heads = d.deck.commanders.map(c => c.name || c), main = d.cards.map(c => short(c.name)), has = new Set([...main, ...heads.map(short)]), kind = stats.builds.find(k => k.lists === slugOf(heads));
+  const T = packTheme([{main, has}], stats.packs, kind), u = regroup(d, 'pack', () => null, T), n = {}; assert(T.groups.length <= 12 && new Set(T.groups.map(g => g[0])).size === T.groups.length); for (const c of u.cards) { const g = T.groups[+c.packages[0].slice(1)]; assert(g, f + c.name); n[g[0]] = (n[g[0]] || 0) + 1; }
+  for (const [g] of T.groups) { const p = stats.packs.find(p => p.name === g); if (p) assert(p.needs.every(x => has.has(x)) && n[g] >= 2, f + g); } }
+// Pairs: real cards, ranges that miss zero
+const pairs = gz('pairs.json.gz'); for (const [k, P] of Object.entries(pairs)) { assert(stats.decks[k] && P.names.every(n => names.has(n)), k); for (const [a, b, v, lo, hi, clear] of P.pairs) assert(P.names[a] && P.names[b] && a !== b && lo <= v && v <= hi && (lo > 0 || hi < 0) && (clear === 0 || clear === 1), k); }
+// Each build has a list that is that build
+const picks = require('./data/build_lists.json'), mox = require('./data/moxfield_lists.json').decks; for (const k of stats.builds) for (const b of k.builds) { const f = picks[k.lists][b.id], d = JSON.parse(fs.readFileSync(D + `decks/${f.slug}.json`)), has = new Set(d.cards.map(c => short(c.name))); assert.strictEqual(buildOf(k, n => has.has(n)), b, f.slug); }
+for (const [k, l] of Object.entries(mox)) { const K = stats.builds.find(x => x.lists === k); assert(stats.decks[k]); for (const [b, x] of Object.entries(l)) { assert(K ? K.builds.some(y => y.id === b) : b === '', k + b); assert(x.every(y => /^[\w-]{6,}$/.test(y.id) && y.by && y.title)); } }
+assert(!/"pid"|player/i.test(JSON.stringify([picks, pairs])));
 assert.strictEqual(GROUPINGS.mana.by({type: 'Sorcery', cost: '{1}{G}'}), '2 mana');
 // cedhstats numbers: sane, and mostly about cards we know
 for (const [k, d] of Object.entries(stats.decks)) { assert(db.lists[k], k); const l = Object.entries(d.cards); assert(l.length > 80 && l.filter(([n]) => names.has(n)).length > .97 * l.length, k); for (const [n, s] of l) assert(s[0] > 0 && s[0] <= 100 && (s[1] === null || s[1] >= 0) && (s[4] === null || s[4] <= s[3] && s[3] <= s[5]), k + n); }

@@ -18,8 +18,18 @@ const GROUPINGS = {
   type: {name: 'Card type', by: c => typeOf(c), groups: [['Land', 'gray', o_], ['Creature', 'green', t_], ['Instant', 'blue', d_], ['Sorcery', 'red', v_], ['Enchantment', 'violet', r_], ['Artifact', 'gold', s_], ['Other', 'pink', x_]]},
   color: {name: 'Color', by: tint_, groups: [['White', 'white', p_], ['Blue', 'blue', d_], ['Black', 'black', r_], ['Red', 'red', v_], ['Green', 'green', t_], ['Two or more', 'gold', x_], ['Colorless', 'orange', s_], ['Land', 'gray', o_]]}};
 // The same deck with its cards sorted into the groups of one of these. numbersOf: card -> its cedhstats numbers.
-function regroup(d, by, numbersOf) { const G = GROUPINGS[by]; if (!G) return d; const at = new Map(G.groups.map((g, i) => [g[0], 'g' + i]));
+function regroup(d, by, numbersOf, G = GROUPINGS[by]) { if (!G) return d; const at = new Map(G.groups.map((g, i) => [g[0], 'g' + i]));
   return {...d, cards: d.cards.map(c => { const s = numbersOf(c); return {...c, jobs: c.packages, packages: [c.side ? 'side' : at.get(G.by(c, s, s ? s[0] / 100 : c.lists / d.tournaments.lists))]}; })}; }
+
+// Grouping by package: the known packages these decks run whole, then the cards of the first deck's build, then the rest by how common they are.
+// lists: [{has: every name in the deck with its commanders, main: its cards' names}]. A card goes to one package only: one that needs it before one it often joins.
+const PACK_LOOK = [['green', t_], ['blue', d_], ['violet', r_], ['pink', x_], ['orange', h_], ['teal', p_], ['red', v_]];
+function packTheme(lists, packs, kind) { const main = new Set(lists.flatMap(l => l.main)), at = new Map(), count = p => [...at.values()].filter(n => n === p.name).length; let runs = packs.filter(p => lists.some(l => p.needs.every(n => l.has.has(n))));
+  for (;;) { at.clear(); for (const part of ['needs', 'extra']) for (const p of runs) for (const n of p[part]) if (main.has(n) && !at.has(n)) at.set(n, p.name);
+    const least = runs.reduce((a, b) => !a || count(b) < count(a) ? b : a, null); if (least && (count(least) < 2 || runs.length > PACK_LOOK.length)) runs = runs.filter(p => p !== least); else break; }
+  const build = kind && buildOf(kind, n => lists[0].has.has(n)), k = build && kind.builds.indexOf(build), its = build && build.name + ' build', own = n => { const s = build && kind.cards[n]; return !!s && s[k] >= .4 && s[k] - Math.max(...s.filter((_, i) => i !== k)) >= .2; };
+  return {by: (c, s, share) => { const n = c.name.split(' // ')[0].replace(/ #\d+$/, ''); return at.get(n) || (own(n) ? its : typeOf(c) === 'Land' ? 'Other lands' : share >= .75 ? 'Core cards' : 'Flex cards'); },
+    groups: [...runs.map((p, i) => [p.name, ...PACK_LOOK[i]]), ...(build ? [[its, 'white', s_]] : []), ['Core cards', 'gold', s_], ['Flex cards', 'black', d_], ['Other lands', 'gray', o_]]}; }
 
 // swaps: [{out: name or null, in: name or null}]. Puts a card where a swap still has room, so cutting one package and adding another pairs them up.
 const put = (swaps, side, name) => { const free = swaps.findIndex(s => !s[side]); return free < 0 ? [...swaps, {out: null, in: null, [side]: name}] : swaps.map((s, i) => i === free ? {...s, [side]: name} : s); };
@@ -35,4 +45,4 @@ function tally(list, commanders, db, book) { const ids = numbers(db), num = n =>
   settlePackages(cards, found, db.format); const jobs = {}; let lands = 0, mana = 0, spells = 0, total = 0;
   cards.forEach((c, i) => { const q = have[i][1]; total += q; jobs[c.packages[0]] = (jobs[c.packages[0]] || 0) + q; if (typeOf(c) === 'Land') lands += q; else { spells += q; mana += q * mvOf(c.cost); } });
   return {total, lands, mana: spells ? mana / spells : 0, jobs, combos: found}; }
-if (typeof module !== 'undefined') module.exports = {GROUPINGS, RANK, HUE, clearly, typeOf, regroup, put, lift_, swapped, tally, buildOf};
+if (typeof module !== 'undefined') module.exports = {packTheme, GROUPINGS, RANK, HUE, clearly, typeOf, regroup, put, lift_, swapped, tally, buildOf};
