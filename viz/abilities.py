@@ -118,7 +118,8 @@ def abilities(rows, worth, rules, pieces=None):
     Z, Y, G = np.concatenate(Z), np.concatenate(Y), np.concatenate(G)
     spread = math.sqrt(np.average([(x["result"] - mean) ** 2 for x in decks.values()], weights=[x["n"] for x in decks.values()]))
     count = Counter(n for r in rows for n in r["main"])
-    out = {"zone": ZONE, "pieces": pieces is not None, "cuts": cuts, "decks": decks, "names": names, "cards": worth, "known": sorted(n for n, k in count.items() if k >= KNOWN),
+    out = {"zone": ZONE, "pieces": pieces is not None, "cuts": cuts, "decks": decks, "names": names, "cards": worth, "known": (known := sorted(n for n, k in count.items() if k >= KNOWN)), "field": [round(1000 * count[n] / len(rows)) for n in known],  # field: lists in 1000 that play each known card
+           
            "mean": round(mean, 4), "rare": round(rare, 4), "spread": round(max(spread, rules["least"]), 4), "believe": rules["cards"], "lists": len(rows), "ppg": effect(Z, Y[:, 0], G)}
     if any("draws" in r for r in rows):
         out["draw"] = effect(Z, Y[:, 1], G)
