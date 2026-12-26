@@ -1,4 +1,4 @@
-"""Modern and Legacy: names every Magic Online list, counts the metagame and picks one real list per deck. Standard library only.
+"""Modern and Legacy: names every Magic Online list, counts the metagame and picks one real list per deck. Needs numpy.
 
     git clone --depth 1 https://github.com/Badaro/MTGOFormatData <rules folder>
     python3 viz/fetch_mtgo.py legacy <event cache> 2026-10 2026-11 2026-12
@@ -9,20 +9,25 @@ Writes dist/cloud/data/<format>/ (card table, combos, lists per deck) and data/<
 Deck names follow MTGOFormatData (MIT license), read the way its own parser does.
 """
 import json
+import math
 import re
 import struct
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import numpy as np
+
 from abilities import RULES, abilities, check
 from build_cards import VIZ, bulk, combos_of, dump, front, pick_cards, row_of, tags_of
 from build_scores import worth60
+from pairs import hold_up, pairs
 
 # The last change to each banned list. Older events are a different format. https://magic.wizards.com/en/banned-restricted-list
 FORMATS = {"modern": {"since": "2026-11-30", "banned": "Basking Broodscale and Malevolent Rumble"},
            "legacy": {"since": "2026-08-10", "banned": "The Fantasticar"}}
 ALIAS = json.loads((VIZ / "data/mtgo_names.json").read_text(encoding="utf-8"))  # cards Magic Online prints under another name (Scryfall set om1)
+WINS = 30  # lists with a card before its matches won are shown
 DECKS, MIN_LISTS, SHARED, PER_DECK, SIDE, KEEP = 16, 12, 1200, 400, 32768, 26000  # SIDE: added to a card's number when it sits in the sideboard
 GUILD = {"": "Colorless", "W": "Mono-White", "U": "Mono-Blue", "B": "Mono-Black", "R": "Mono-Red", "G": "Mono-Green", "WU": "Azorius", "UB": "Dimir", "BR": "Rakdos", "RG": "Gruul",
          "WG": "Selesnya", "WB": "Orzhov", "UR": "Izzet", "BG": "Golgari", "WR": "Boros", "UG": "Simic", "WUB": "Esper", "UBR": "Grixis", "BRG": "Jund", "WRG": "Naya", "WUG": "Bant",
@@ -112,6 +117,34 @@ def packages(c, have, cfg):
     return why + (["land"] if "Land" in c["type_line"] else [])
 
 
+def card_results(rows):
+    """{card: [lists, matches won, low, high]} over the whole format, 90% range worked out per player. Only [lists] for cards in fewer than WINS lists."""
+    rows = sorted(rows, key=lambda r: r["who"])
+    won, games = (np.array(v, float) for v in zip(*[(r["record"][0], sum(r["record"])) for r in rows]))
+    starts = [i for i in range(len(rows)) if not i or rows[i]["who"] != rows[i - 1]["who"]]
+    out = {}
+    for n, k in Counter(n for r in rows for n in r["pool"]).items():
+        has = np.array([n in r["pool"] for r in rows], float)
+        total, out[n] = has @ games, [k]
+        if k >= WINS and total:
+            rate = has @ won / total
+            off = 1.645 * math.sqrt((np.add.reduceat(has * (won - games * rate), starts) ** 2).sum()) / total
+            out[n] += [round(float(v), 3) for v in (rate, rate - off, rate + off)]
+    return out
+
+
+def pairs_hold(rows, basics):
+    """Would Better and Worse lines be true here? Pairs of cards in one deck, by the same rules as cEDH and by looser ones, then the same pairs in later lists."""
+    decks = defaultdict(list)
+    for r in rows:
+        decks[r["deck"]].append((r["deck"], r["pool"], r["record"][0], sum(r["record"]), r["date"], r["who"]))
+    decks = [l for d, l in decks.items() if d != "Other" and len(l) >= 40]
+    for rule in ((40, 20, 4.5), (20, 10, 4.5), (10, 5, 2)):
+        found = [p for l in decks for p in pairs(l, basics, *rule)]
+        later, new = (hold_up(decks, lambda r: r[4], basics, *rule, new) for new in (False, True))
+        print(f"pairs with {rule[0]} lists of both and {rule[1]} of each alone: {len(found)}, clear {sum(p[5] for p in found)}. Later lists (pairs, slope, error): {later}, new players: {new}")
+
+
 def main():
     fmt, (cache, rules, folder) = sys.argv[1], map(Path, sys.argv[2:5])
     since, out_ = FORMATS[fmt]["since"], VIZ / "dist/cloud/data" / fmt
@@ -182,6 +215,11 @@ def main():
     lists = [{"deck": "" if r["deck"] == "Other" else slug(r["deck"]), "main": r["main"], "heads": [], "points": r["record"][0], "games": sum(r["record"]), "date": r["date"], "who": r["who"]} for r in rows]
     check(lists, RULES["sixty"]["enough"])
     dump(out_ / "scores.json.gz", abilities(lists, {n: w for n, t in zip(names, table) if any(w := worth60(t, cards[n], have[n]))}, RULES["sixty"]))
+    # Each card in the whole format, main deck and sideboard ("SB ") apart
+    for r in rows:
+        r["pool"] = set(r["main"]) | {"SB " + n for n in r["side"]}
+    dump(out_ / "stats.json.gz", {"lists": len(rows), "average": out["average"], "cards": dict(sorted(card_results(rows).items()))})
+    pairs_hold(rows, {n for n in seen if "Basic" in cards.get(n, {}).get("type_line", "")})
     if "--show" in sys.argv:
         pk = defaultdict(list)
         for n, t in zip(names[:220], table):
