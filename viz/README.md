@@ -31,7 +31,10 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `build_decks.js` | Builds the maps of the meta decks and of one more list per build |
 | `pick_builds.py`, `data/build_lists.json` | One real tournament list for each build in `known_packages.json`, no players |
 | `data/moxfield_lists.json` | Public Moxfield decks with a primer, sorted into builds, with their authors. The page opens them live through the site's server |
-| `build_scores.py`, `data/ability_cards.json` | How much each card adds to a deck's ability scores, from its rules text and job. Our weights, for the owner to correct |
+| `build_scores.py`, `data/ability_cards.json` | How much each card adds to a deck's ability scores and how it pulls toward turbo, midrange or slop, from its rules text and job. Our weights, for the owner to correct |
+| `data/commanders.json` | The same for the most played commanders, set by hand, for the owner to correct |
+| `build_rules.py`, `dist/cloud/data/rules.json.gz` | Which cards help or hurt each other, from their rules text. One line per rule; `--show` prints what each one catches |
+| `src/open.js` | Synergy, Works against and Opening pairs lines |
 | `abilities.py`, `src/scores.js` | The six scores: shape, size, and how results went with them. `build_stats.py` and `build_mtgo.py` write `scores.json.gz` for each format |
 | `build_said.py`, `dist/cloud/data/said.json.gz` | Pairs of cards that several primer authors explain together. |
 | `pairs.py`, `dist/cloud/data/pairs.json.gz` | Cards that travel together and how lists holding both did. Written by `build_stats.py`; needs numpy. `hold_up` checks early pair results against later lists |
@@ -123,6 +126,8 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
     only when tapped, to key cards (part of a whole combo in the deck).
   - *Played together*, *Rarely together*: worked out in the page from the stored lists (`together_`).
   - *Primers link these*: pairs that two or more primer authors explain in one sentence, from `said.json.gz`, built by `build_said.py`. Names and links to the authors only, none of their text.
+  - *Synergy*, *Works against* (`ruled`): rules in `build_rules.py`, each with a sentence that says why. Among commanders with 300 lists or more, pairs that work against each other share lists less than chance (mean phi -0.07, and -0.31 for one-spell-a-turn cards), synergies a little more (0.04). Their strength is our judgment.
+  - *Opening pairs* (`openers`): early mana and something worth casting early, when the two save a turn. Arithmetic with one land a turn that makes any color, not a keep or ship call. The menu says how many first hands hold one.
   - *Swaps*: rarely together and the same job. `standIns` finds the ones outside the deck (rings, and a block on the card's page); `across` joins two overlaid decks of one commander.
   - *Stands out*: not a line. The dozen cards whose share in this deck's lists is furthest above their share of all lists (`field` in `scores.json.gz`), by at least 25 points.
   - *Ways to win* (`wins`, `showWin`): every whole combo, the ones that end the game first. Tapping one lights its cards and the tutors that find them.
@@ -135,18 +140,20 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
   Exploded, lines run as a band between clouds and fan out inside them to each card. With an overlay, color is the deck and the pattern is the kind;
   choosing one deck's lines, or only the shared ones, makes color the kind again (`whose`).
   Commander lines (cards a commander's lists favor) were tried and removed at the owner's request; commanders stay as crowns.
-- **Ability scores** (Scores tab, every format): speed, mana, resilience, consistency, card flow, finishers. Two parts, joined in `scoresOf`:
+- **Ability scores** (Scores tab, every format): in cEDH speed, lasting mana, protection, recovery, finding, cards. In 60-card formats speed, mana, answers, finding, cards, threats. Two parts, joined in `scoresOf`:
   - *Shape*: each score is a sum over the list (copies count, a commander counts as three cards), ranked among the format's stored lists.
   - *Size*: how lists of that deck finish, pulled toward the average when there are few, plus what its cards add. Cards hardly any list plays shrink it.
     `reshape` scales the shape until the chart's area equals an even one of that size, so decks that finish alike have about the same area.
   Card effects count only in cEDH. `check` in `abilities.py` tests them on later events and players not seen before: slope 0.11 there, no signal in Modern or Legacy.
-  Finishers are cards in whole combos in cEDH, threats and combo pieces in 60-card formats. The stored data has no game lengths, so speed is not a measured turn.
+  Protection (`guard`) counts most what shuts opponents off on your turn, then stax, then hexproof and the like; a counterspell counts for less, as the owner asked. Combo pieces were a score once and are not now: a count of them did not tell decks apart. The stored data has no game lengths, so speed is not a measured turn.
+- **Turbo, midrange, slop** (Scores tab, cEDH only): every card pulls toward the corners it fits (`pull`), and `archOf` turns the sums into shares, with an average list in the middle. The owner's definitions: slop is close to control and turbo to aggro; midrange trades speed and the long game for resilience, protection and being hard to stop in the middle turns.
+  Against primers whose authors name a type, a deck called turbo has the larger turbo share than one that is not 91% of the time, midrange 84%, slop against "control" 72%.
   "Went with results" compares lists of one deck, all six scores at once, one standard deviation apart, with a 90% range. After changing a weight run `build_scores.py`, then `build_stats.py` and `build_mtgo.py`.
 - **Looking inside** (`inspect`): exploded, tapping a cloud puts it large in the middle with the others in a ring.
 - **Tapping** (`touch`, `back`): a card shows only its lines and their other ends. A line shows its two cards and what joins them (`showPair`). A band shows its
   whole fan (`showFan`), and one branch narrows it. Empty space steps back one level. Lines take taps within 18 px, and a card wins when both are close.
 - **Less clutter**: cards, lines and names fade with depth in every view (`front`). Inside a package only the five nearest cards are named, and the packages around it lose their names. Zooming in names more cards one at a time, on the whole map those in this deck's combos first (`nearest`).
-- **Line strength** (`force`): thickness and brightness say how strong the evidence is. Played together goes by phi, from .2 (weak) to .6. In the 16 menu decks, links of .5 and up almost always held in later events, .2 to .35 between 53% and 94% of the time. Primer links go by the number of authors, strong from five.
+- **Line strength** (`force`): thickness and brightness say how strong the evidence is. Played together goes by phi, from .2 (weak) to .6. In the 16 menu decks, links of .5 and up almost always held in later events, .2 to .35 between 53% and 94% of the time. Primer links go by the number of authors, strong from five. Synergy, Works against and Opening pairs carry their own strength.
 - **Slim rows** (phones): the format sits beside the deck name and opens into the row of formats. The package row shows marks and counts when its names do not fit, and the names while one is open (`slimRow`). While a finger turns the map, everything but the deck name and the tabs fades (`moving`).
 - **Score shapes** in the deck menu come from `build_shapes.js`, run by `build_page.py`. It uses the page's own score code, so they match the Scores tab. The owner's and imported decks are scored in the browser.
 - **Size on screen** (`measure`, `unit`): the sphere fits the stage from any side, so no card leaves the screen as it turns. Exploded, the clouds stay inside the width as they turn about the upright axis.

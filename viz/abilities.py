@@ -10,8 +10,8 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-KEYS = ["speed", "mana", "resilience", "consistency", "flow", "finish"]
 ZONE = 3       # a commander is always there, so it counts as three cards
+SHARP = 1.1    # how far from the middle of the triangle an unusual list lands
 KNOWN = 5      # a card this many lists play is a known one
 HOLD = 3000    # games' worth of doubt about a single card
 # pull: games of doubt about a deck's own results. cards: how much of the summed card effects to believe, from `check`.
@@ -20,18 +20,16 @@ HOLD = 3000    # games' worth of doubt about a single card
 RULES = {"cedh": {"enough": 40, "pull": 150, "cards": .11, "least": 0}, "sixty": {"enough": 40, "pull": 400, "cards": 0, "least": .04}}
 
 
-def raw(rows, worth, pieces=None):
-    """Six sums per list. rows: {deck, main: {card: copies}, heads, points, games}. pieces: cards in whole combos, per list."""
-    X = np.zeros((len(rows), 6))
+def raw(rows, worth, lead):
+    """Sums per list, one for each number a card has. rows: {deck, main: {card: copies}, heads, points, games}. lead: what the commanders with numbers of their own give."""
+    X = np.zeros((len(rows), len(next(iter(worth.values())))))
     for i, r in enumerate(rows):
         for n, q in r["main"].items():
             if n in worth:
                 X[i] += np.multiply(worth[n], q)
         for n in r["heads"]:
-            if n in worth:
-                X[i] += np.multiply(worth[n], ZONE)
-    if pieces is not None:
-        X[:, 5] += pieces
+            if n in lead or n in worth:
+                X[i] += np.multiply(lead.get(n) or worth[n], ZONE)
     return X.round(2)
 
 
@@ -84,9 +82,20 @@ def check(rows, enough):
         print(f"card effects on {name}: {len(f)} lists, slope {b:.3f} +- {np.sqrt((g * g * f * f * (y - b * f) ** 2).sum()) / (g * f * f).sum():.3f}, spread {f.std():.2f}")
 
 
-def abilities(rows, worth, rules, pieces=None):
-    enough, pull = rules["enough"], rules["pull"]
-    X = raw(rows, worth, pieces)
+def shares(A, mean, sd):
+    """Turbo, midrange, slop as shares that add up to 1. A list with an average amount of each sits in the middle."""
+    e = np.exp(SHARP * (A - mean) / sd)
+    return e / e.sum(1, keepdims=True)
+
+
+def abilities(rows, worth, rules, lead=None):
+    """worth: {card: six numbers, then in cEDH its pull toward turbo, midrange and slop}. lead: the same for commanders judged by hand."""
+    enough, pull, lead = rules["enough"], rules["pull"], lead or {}
+    X = raw(rows, worth, lead)
+    X, A = X[:, :6], X[:, 6:]
+    if A.shape[1]:
+        mid_a, sd_a = A.mean(0).round(3), A.std(0).round(3)
+        place = shares(A, mid_a, sd_a)
     cuts = [[round(float(v), 2) for v in np.quantile(X[:, k], np.arange(1, 20) / 20)] for k in range(6)]
     at = defaultdict(list)
     for i, r in enumerate(rows):
@@ -106,6 +115,7 @@ def abilities(rows, worth, rules, pieces=None):
                 names.append(n)
         mid = sum(sum(eff.get(n, 0) for n in rows[i]["main"]) for i in l) / len(l)
         decks[d] = {"n": len(l), "sums": [round(float(v), 2) for v in X[l].mean(0)], "result": round((ppg(l) * games + mean * pull) / (games + pull), 4), "mid": round(mid, 4),
+                    **({"arch": [round(float(v), 3) for v in place[l].mean(0)]} if A.shape[1] else {}),
                     "cards": {number[n]: round(v * 1000) for n, v in eff.items() if abs(v) >= .003}}
         l = [i for i in l if rows[i]["games"]]
         g = np.array([rows[i]["games"] for i in l], float)
@@ -118,9 +128,11 @@ def abilities(rows, worth, rules, pieces=None):
     Z, Y, G = np.concatenate(Z), np.concatenate(Y), np.concatenate(G)
     spread = math.sqrt(np.average([(x["result"] - mean) ** 2 for x in decks.values()], weights=[x["n"] for x in decks.values()]))
     count = Counter(n for r in rows for n in r["main"])
-    out = {"zone": ZONE, "pieces": pieces is not None, "cuts": cuts, "decks": decks, "names": names, "cards": worth, "known": (known := sorted(n for n, k in count.items() if k >= KNOWN)), "field": [round(1000 * count[n] / len(rows)) for n in known],  # field: lists in 1000 that play each known card
-           
+    out = {"zone": ZONE, "cuts": cuts, "decks": decks, "names": names, "cards": {n: w[:6] for n, w in worth.items() if any(w[:6])}, "known": (known := sorted(n for n, k in count.items() if k >= KNOWN)), "field": [round(1000 * count[n] / len(rows)) for n in known],  # field: lists in 1000 that play each known card
            "mean": round(mean, 4), "rare": round(rare, 4), "spread": round(max(spread, rules["least"]), 4), "believe": rules["cards"], "lists": len(rows), "ppg": effect(Z, Y[:, 0], G)}
+    if A.shape[1]:
+        out["lead"] = {n: w[:6] for n, w in lead.items()}
+        out["arch"] = {"cards": {n: w[6:] for n, w in worth.items() if any(w[6:])}, "lead": {n: w[6:] for n, w in lead.items()}, "mean": mid_a.tolist(), "sd": sd_a.tolist(), "sharp": SHARP}
     if any("draws" in r for r in rows):
         out["draw"] = effect(Z, Y[:, 1], G)
     print(f"scores: {len(rows)} lists, {len(decks)} decks, mean {mean:.3f}, rare {rare:.3f}, spread {spread:.3f}, results {out['ppg']}")
