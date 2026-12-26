@@ -121,7 +121,7 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
     packages, because single lines were unreadable. Tapping one tutor shows everything it gets. Tutors that get any card have lines
     only when tapped, to key cards (part of a whole combo in the deck).
   - *Played together*, *Rarely together*: worked out in the page from the stored lists (`together_`).
-  - *Better results*, *Worse results*: from `pairs.json.gz`, built by `pairs.py` (`results_`). Both cards together against what each does alone; cards over 75% of lists play are left out.
+  - *Better results*, *Worse results*: from `pairs.json.gz`, built by `pairs.py` (`results_`). Both cards together against what each does alone; cards over 75% of lists play are left out. The page calls them weak clues: on the 16 biggest commanders the slope on later lists was 0.41 ± 0.07, but 0.15 ± 0.10 with new players only.
     Modern and Legacy do not offer them. `pairs_hold` in `build_mtgo.py` runs the test on every build. By the cEDH rules no pair has enough lists in either format,
     because lists of one deck are nearly alike. With much looser rules, what a pair did in the first 60% of lists says little about later ones: slope 0.58 ± 0.22 on 19 pairs
     in Modern, 0.01 ± 0.21 on 20 in Legacy, where 1 means it comes back in full. Only one pair, in Legacy, could be checked on new players.
@@ -140,7 +140,9 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
 - **Looking inside** (`inspect`): exploded, tapping a cloud puts it large in the middle with the others in a ring.
 - **Tapping** (`touch`, `back`): a card shows only its lines and their other ends. A line shows its two cards and what joins them (`showPair`). A band shows its
   whole fan (`showFan`), and one branch narrows it. Empty space steps back one level. Lines take taps within 18 px, and a card wins when both are close.
-- **Less clutter**: cards, lines and names fade with depth in every view (`front`). Inside a package only the five nearest cards are named, and the packages around it lose their names.
+- **Less clutter**: cards, lines and names fade with depth in every view (`front`). Inside a package only the five nearest cards are named, and the packages around it lose their names. Zooming in names more cards one at a time, on the whole map those in this deck's combos first (`nearest`).
+- **Slim rows** (phones): the format sits beside the deck name and opens into the row of formats. The package row shows marks and counts when its names do not fit, and the names while one is open (`slimRow`). While a finger turns the map, everything but the deck name and the tabs fades (`moving`).
+- **Score shapes** in the deck menu come from `build_shapes.js`, run by `build_page.py`. It uses the page's own score code, so they match the Scores tab. The owner's and imported decks are scored in the browser.
 - **Size on screen** (`measure`, `unit`): the sphere fits the stage from any side, so no card leaves the screen as it turns. Exploded, the clouds stay inside the width as they turn about the upright axis.
 - **Double tap** explodes and goes back, like the icon in the corner. The first tap acts at once and the second undoes it, so single taps never wait.
 - **Sheets** (`grab`, `slide`): the page opens on the map, with the panel down to its tabs. The panel and every dialog go down by pulling the handle or the content,

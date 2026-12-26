@@ -15,7 +15,7 @@ async function linkedDeck(id) { if (live_[id]) return live_[id]; const m = await
 const trim_ = t => t.length > 40 ? t.slice(0, 41).replace(/\s+\S*$/, '').replace(/[\s(\-:,|]+$/, '').replace(/\s*\([^)]*$/, '').replace(/[\s\-:,|]+$/, '') || t.slice(0, 40) : t;
 const stamp = t => new Date(t).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
 // The answer takes the place of the line under the deck name for a while
-let telling = 0; const tellPull = t => { clearTimeout(telling); $('pulled').textContent = t; $('pulled').hidden = !t; $('sub').hidden = !!t; if (t && t !== 'Asking Moxfield') telling = setTimeout(() => tellPull(''), 9000); };
+const tellSub = t => { $('sub').classList.add('tell'); $('sub').textContent += t; }; let telling = 0; const tellPull = t => { clearTimeout(telling); $('pulled').textContent = t; $('pulled').hidden = !t; $('sub').hidden = !!t; if (t && t !== 'Asking Moxfield') telling = setTimeout(() => tellPull(''), 9000); };
 // What changed between two lists, in words
 const changes = (d, m) => { const sum = l => { const o = new Map(); for (const [n, q] of l) o.set(short(n), (o.get(short(n)) || 0) + q); return o; }, a = sum([...d.cards.map(c => [c.name, 1]), ...d.deck.commanders.map(c => [c.name, 1])]), b = sum([...m.main, ...(m.commanders.length ? m.commanders.map(n => [n, 1]) : m.side)]);
   const more = (x, y) => [...x].filter(([n, q]) => q > (y.get(n) || 0)).map(([n]) => n), say_ = (w, l) => l.length ? ` ${w}: ${l.slice(0, 5).join(', ')}${l.length > 5 ? ` and ${l.length - 5} more` : ''}.` : ''; return say_('In', more(b, a)) + say_('Out', more(a, b)); };
@@ -31,6 +31,6 @@ async function follow(now = false, asked = false) { const {d, id} = base, link =
   } catch (e) { if (!e.told) console.error(e); return e.told || 'That did not work. Check your connection and try again.'; } }
 // Swaps already made on Moxfield are done. Never pull the deck out from under someone reading a card or a hand.
 function arrive(d, id, asked) { rates = {}; const have = mainOf(d), left = (edits[id] || []).map(s => ({...(s.out && have.has(s.out) && {out: s.out}), ...(s.in && (sixty() || !have.has(s.in)) && {in: s.in})})).filter(s => s.out || s.in); if (left.length) edits[id] = left; else delete edits[id]; keep.set('edits', edits);
-  if (!asked && (over || busy || slot !== null || hand.length || !['intro', 'edit'].includes(view))) { $('sub').textContent += ', changed on Moxfield. Open it again to see'; return; } const editing = view === 'edit'; open(d, id); $('sub').textContent += ', updated from Moxfield'; if (editing) editor(); }
+  if (!asked && (over || busy || slot !== null || hand.length || !['intro', 'edit'].includes(view))) { tellSub(', changed on Moxfield. Open it again to see'); return; } const editing = view === 'edit'; open(d, id); tellSub(', updated from Moxfield'); if (editing) editor(); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && base) follow(true); }); // back from Moxfield
 const credit = d => linkOf(d) ? `<p>List: <a href="${esc(pageOf(d))}">${esc(d.deck.page || d.deck.name)} on Moxfield</a>${d.deck.by ? ` by ${esc(d.deck.by)}` : ''}${d.deck.updated ? `, changed ${esc(d.deck.updated)}` : ''}. This page follows it.</p>` : '';

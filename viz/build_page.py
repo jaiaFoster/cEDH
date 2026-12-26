@@ -10,6 +10,7 @@ import gzip
 import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 VIZ = Path(__file__).resolve().parent
@@ -44,6 +45,7 @@ for fmt in ("modern", "legacy"):
     own = json.loads((VIZ / f"data/{fmt}.json").read_text(encoding="utf-8"))
     data["sixty"][fmt] = {**{k: own[k] for k in ("since", "banned", "from", "to", "events", "lists", "average")},
                           "decks": [{k: d[k] for k in ("slug", "name", "colors", "entries", "share", "wins", "losses")} for d in own["decks"]]}
+data["shapes"] = json.loads(subprocess.run(["node", VIZ / "build_shapes.js"], capture_output=True, text=True, check=True).stdout)
 data["packages60"] = json.loads((VIZ / "packages_60.json").read_text(encoding="utf-8"))["packages"]
 data["amulet"] = json.loads((VIZ / "data/amulet_guide.json").read_text(encoding="utf-8"))
 data["pods"] = json.loads((VIZ / "data/pods.json").read_text(encoding="utf-8"))
