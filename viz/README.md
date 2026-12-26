@@ -111,12 +111,16 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
 - **Sphere and explode:** every deck and overlay opens as one sphere. Explode moves the same cards into one cloud per
   package, area by card count. A single deck's sphere is its co-play map; an overlay's is an
   even sphere with one patch per package.
-- **Lines** (`interactions` in `src/shape.js`): a package is a card's job, a line means two cards work together. Two kinds, each with a switch:
+- **Lines** (`interactions` in `src/shape.js`): a package is a card's job, a line joins two cards. Six kinds, any mix, picked with the Lines button on the map (`lineMenu` in `src/edit.js`):
   - *Combos*, solid: some Commander Spellbook combo of two or three cards uses both. Bright if the deck holds the whole combo.
   - *Tutors*, dashed: what each tutor can get, read from its rules text by `finds()` in `build_cards.py` and matched by `gets()`.
     Mana and sacrifice costs are ignored. Fetch lands, Demonic Consultation and Tainted Pact are left out. Drawn as bands between
     packages, because single lines were unreadable. Tapping one tutor shows everything it gets. Tutors that get any card have lines
     only when tapped, to key cards (part of a whole combo in the deck).
+  - *Played together*, *Rarely together*: worked out in the page from the stored lists (`together_`).
+  - *Better results*, *Worse results*: from `pairs.json.gz`, built by `pairs.py` (`results_`).
+  Exploded, lines run as a band between clouds and fan out inside them to each card. With an overlay, color is the deck and the pattern is the kind;
+  choosing one deck's lines, or only the shared ones, makes color the kind again (`whose`).
   Commander lines (cards a commander's lists favor) were tried and removed at the owner's request; commanders stay as crowns.
 - **Looking inside** (`inspect`): exploded, tapping a cloud puts it large in the middle with the others in a ring.
 - **Moving**: two fingers move, zoom and twist. One finger spins, in every view. The exploded view starts flat on; `depths()` gives the clouds depth, and it is drawn without perspective so cloud sizes stay honest. Mouse: shift or right drag moves.
