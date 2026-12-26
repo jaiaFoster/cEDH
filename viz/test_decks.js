@@ -3,7 +3,7 @@ const assert = require('assert'), fs = require('fs'), zlib = require('zlib');
 const {readDeckText, slugOf, overlayDeck} = require('./src/shape.js'), {planHand} = require('./src/plan.js');
 const D = __dirname + '/dist/cloud/data/', db = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'cards.json.gz')));
 const short = n => n.split(' // ')[0]; let s = 42; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
-const files = fs.readdirSync(D + 'decks'), isSixty = f => f.startsWith('modern-');
+const files = fs.readdirSync(D + 'decks'), isSixty = f => /^(modern|legacy)-/.test(f);
 for (const f of files.filter(f => !isSixty(f))) {
   const {cards, deck, combos} = JSON.parse(fs.readFileSync(D + 'decks/' + f)); assert.strictEqual(cards.length + deck.commanders.length, 100, f);
   for (const c of cards) { assert(c.xyz.every(Number.isFinite) && Math.hypot(...c.xyz) <= 1.001 && c.packages.length && c.img.length, f + c.name); assert(c.near.every(i => cards[i])); }
@@ -54,16 +54,17 @@ for (const t of ['Misty Rainforest', 'Prismatic Vista', 'Path to Exile', "Assass
 for (const n of ['Birds of Paradise', 'Llanowar Elves', 'Devoted Druid', 'Bloom Tender']) assert.strictEqual(card(n)[3].split(' ')[0], 'manaeng', n);
 for (const n of ['Tinder Wall', 'Elvish Spirit Guide', 'Simian Spirit Guide', 'Wild Cantor', 'Sol Ring', 'Lotus Petal']) assert.strictEqual(card(n)[3].split(' ')[0], 'fast', n);
 for (const c of deckOf('home').cards) assert.strictEqual(c.packages[0], deckOf('thrasios-tymna').cards.find(o => o.name === c.name && o.packages[0] !== 'combo')?.packages[0] ?? c.packages[0], c.name);
-// Modern: 60 or more cards, up to 15 in the sideboard, the main deck and sideboard kept apart, and overlays that compare copies
-const M = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'modern/cards.json.gz'))), MB = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'modern/combos.json.gz'))), meta = require('./data/modern.json'), {closest} = require('./src/shape.js');
-const known60 = new Set(require('./packages_modern.json').packages.map(p => p.id)), sixty = meta.decks.map(r => [r, JSON.parse(fs.readFileSync(D + `decks/${r.slug}.json`))]); assert.strictEqual(sixty.length, files.filter(isSixty).length);
+// Modern and Legacy: 60 or more cards, up to 15 in the sideboard, the main deck and sideboard kept apart, and overlays that compare copies
+for (const fmt of ['modern', 'legacy']) {
+const M = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + fmt + '/cards.json.gz'))), MB = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + fmt + '/combos.json.gz'))), meta = require(`./data/${fmt}.json`), {closest} = require('./src/shape.js');
+const known60 = new Set(require('./packages_60.json').packages.map(p => p.id)), sixty = meta.decks.map(r => [r, JSON.parse(fs.readFileSync(D + `decks/${r.slug}.json`))]); assert.strictEqual(sixty.length, files.filter(f => f.startsWith(fmt + '-')).length);
 assert(!/player|loginid/i.test(JSON.stringify(meta))); assert(meta.from > meta.since && meta.decks.every(d => d.date > meta.since)); assert(M.cards.length < 32768);
-for (const [r, d] of sixty) { const sum = o => Object.values(o).reduce((a, b) => a + b, 0), main = d.cards.filter(c => !c.side), side = d.cards.filter(c => c.side); assert(d.deck.format === 'modern' && main.length === sum(r.main) && main.length >= 60 && side.length === sum(r.side) && side.length <= 15, r.slug);
+for (const [r, d] of sixty) { const sum = o => Object.values(o).reduce((a, b) => a + b, 0), main = d.cards.filter(c => !c.side), side = d.cards.filter(c => c.side); assert(d.deck.format === fmt && main.length === sum(r.main) && main.length >= 60 && side.length === sum(r.side) && side.length <= 15, r.slug);
   for (const c of d.cards) { assert(c.xyz.every(Number.isFinite) && Math.hypot(...c.xyz) <= 1.001 && c.packages.every(p => known60.has(p)) && c.img.length && c.lists <= d.tournaments.lists, c.name); assert.strictEqual(c.packages[0] === 'side', !!c.side, c.name); if (c.copy === undefined) assert(c.lists > 0, c.name); }
   for (const [i, j] of d.links) assert(!d.cards[i].side && !d.cards[j].side);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(interactions(M, MB, d.cards, d.combos, []))), {v: d.v, links: d.links, seek: d.seek});
   const L = o => Object.entries(o).map(([n, q]) => `${q} ${n}`).join('\n'); for (const t of [`Deck\n${L(r.main)}\n\nSideboard\n${L(r.side)}`, `${L(r.main)}\n\n${L(r.side)}`, `${L(r.main)}\n\nSIDEBOARD:\n${L(r.side)}`, `${L(r.main)}\n${Object.entries(r.side).map(([n, q]) => `SB: ${q} ${n}`).join('\n')}`]) { const x = readDeckText(t, M); assert.deepStrictEqual([sum(Object.fromEntries(x.main)), sum(Object.fromEntries(x.side)), x.missing], [main.length, side.length, []], r.slug + t.slice(-40)); assert.strictEqual(closest(x.main, M)[0][0], r.lists); } }
 for (const [, a] of sixty) for (const [, b] of sixty) { const u = overlayDeck(a, b), n = s => u.cards.filter(c => c.in.includes(s)).length; assert.strictEqual(n('a'), a.cards.length); assert.strictEqual(n('b'), b.cards.length); if (a === b) assert(u.cards.every(c => c.in === 'ab'));
   const many = d => { const m = {}; for (const c of d.cards) { const k = short(c.name).replace(/ #\d+$/, '') + !!c.side; m[k] = (m[k] || 0) + 1; } return m; }, x = many(a), y = many(b); assert.strictEqual(u.cards.filter(c => c.in === 'ab').length, Object.keys(x).reduce((s, k) => s + Math.min(x[k], y[k] || 0), 0)); }
-console.log(`${sixty.length} Modern decks checked`);
+console.log(`${sixty.length} ${fmt} decks checked`); }
 console.log('ok');

@@ -39,9 +39,12 @@ for d, r in zip(data["meta"]["decks"], reps["decks"]):
     found = lambda p: {k: p[k] for k in ("slug", "place", "field", "event")}
     d["builds"] = [{"name": b["name"], "what": b["what"], "share": b["who"][1], "ppg": b["stats"]["ppg"], "list": found({**r, **picks[r["lists"]][b["id"]]}), "mox": theirs.get(b["id"], [])}
                    for b in sorted(kind, key=lambda b: -b["who"][1])] if kind else [{"list": found(r), "mox": theirs.get("", [])}]
-modern = json.loads((VIZ / "data/modern.json").read_text(encoding="utf-8"))
-data["modern"] = {**{k: modern[k] for k in ("since", "from", "to", "events", "lists", "average")}, "packages": json.loads((VIZ / "packages_modern.json").read_text(encoding="utf-8"))["packages"],
-                  "decks": [{k: d[k] for k in ("slug", "name", "colors", "entries", "share", "wins", "losses")} for d in modern["decks"]]}
+data["sixty"] = {}
+for fmt in ("modern", "legacy"):
+    own = json.loads((VIZ / f"data/{fmt}.json").read_text(encoding="utf-8"))
+    data["sixty"][fmt] = {**{k: own[k] for k in ("since", "banned", "from", "to", "events", "lists", "average")},
+                          "decks": [{k: d[k] for k in ("slug", "name", "colors", "entries", "share", "wins", "losses")} for d in own["decks"]]}
+data["packages60"] = json.loads((VIZ / "packages_60.json").read_text(encoding="utf-8"))["packages"]
 data["amulet"] = json.loads((VIZ / "data/amulet_guide.json").read_text(encoding="utf-8"))
 data["pods"] = json.loads((VIZ / "data/pods.json").read_text(encoding="utf-8"))
 nick = {tuple(sorted(d["commanders"])): d["nick"] for d in reps["decks"] if d.get("nick")}

@@ -1,9 +1,9 @@
-"""Collect Modern events from Magic Online's public decklist pages. Standard library only.
+"""Collect one format's events from Magic Online's public decklist pages. Standard library only.
 
-    python3 viz/fetch_modern.py <cache folder> 2026-10 2026-11 2026-12
+    python3 viz/fetch_mtgo.py legacy <cache folder> 2026-10 2026-11 2026-12
 
 One request at a time with a pause, and each event is only fetched until it arrives whole. The cache holds player names and
-stays out of the repository; build_modern.py keeps none of them.
+stays out of the repository; build_mtgo.py keeps none of them.
 """
 import json
 import re
@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 SITE = "https://www.mtgo.com"
-cache = Path(sys.argv[1])
+fmt, cache = sys.argv[1], Path(sys.argv[2])
 cache.mkdir(parents=True, exist_ok=True)
 
 
@@ -31,16 +31,16 @@ def whole(text):
 
 
 events = set()
-for month in sys.argv[2:]:
+for month in sys.argv[3:]:
     for _ in range(5):
-        found = set(re.findall(r"/decklist/(modern-(?!league)[\w-]+)", get("/decklists/" + month.replace("-", "/"))))
+        found = set(re.findall(rf"/decklist/({fmt}-(?!league)[\w-]+)", get("/decklists/" + month.replace("-", "/"))))
         if found:
             break
         time.sleep(15)
     print(month, len(found), "events", flush=True)
     events |= found
-for turn in range(8):
-    todo = sorted(e for e in events if not (cache / (e + ".json")).exists())
+for turn in range(20):
+    todo = sorted((e for e in events if not (cache / (e + ".json")).exists()), key=lambda e: re.search(r"\d{4}-\d\d-\d\d", e)[0], reverse=True)  # newest first
     print("pass", turn + 1, "to fetch", len(todo), flush=True)
     missed = 0
     for e in todo:
@@ -50,7 +50,7 @@ for turn in range(8):
             missed = 0
         else:
             missed += 1
-            time.sleep(min(30, 5 * missed))  # give a busy site room
+            time.sleep(min(6, 2 * missed))  # give a busy site room
     if not todo:
         break
 print("done", len(list(cache.glob("*.json"))), "of", len(events), flush=True)

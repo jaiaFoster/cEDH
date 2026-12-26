@@ -1,11 +1,11 @@
-"""Modern: names every Magic Online list, counts the metagame and picks one real list per deck. Standard library only.
+"""Modern and Legacy: names every Magic Online list, counts the metagame and picks one real list per deck. Standard library only.
 
     git clone --depth 1 https://github.com/Badaro/MTGOFormatData <rules folder>
-    python3 viz/fetch_modern.py <event cache> 2026-10 2026-11 2026-12
-    python3 viz/build_modern.py <event cache> <rules folder> <bulk data folder>
+    python3 viz/fetch_mtgo.py legacy <event cache> 2026-10 2026-11 2026-12
+    python3 viz/build_mtgo.py legacy <event cache> <rules folder> <bulk data folder>
     node viz/build_decks.js && python3 viz/build_page.py
 
-Writes dist/cloud/data/modern/ (card table, combos, lists per deck) and data/modern.json. No player names.
+Writes dist/cloud/data/<format>/ (card table, combos, lists per deck) and data/<format>.json. No player names.
 Deck names follow MTGOFormatData (MIT license), read the way its own parser does.
 """
 import json
@@ -17,10 +17,11 @@ from pathlib import Path
 
 from build_cards import VIZ, bulk, combos_of, dump, front, pick_cards, row_of, tags_of
 
-OUT = VIZ / "dist/cloud/data/modern"
-SINCE = "2026-11-30"  # last change to the Modern banned list; older events are a different format
+# The last change to each banned list. Older events are a different format. https://magic.wizards.com/en/banned-restricted-list
+FORMATS = {"modern": {"since": "2026-11-30", "banned": "Basking Broodscale and Malevolent Rumble"},
+           "legacy": {"since": "2026-08-10", "banned": "The Fantasticar"}}
 ALIAS = json.loads((VIZ / "data/mtgo_names.json").read_text(encoding="utf-8"))  # cards Magic Online prints under another name (Scryfall set om1)
-DECKS, MIN_LISTS, SHARED, PER_DECK, SIDE = 16, 12, 1200, 400, 32768  # SIDE: added to a card's number when it sits in the sideboard
+DECKS, MIN_LISTS, SHARED, PER_DECK, SIDE, KEEP = 16, 12, 1200, 400, 32768, 26000  # SIDE: added to a card's number when it sits in the sideboard
 GUILD = {"": "Colorless", "W": "Mono-White", "U": "Mono-Blue", "B": "Mono-Black", "R": "Mono-Red", "G": "Mono-Green", "WU": "Azorius", "UB": "Dimir", "BR": "Rakdos", "RG": "Gruul",
          "WG": "Selesnya", "WB": "Orzhov", "UR": "Izzet", "BG": "Golgari", "WR": "Boros", "UG": "Simic", "WUB": "Esper", "UBR": "Grixis", "BRG": "Jund", "WRG": "Naya", "WUG": "Bant",
          "WBR": "Mardu", "WUR": "Jeskai", "WBG": "Abzan", "UBG": "Sultai", "URG": "Temur"}
@@ -30,11 +31,11 @@ def loose(path):  # the rule files allow trailing commas
     return json.loads(re.sub(r",(\s*[}\]])", r"\1", path.read_text(encoding="utf-8-sig")))
 
 
-def read_events(cache):
+def read_events(cache, since):
     rows, events = {}, 0
     for f in sorted(cache.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
-        if d["starttime"][:10] <= SINCE:
+        if d["starttime"][:10] <= since:
             continue
         rec = {w["loginid"]: (int(w["wins"]), int(w["losses"])) for w in d.get("winloss") or []}
         rank = {r["loginid"]: int(r["rank"]) for r in d.get("final_rank") or d.get("standings") or []}
@@ -55,11 +56,12 @@ def read_events(cache):
 
 class Names:
     """MTGOFormatData's rules: every condition of an archetype must hold; the one with fewer conditions wins a tie."""
-    def __init__(self, folder):
+    def __init__(self, folder, fmt):
         f = folder / "Formats"
-        self.rules = [loose(p) for p in sorted((f / "Modern/Archetypes").glob("*.json"))]
-        self.backup = [loose(p) for p in sorted((f / "Modern/Fallbacks").glob("*.json"))]
-        self.land, self.spell = ({c["Name"]: c["Color"] for d in (loose(f / "card_colors.json"), loose(f / "Modern/color_overrides.json")) for c in d.get(k) or []} for k in ("Lands", "NonLands"))
+        own = f / fmt.capitalize()
+        self.rules = [loose(p) for p in sorted((own / "Archetypes").glob("*.json"))]
+        self.backup = [loose(p) for p in sorted((own / "Fallbacks").glob("*.json"))]
+        self.land, self.spell = ({c["Name"]: c["Color"] for d in (loose(f / "card_colors.json"), loose(own / "color_overrides.json")) for c in d.get(k) or []} for k in ("Lands", "NonLands"))
 
     def holds(self, cond, m, s):
         kind, cards = cond["Type"], cond["Cards"]
@@ -91,7 +93,7 @@ class Names:
 
 
 def packages(c, have, cfg):
-    """Jobs in a 60-card deck, main one first. A creature or planeswalker is a threat unless a rule in packages_modern.json says otherwise."""
+    """Jobs in a 60-card deck, main one first. A creature or planeswalker is a threat unless a rule in packages_60.json says otherwise."""
     kind = c["type_line"].split(" // ")[0]
     has = have | {"keyword:" + k.lower() for k in c.get("keywords", [])}
     fits = lambda r: all((t[1:] not in has) if t[0] == "!" else t in has for t in r.split("+"))
@@ -109,29 +111,33 @@ def packages(c, have, cfg):
 
 
 def main():
-    cache, rules, folder = map(Path, sys.argv[1:4])
+    fmt, (cache, rules, folder) = sys.argv[1], map(Path, sys.argv[2:5])
+    since, out_ = FORMATS[fmt]["since"], VIZ / "dist/cloud/data" / fmt
     bulk(folder)
-    rows, events = read_events(cache)
-    who = Names(rules)
+    rows, events = read_events(cache, since)
+    who = Names(rules, fmt)
     for r in rows:
         r["deck"] = who.name(r) or "Other"
     seen = Counter(n for r in rows for n in {**r["main"], **r["side"]})
-    # The card table also covers cards an imported list may hold: everything legal in Modern
+    # The card table also covers cards an imported list may hold: everything legal in the format
     legal = set()
-    cards = pick_cards(folder, lambda n: True, "modern")
-    legal = {n for n, c in cards.items() if c["legalities"]["modern"] == "legal"}
+    cards = pick_cards(folder, lambda n: True, fmt)
+    legal = {n for n, c in cards.items() if c["legalities"][fmt] == "legal"}
     lost = {n: k for n, k in seen.items() if n not in cards}
     print("not in the card data:", dict(Counter(lost).most_common(20)))
     print("no longer legal:", [(n, k) for n, k in seen.most_common() if n in cards and n not in legal][:20])
-    cards = {n: c for n, c in cards.items() if n in legal or n in seen}
-    cfg = json.loads((VIZ / "packages_modern.json").read_text())
+    # Numbers from 32768 on mean the sideboard, so the least played cards nobody registered are left out
+    spare = sorted(legal - set(seen), key=lambda n: (cards[n].get("edhrec_rank") or 1e9, n))[:KEEP - len(seen)]
+    keep = set(seen) | set(spare)
+    cards = {n: c for n, c in cards.items() if n in keep}
+    cfg = json.loads((VIZ / "packages_60.json").read_text())
     have = tags_of(folder, cards)
     names = sorted(cards, key=lambda n: (-seen[n], n))
     assert len(names) < SIDE
     number = {n: i for i, n in enumerate(names)}
     table = [row_of(n, cards[n], have[n], packages(cards[n], have[n], cfg)) for n in names]
-    (OUT / "lists").mkdir(parents=True, exist_ok=True)
-    dump(OUT / "combos.json.gz", combos_of(folder, number, sum(1 for n in names if seen[n])))
+    (out_ / "lists").mkdir(parents=True, exist_ok=True)
+    dump(out_ / "combos.json.gz", combos_of(folder, number, sum(1 for n in names if seen[n])))
 
     slug = lambda n: re.sub(r"[^a-z0-9]+", "-", n.lower().replace("'", "")).strip("-")
     groups = defaultdict(list)
@@ -140,7 +146,7 @@ def main():
     ids = lambda r: sorted({number[n] for n in r["main"] if n in number}) + sorted({number[n] + SIDE for n in r["side"] if n in number})
     pack = lambda rs: b"".join(struct.pack(f"<H{len(i)}H", len(i), *i) for i in map(ids, rs))
     index, decks = {}, []
-    for f in (OUT / "lists").glob("*.bin"):
+    for f in (out_ / "lists").glob("*.bin"):
         f.unlink()
     for name, rs in sorted(groups.items(), key=lambda g: (-len(g[1]), g[0])):
         if len(rs) < MIN_LISTS or name == "Other":
@@ -149,9 +155,9 @@ def main():
         q = Counter(n for r in rs for n in r["main"])
         core = [number[n] for n, k in q.most_common(40) if n in number and "Basic" not in cards[n]["type_line"]]
         index[slug(name)] = [[name], len(use), use[-1]["date"], use[0]["date"], [[i, round(q[names[i]] / len(rs), 2)] for i in core]]
-        (OUT / "lists" / (slug(name) + ".bin")).write_bytes(pack(use))
+        (out_ / "lists" / (slug(name) + ".bin")).write_bytes(pack(use))
         w, l = (sum(r["record"][k] for r in rs) for k in (0, 1))
-        entry = {"slug": "modern-" + slug(name), "lists": slug(name), "name": name, "colors": Counter(map(who.colors, rs)).most_common(1)[0][0] or "C", "entries": len(rs), "share": round(len(rs) / len(rows), 4), "wins": w, "losses": l}
+        entry = {"slug": f"{fmt}-{slug(name)}", "lists": slug(name), "name": name, "colors": Counter(map(who.colors, rs)).most_common(1)[0][0] or "C", "entries": len(rs), "share": round(len(rs) / len(rows), 4), "wins": w, "losses": l}
         if len(decks) < DECKS:
             # a real list: of the best finishes, the one closest to the rest
             top = [r for r in rs if r["place"] <= 8]
@@ -164,11 +170,11 @@ def main():
             print(f"{name:28} {len(rs):5} {entry['share']:.1%} {w / max(1, w + l):.1%} {entry['place']} of {entry['field']} {entry['date']}, shares {entry['shared']}")
     step = max(1, len(rows) / SHARED)
     every = [rows[int(i * step)] for i in range(int(len(rows) / step))]
-    (OUT / "lists/_all.bin").write_bytes(pack(every))
+    (out_ / "lists/_all.bin").write_bytes(pack(every))
     index["_all"] = [[], len(every), min(r["date"] for r in rows), max(r["date"] for r in rows)]
-    dump(OUT / "cards.json.gz", {"format": "modern", "lists": dict(sorted(index.items())), "alias": {k: number[v] for k, v in ALIAS.items() if v in number}, "cards": table})
-    out = {"since": SINCE, "from": index["_all"][2], "to": index["_all"][3], "events": events, "lists": len(rows), "average": round(sum(r["record"][0] for r in rows) / max(1, sum(sum(r["record"]) for r in rows)), 4), "unnamed": len(groups["Other"]), "decks": decks}
-    (VIZ / "data/modern.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    dump(out_ / "cards.json.gz", {"format": fmt, "lists": dict(sorted(index.items())), "alias": {k: number[v] for k, v in ALIAS.items() if v in number}, "cards": table})
+    out = {**FORMATS[fmt], "from": index["_all"][2], "to": index["_all"][3], "events": events, "lists": len(rows), "average": round(sum(r["record"][0] for r in rows) / max(1, sum(sum(r["record"]) for r in rows)), 4), "unnamed": len(groups["Other"]), "decks": decks}
+    (VIZ / f"data/{fmt}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(events, "events,", len(rows), "lists,", len(table), "cards,", len(groups["Other"]), "unnamed,", len(index) - 1, "list files")
     if "--show" in sys.argv:
         pk = defaultdict(list)
