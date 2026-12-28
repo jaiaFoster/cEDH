@@ -28,12 +28,13 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `fetch_stats.py`, `data/card_stats.json` | cedhstats' numbers for each card in the menu decks |
 | `data/known_packages.json`, `build_stats.py` | Known cEDH packages, and how often and how well each commander does with them |
 | `src/swaps.js`, `src/edit.js` | Grouping by statistic, swap math; the Cards and Edit tabs |
+| `src/tryout.js` | Testing cards on the Edit tab: Shape, Avenues, Meta, and their stars on the map |
 | `build_decks.js` | Builds the maps of the meta decks and of one more list per build |
 | `pick_builds.py`, `data/build_lists.json` | One real tournament list for each build in `known_packages.json`, no players |
 | `data/moxfield_lists.json` | Public Moxfield decks with a primer, sorted into builds, with their authors. The page opens them live through the site's server |
 | `build_scores.py`, `data/ability_cards.json` | How much each card adds to a deck's ability scores and how it pulls toward turbo, midrange or slop, from its rules text and job. Our weights, for the owner to correct |
 | `data/commanders.json` | The same for the most played commanders, set by hand, for the owner to correct |
-| `build_rules.py`, `dist/cloud/data/rules.json.gz` | Which cards help or hurt each other, from their rules text. One line per rule; `--show` prints what each one catches |
+| `build_rules.py`, `dist/cloud/data/rules.json.gz` | Which cards help or hurt each other, and what a card stops in other players' decks (`HITS`), from their rules text. One line per rule; `--show` prints what each one catches |
 | `src/stars.js`, `closeTo` in `src/swaps.js` | Stars: cards outside the deck, just out from their package |
 | `src/open.js` | Synergy, Works against and Opening pairs lines |
 | `abilities.py`, `src/scores.js` | The scores: shape, size, and how results went with them. `build_stats.py` and `build_mtgo.py` write `scores.json.gz` for each format |
@@ -131,6 +132,11 @@ Railway deploys the `commander-doubles-league` branch. Run `build_page.py`, copy
   - *Opening pairs* (`openers`): early mana and something worth casting early, when the two save a turn. Arithmetic with one land a turn that makes any color, not a keep or ship call. The menu says how many first hands hold one.
   - *Outside cards* (`advised`, `closeTo`): stars at 1.24 times the map's radius, over the package the card would be in under the current sorting, in its color, with a green ring for primers. Exploded they stand off the rim of its cloud. They turn, fade, filter and take taps like cards (`arrange`, `drawSky`). Up to eight cards that at least 30% of the closest lists play (30 lists, or a quarter of them, at least eight), and up to five that two or more primer authors play and write about. Lists are compared by shared cards, rare ones counting more. Five cards hidden from each of 1,631 later lists by players not seen before: twelve picks held 57% of them, the twelve most played held 46%. With *Swaps* on, a pink line joins a card to a star that lists pick instead of it. One deck at a time.
   - *Swaps*: rarely together and the same job. `standIns` finds the ones outside the deck (rings, and a block on the card's page); `across` joins two overlaid decks of one commander.
+- **Testing a card** (`src/tryout.js`, Edit tab). The test is the list of swaps kept on the device. `spare` picks the first cut: same job, not locked core, not a combo piece if it can be helped.
+  - *Shape*: scores and triangle before and after. A score counts as moved when its rank moves by .25 and its value by .15, because all scores shift a hair to keep the area.
+  - *Avenues*: combos, synergies, clashes, the tutors that find it, and combos one card short.
+  - *Meta*: `likeness` to each build and deck, a weighted cosine without lands. Below it, how many cards of each deck's average list the change holds back for good, and apart from that, what it can answer once. Counts, not win rates.
+  - A deck laid over the map is what the test is compared with.
   - *Stands out*: not a line. The dozen cards whose share in this deck's lists is furthest above their share of all lists (`field` in `scores.json.gz`), by at least 25 points.
   - *Ways to win* (`wins`, `showWin`): every whole combo, the ones that end the game first. Tapping one lights its cards and the tutors that find them.
   - *Results with other cards*, on a card's page and no longer lines: from `pairs.json.gz`, built by `pairs.py` (`results_`). Both cards together against what each does alone; cards over 75% of lists play are left out. The page calls them weak clues: on the 16 biggest commanders the slope on later lists was 0.41 ± 0.07, but 0.15 ± 0.10 with new players only.
