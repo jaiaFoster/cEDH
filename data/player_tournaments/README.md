@@ -25,6 +25,8 @@ These records are reconstructed from the player's post-event notes and conversat
 
 | 2026-12-06 | Arcanum December cEDH Tournament, Tucson AZ | 0W / 1D / 3L; 18th/24 | [2026-12-arcanum.md](2026-12-arcanum.md) |
 
+| 2026-12 (day unverified) | Win-a-Dual, Santa Rosa CA | 3L + 1 personal elimination (official result unknown) | [2026-12-santa-rosa-win-a-dual.md](2026-12-santa-rosa-win-a-dual.md) |
+
 \* Date inferred from the conversation/logging sequence and should be corrected if the event date was different.
 
 ## Suggested fields for future events
