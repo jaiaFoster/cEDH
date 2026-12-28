@@ -50,4 +50,7 @@ const CLOSE = 30;
 function closeTo(lists, mine, n = CLOSE) { const count = new Map(); for (const l of lists) for (const i of l) count.set(i, (count.get(i) || 0) + 1); const w = i => Math.log(1 / Math.max(.02, Math.min(.995, count.get(i) / lists.length))); const take = Math.max(8, Math.min(n, Math.floor(lists.length / 4)));
   const near = lists.map(l => { let both = 0, size = 0, same = 0; for (const i of l) { const v = w(i); size += v; if (mine.has(i)) { both += v; same++; } } return {l, by: same === l.size && same === mine.size ? -1 : both / Math.sqrt(size + 1e-9)}; }).filter(x => x.by >= 0).sort((a, b) => b.by - a.by).slice(0, take); // the deck itself is no advice
   const has = new Map(); for (const {l} of near) for (const i of l) if (!mine.has(i)) has.set(i, (has.get(i) || 0) + 1); return {n: near.length, has, count}; }
-if (typeof module !== 'undefined') module.exports = {closeTo, packTheme, GROUPINGS, RANK, HUE, clearly, typeOf, regroup, put, lift_, swapped, tally, buildOf};
+// How alike a list is to some average ones, 0 to 1. A card that only few of them play says the most. main: Map of names. cols: [{name: share of lists}]
+function likeness(main, cols) { const w = new Map(), of = n => w.get(n) ?? w.set(n, Math.log(1 / Math.max(.02, Math.min(.98, cols.reduce((s, c) => s + (c[n] || 0), 0) / cols.length)))).get(n); let mine = 0; for (const [n] of main) mine += of(n);
+  return cols.map(c => { let both = 0, its = 0; for (const [n, s] of Object.entries(c)) { const v = of(n); its += v * s * s; if (main.has(n)) both += v * s; } return both / Math.sqrt(mine * its + 1e-9); }); }
+if (typeof module !== 'undefined') module.exports = {likeness, closeTo, packTheme, GROUPINGS, RANK, HUE, clearly, typeOf, regroup, put, lift_, swapped, tally, buildOf};

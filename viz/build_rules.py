@@ -70,6 +70,7 @@ RULES = [
     (1, .5, "{a} cares about lands entering, and {b} is worth two.", has(r"landfall|whenever a land you control enters"), fetch),
     (1, .6, "{b} makes energy, and {a} spends it.", has(r"pay (one or more|X|\w+|any amount of)? ?(\{E\})+|pay [^.]*\{E\}"), has(r"you get [^.]*\{E\}")),
     (1, .6, "Every ritual counts for {a}, and so does the mana from {b}.", both(has(r"\bstorm\b(?! count)"), no(has("counter target"))), ritual),
+    (1, .7, "{a} keeps the other players from answering {b}.", has(r"instant and sorcery spells you control have split second"), both(spell, least(2), no(has("counter target")), either(lambda c: "tutor" in c.jobs, has(r"draw (three|seven)|you win the game|each player [^.]*draws"), named("Ad Nauseam", "Peer into the Abyss", "Demonic Consultation", "Tainted Pact")))),
     # What gets in the way
     (0, .7, "{a} destroys {b} too.", has(r"destroy each nonland permanent with mana value 2 or less"), both(perm, upto(2))),
     (0, .6, "{a} also hits {b}.", both(hits_all, yours), body),
@@ -86,6 +87,34 @@ RULES = [
     (0, .8, "{a} allows one card a turn, and {b} wants to draw more.", has(r"(^|\n)(each player|players) can't draw more than one"), both(no(land), either(wheel, lambda c: "cardeng" in c.jobs))),
     (0, .8, "{a} keeps {b} off the other players' turns.", has(r"players can cast spells only during their own turns|(^|\n)players can't cast spells during"), has(r"counter target")),
     (0, .7, "{a} weakens {b}.", has(r"if a land is tapped for two or more mana, it produces"), either(both(land, has(r"Add \{C\}\{C\}|Add [^.]*for each")), both(has(r"\bstorm\b(?! count)"), no(has("counter target"))))),
+]
+
+
+# What a card does to the other players' decks. The last item is a test on their cards, or a kind of card that the page can test for itself: see REACH in src/tryout.js.
+# zone: it stops the commanders too. `standing` cards work for as long as they stay, the others hit one card.
+HITS = [
+    (1, "turns off the abilities of", has(r"activated abilities of creatures (your opponents control )?can't be activated"), both(body, has(r"(\{T\}|\{\w\}|[Ss]acrifice|[Tt]ap an|[Rr]emove|[Pp]ay|[Dd]iscard)[^.\n]*:"))),
+    (1, "turns off", has(r"activated abilities of artifacts (your opponents control )?can't be activated"), both(artifact, no(land), has(r"\{T\}[^.\n]*:|\{\d\}[^.\n]*:|[Ss]acrifice [^.\n]*:"))),
+    (1, "stops cards played from outside the hand, such as", has(r"opponents can't cast spells from anywhere other than their hands"), both(no(land), has(r"(cast|play) [^.]*(from (your|a) graveyard|from the top of your library|from exile|that card|exiled|those cards)|escape"))),
+    (1, "stops or takes over the search of", has(r"you control your opponents while they're searching|(opponents|players) can't search|if an opponent would search"), has(r"search your library")),
+    (1, "stops", has(r"creature cards in graveyards and libraries can't enter|players can't cast spells from graveyards or libraries"), either(has(r"search your library for [^.]*creature[^.]*(,|\.) [^.]*(put it|put that card|put them|put onto|put one)[^.]*onto the battlefield"), both(no(land), has(r"cast [^.]*from your graveyard|creature card from (a|your) graveyard (to|onto) the battlefield|has escape|flashback")))),
+    (1, "exiles the graveyard needed by", has(r"if a card(?: or token)? would be put into (a|an opponent's) graveyard from anywhere, exile"), both(no(land), from_grave)),
+    (1, "stops the entering ability of", has(r"creatures entering (the battlefield )?don't cause abilities (of permanents your opponents control )?to trigger|permanents entering (the battlefield )?don't cause abilities of permanents your opponents control to trigger"), both(body, useful_enter)),
+    (1, "limits or punishes the draws of", has(r"(each opponent|opponents|each player|players) can't draw more than one|if an opponent would draw a card|whenever an opponent draws|opponent draws a card except"), both(no(land), draws)),
+    (1, "protects your turn or your spells from", either(has(r"opponents can't cast spells (or activate [^.]*)?(during your turn|this turn)|during your turn, your opponents can't cast|each opponent can cast spells only any time they could cast a sorcery"), has(r"instant and sorcery spells you control have split second")), has(r"counter target|counter up to")),
+    (1, "allows one spell a turn, which hurts", has(r"(each player|players|each opponent|opponents) can't cast more than one|each player who has cast a (noncreature|nonartifact) spell this turn can't"), either(ritual, both(has(r"\bstorm\b(?! count)"), no(has("counter target"))), has(r"instant and sorcery cards? in your graveyard|nonland card in your graveyard has escape"), named("Ad Nauseam", "Peer into the Abyss"))),
+    (1, "taxes", has(r"(^|\n)(noncreature )?spells (your opponents cast )?cost \{1\} more"), both(no(land), no(body))),
+    (1, "makes a Mountain of", has(r"nonbasic lands are mountains"), both(land, lambda c: "Basic" not in c.kind)),
+    (0, "can destroy", has(r"destroy each nonland permanent with mana value 2 or less"), both(perm, upto(2))),
+    (0, "can counter", has(r"counter (up to one )?target spell(?! (if|unless|with|that))|gain control of target spell"), "spell"),
+    (0, "can counter", has(r"counter target noncreature spell"), "noncreature"),
+    (0, "can counter", has(r"counter target instant or sorcery"), "instant sorcery"),
+    (0, "can counter", has(r"counter target (blue|red) "), None),
+    (0, "can remove", has(r"(destroy|exile|gain control of) (up to one )?(other )?target (nonland permanent|permanent)(?! if it's)|return (up to one )?target (nonland permanent|permanent|spell or nonland)[^.]*to (its|their) owner"), "permanent"),
+    (0, "can remove", both(no(has(r"target (nonland )?permanent|target creature (card|you)")), has(r"(destroy|exile|gain control of|exchange control of) [^.]*target [^.]*\bcreature|return (up to one )?target (attacking |tapped )?creature[^.]*to (its|their) owner")), "creature"),
+    (0, "can remove", both(no(hits_all), either(has(r"(destroy|exile|return|shuffle) [^.]*target (noncreature )?artifact"), has(r"(destroy|exile) target [^.]*\bartifact"))), "artifact"),
+    (0, "can remove", has(r"(destroy|exile|return) [^.]*target [^.]*\benchantment"), "enchantment"),
+    (0, "sweeps", both(hits_all, no(has(r"creatures you control"))), "creature"),
 ]
 
 
@@ -134,7 +163,20 @@ def main():
         a = [c for c in table if re.search(rf"\b(other )?{t}s? (creatures )?you control|whenever (a|another) {t}\b|\b{t} (spells|creature spells|cards?)\b", c.text, re.I) and not spell(c) and not land(c)]
         if a:
             add(1, .6, f"{{a}} works with the {t} type, and {{b}} has it.", a, [c for c in table if body(c) and (re.search(rf"\b{t}\b", c.kind) or "Changeling" in c.text)])
-    dump(OUT / "rules.json.gz", {"names": names, "rules": out})
+    hits = []
+    for standing, say, fa, fb in HITS:
+        a = [c for c in table if fa(c)]
+        if fb is None:  # Red Elemental Blast and Pyroblast, or the other way around
+            for color, sign in (("blue", "U"), ("red", "R")):
+                hits.append({"standing": 0, "say": say, "a": [num(c) for c in a if re.search(f"target {color} ", c.text)], "color": sign})
+            continue
+        b = {"kind": fb} if isinstance(fb, str) else {"b": [num(c) for c in sorted((c for c in table if fb(c)), key=lambda c: rank[c.name])]}
+        zone = {"zone": 1} if "outside the hand" in say else {}
+        hits.append({"standing": standing, "say": say, "a": [num(c) for c in sorted(a, key=lambda c: rank[c.name])], **b, **zone})
+        assert a and (isinstance(fb, str) or b["b"]), say
+        if "--show" in sys.argv:
+            print(f"\nhits: {say} {len(a)}\n   a:", "; ".join(names[i] for i in hits[-1]["a"][:16]), "\n   b:", "; ".join(names[i] for i in b["b"][:20]) if "b" in b else fb)
+    dump(OUT / "rules.json.gz", {"names": names, "rules": out, "hits": hits})
     print(len(out), "rules,", len(names), "cards,", (OUT / "rules.json.gz").stat().st_size // 1024, "KB")
 
 

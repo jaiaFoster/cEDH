@@ -1,6 +1,6 @@
 // node viz/test_swaps.js   Grouping by statistics, swaps, and the package numbers.
 const assert = require('assert'), fs = require('fs'), zlib = require('zlib');
-const {closeTo, packTheme, GROUPINGS, regroup, put, lift_, buildOf, swapped, tally, clearly} = require('./src/swaps.js'), {overlayDeck, slugOf} = require('./src/shape.js');
+const {likeness, closeTo, packTheme, GROUPINGS, regroup, put, lift_, buildOf, swapped, tally, clearly} = require('./src/swaps.js'), {overlayDeck, slugOf} = require('./src/shape.js');
 const D = __dirname + '/dist/cloud/data/', gz = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(D + f))), db = gz('cards.json.gz'), book = gz('combos.json.gz'), stats = gz('stats.json.gz');
 const short = n => n.split(' // ')[0].replace(/ #\d+$/, ''), names = new Set(db.cards.map(c => short(c[0])));
 for (const f of fs.readdirSync(D + 'decks')) { const d = JSON.parse(fs.readFileSync(D + 'decks/' + f)), S = stats.decks[slugOf(d.deck.commanders.map(c => c.name))]; assert(d.deck.format || S, f);
@@ -54,3 +54,10 @@ const home = require('./data/creature_factory.json'), list = new Map(); for (con
 const b = tally(swapped(list, [{out: 'Devoted Druid', in: 'Springheart Nantuko'}]), cmd, db, book); assert.strictEqual(b.total, a.total); assert(a.combos.some(v => v.names.includes('Devoted Druid')) && !b.combos.some(v => v.names.includes('Devoted Druid')));
 assert.deepStrictEqual(tally(list, cmd, db, book).jobs, home.cards.reduce((m, c) => (m[c.packages[0]] = (m[c.packages[0]] || 0) + 1, m), {}));
 console.log('ok', stats.packs.length, 'packages,', Object.keys(stats.decks).length, 'decks,', a.combos.length, 'combos before,', b.combos.length, 'after');
+
+// How alike: the same cards score highest, a shared rare card counts more than a shared common one, and a card nobody plays takes some away
+{ const cols = [{A: 1, B: 1, C: .9}, {A: 1, B: 0, D: .9}], M = l => new Map(l.map(n => [n, 1])), like = l => likeness(M(l), cols); const [x, y] = like(['A', 'B', 'C']); assert(x > .95 && x <= 1 && y < .1, 'alike'); assert(like(['A', 'C'])[0] > like(['A'])[0] && like(['A', 'B', 'C', 'Z'])[0] < x); }
+// What cards do to other decks: known pairs, and one-sided effects read the right way
+{ const R = gz('rules.json.gz'), at = n => R.names.indexOf(n), hits = (n, standing) => R.hits.filter(h => h.standing === standing && h.a.includes(at(n))), hit = (n, x) => hits(n, 1).some(h => h.b.includes(at(x)));
+  assert(hit('Drana and Linvala', 'Birds of Paradise') && hit('Samut, Tyrant of Naktamun', 'Force of Will') && hit('Opposition Agent', 'Demonic Tutor') && hit('Null Rod', 'Sol Ring') && hit('Drannith Magistrate', 'Underworld Breach'));
+  assert(!hits('Force of Will', 1).length && hits('Force of Will', 0)[0].kind === 'spell' && hits('Deadly Rollick', 0).every(h => h.kind === 'creature') && !hits('Thassa\'s Oracle', 1).length); }
