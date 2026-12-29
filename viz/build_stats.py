@@ -17,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from abilities import RULES, abilities, check
+from abilities import abilities
 from build_cards import EVENTS, OUT, SNAP, VIZ, dump, front, read_event
 from pairs import pairs
 
@@ -30,7 +30,7 @@ def results(tid):
     for r in read_event(tid):
         e = norm[r["pid"]]
         games = e["wins"] + e["draws"] + e["losses"]
-        out.append((r["cmd"], frozenset(r["main"]), 5 * e["wins"] + e["draws"], games, r["date"], e["wins"], r["pid"]))
+        out.append((r["cmd"], frozenset(r["main"]), 5 * e["wins"] + e["draws"], games, r["date"], e["wins"], tid, r["pid"]))
     return out
 
 
@@ -124,10 +124,10 @@ def main():
         print(p["name"], len(every), {k[:12]: v[1:] for k, v in list(packs[-1]["who"].items())[:4]})
     decks = {d["lists"]: {"slug": d["slug"], "name": d["nick"] or d["name"], **stats["decks"][d["slug"]]} for d in reps}
     slug = lambda names: re.sub(r"[^a-z0-9]+", "-", " ".join(sorted(names)).lower().replace("'", "")).strip("-")  # slugOf() in shape.js
-    lists = [{"deck": slug(r[0]), "main": dict.fromkeys(r[1], 1), "heads": r[0], "points": r[2], "games": r[3], "draws": r[2] - 5 * r[5], "date": r[4], "who": r[6]} for r in rows]
-    check(lists, RULES["cedh"]["enough"])
-    lead = {n: a + b for n, (a, b) in json.loads((VIZ / "data/commanders.json").read_text())["cards"].items()}
-    dump(OUT / "scores.json.gz", abilities(lists, json.loads((VIZ / "data/ability_cards.json").read_text()), RULES["cedh"], lead))
+    lists = [{"deck": slug(r[0]), "main": dict.fromkeys(r[1], 1), "heads": r[0], "points": r[2], "games": r[3], "draws": r[2] - 5 * r[5], "date": r[4], "event": r[6], "who": r[7]} for r in rows]
+    known_ = json.loads((VIZ / "data/commanders.json").read_text())["cards"]
+    lead = {n: a + b for n, (a, b, _) in known_.items()}
+    dump(OUT / "scores.json.gz", abilities(lists, json.loads((VIZ / "data/ability_cards.json").read_text()), 7, lead) | {"say": {n: w for n, (_, _, w) in known_.items()}})
     dump(OUT / "stats.json.gz", {"read": stats["retrieved"], "decks": decks, "packs": packs, "builds": known["builds"], "middle": known["middle"], "lists": len(rows), "from": min(r[4] for r in rows), "to": max(r[4] for r in rows)})
 
 

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from abilities import RULES, abilities, check
+from abilities import abilities
 from build_cards import VIZ, bulk, combos_of, dump, front, pick_cards, row_of, tags_of
 from build_scores import worth60
 from pairs import hold_up, pairs
@@ -213,8 +213,7 @@ def main():
     print(events, "events,", len(rows), "lists,", len(table), "cards,", len(groups["Other"]), "unnamed,", len(index) - 1, "list files")
     # Ability scores: a point is a match won
     lists = [{"deck": "" if r["deck"] == "Other" else slug(r["deck"]), "main": r["main"], "heads": [], "points": r["record"][0], "games": sum(r["record"]), "date": r["date"], "who": r["who"]} for r in rows]
-    check(lists, RULES["sixty"]["enough"])
-    dump(out_ / "scores.json.gz", abilities(lists, {n: w for n, t in zip(names, table) if any(w := worth60(t, cards[n], have[n]))}, RULES["sixty"]))
+    dump(out_ / "scores.json.gz", abilities(lists, {n: w for n, t in zip(names, table) if any(w := worth60(t, cards[n], have[n]))}, 6))
     # Each card in the whole format, main deck and sideboard ("SB ") apart
     for r in rows:
         r["pool"] = set(r["main"]) | {"SB " + n for n in r["side"]}

@@ -19,9 +19,9 @@ const triedStars = () => { const main = swapped(mainOf(base.d), swaps()); return
   if (out >= 0) { seen.add(out); l.push({i: out, kind: 'swap'}); } t.whole.flat().slice(0, 8).forEach(n => add(n, 'combo')); t.good.slice(0, 6).forEach(x => add(x.to, 'syn')); t.bad.slice(0, 3).forEach(x => add(x.to, 'anti')); return {name: s.in, out: s.out, ties: l}; }); };
 
 /* what changed */
-const judge = m => { const S = marksOf(); return {...scoresOf(m, heads(), kinOf(base.d), S), arch: S.arch && archOf(m, heads(), S)}; };
-// Every score shifts a hair when one does, so that the area stays the size of the deck. Only real moves count
-const movedBy = (a, b, k) => Math.abs(b.places[k] - a.places[k]) >= .25 && Math.abs(b.at[k] - a.at[k]) >= .15;
+const judge = m => { const S = marksOf(); return {...scoresOf(m, heads(), S), arch: S.arch && archOf(m, heads(), S)}; };
+// A quarter of a place is the least that shows
+const movedBy = (a, b, k) => Math.abs(b.at[k] - a.at[k]) >= .25;
 // The deck laid over this one, by the name of its build when both have the same commanders
 const rival = () => { const K = kind_(), m = K && over && slugOf(over.deck.commanders.map(c => short(c.name))) === K.lists && mainOf(over.d); return m && !over.deck.mine ? buildOf(K, n => m.has(n)).name : over.deck.name; };
 const arrow = (v, f) => `<i class="mv">${v > 0 ? '▲' : '▼'} ${f(Math.abs(v))}</i>`;
