@@ -1,9 +1,9 @@
-"""How much each card adds to a deck's ability scores, and how it pulls the deck toward turbo, midrange or slop, read off its rules text and its job. The scores themselves are in build_stats.py.
+"""How much each card adds to a deck's ability scores, and how it pulls the deck toward turbo, midrange or slop, read off its rules text, its job and every function Scryfall's taggers give it. The scores themselves are in build_stats.py.
 
     python3 viz/build_scores.py [folder with Scryfall's oracle_cards.gz]     # a few seconds, plus the download the first time
 
 Writes data/ability_cards.json: {card: [speed, lasting mana, protection, interaction, recovery, finding, cards, turbo, midrange, slop]}, cards worth nothing left out.
-The most played commanders have their own numbers in data/commanders.json, set by hand. build_mtgo.py uses `worth60` for Modern and Legacy, with other scores.
+Commanders in decks with 40 lists or more have their own numbers in data/commanders.json, set by hand. build_mtgo.py uses `worth60` for Modern and Legacy, with other scores.
 These weights are ours, a first version for the owner to correct.
 """
 import gzip
@@ -135,7 +135,22 @@ def worth(row, card, tags):
     # Cards: a spell that only replaces itself hardly counts
     if engine:
         out[6] = .25 if spell and re.search(r"(^|\n)Draw a card\.", text) and len(re.findall("draw", text, re.I)) == 1 else 1
+    if not land:
+        for k, once, stays, any_, none in ALSO:
+            if tags & set(any_.split()) and not tags & set(none.split()):
+                out[k] = max(out[k], once if spell else stays)
     return [round(x, 2) for x in out]
+
+
+# A card's other jobs. Scryfall's volunteers tag every function of a card, so a second one the rules above miss still counts, for less than a card made for it.
+# (score, least it counts as a spell, as a permanent, any of these tags, none of these)
+ALSO = [(0, .5, .5, "ritual-untap", ""), (0, .5, .5, "sneak consult-onto-battlefield", "symmetrical"),
+        (1, 0, .5, "untapper-land untapper-permanent untapper-creature untapper-artifact", "untaps-self"), (1, 0, 1, "extra-untap", ""),
+        (2, 0, .5, "gives-uncounterable flicker flicker-creature protects-creature protects-permanent", ""), (2, .4, .4, "gives-hexproof gives-indestructible", ""),
+        (3, .25, .5, "sweeper-graveyard graveyard-seal hate-graveyard-cast", ""),
+        (4, .6, 1, "reanimate recursion-to-hand recursion-artifact recursion-enchantment recursion-land recursion-permanent recursion-any", "recursion-self"), (4, .4, .4, "restock-to-top restock-all", "recursion-self tutor-card"),
+        (5, .3, .3, "impulse-creature impulse-land impulse-artifact", ""), (5, 0, .5, "repeatable-impulse", ""), (5, .6, .6, "consult-onto-battlefield", "symmetrical"), (5, .8, .8, "tutor-card", "tutor-from-opponent"), (5, .4, .4, "tutor-from-opponent", "hate-tutor hate-search"),
+        (6, .25, .25, "draw", "force-draw draw-hate"), (6, .5, .75, "impulsive-draw", ""), (6, .5, .5, "burst-draw", ""), (6, 0, .5, "repeatable-draw curiosity-like", "draw-hate")]
 
 
 def pull(row, card, tags):
