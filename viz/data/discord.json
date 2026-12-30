@@ -1,0 +1,268 @@
+{
+ "about": "What players say about Thrasios and Tymna in a cEDH Discord, read by us and written in our own words on 2026-12-30. Opinions, not results. Never add a name, a quote or a private list. cards: the text, then 1 if players disagree. build_talk.py puts tournament numbers next to them.",
+ "by": "Discord players",
+ "lists": "thrasios-triton-hero-tymna-the-weaver",
+ "commanders": [
+  "Thrasios, Triton Hero",
+  "Tymna the Weaver"
+ ],
+ "builds": {
+  "b-enchantress": {
+   "plan": "Win in a window nobody expects, usually on turn three or four.",
+   "wins": "Freed from the Real, Pemmin's Aura or Chain Stasis on a creature that taps for three or four. Devoted Druid and Thassa's Oracle are the backups.",
+   "weak": "Orcish Bowmasters, creature removal, and cards that shut off creatures' abilities, such as Cursed Totem.",
+   "hands": [
+    "Mana and one tutor is enough.",
+    "Nearly always keep a turn-one Sanctum Weaver, or a turn-two Smothering Tithe.",
+    "A silence creature with no plan behind it is not a keep.",
+    "Going to six cards is normal. Going under five is rare.",
+    "Fetch Tropical Island first."
+   ]
+  },
+  "b-cradlefarm": {
+   "plan": "Flood the board with creatures, then use Gaea's Cradle to feed Thrasios.",
+   "wins": "Untapping Cradle again and again with Emiel, Oboro Breezecaller, Derevi and Cloud of Faeries.",
+   "weak": "Slow first turns, Orcish Bowmasters, and tables that see it coming and answer Cradle.",
+   "hands": [
+    "Look for early creatures and mana.",
+    "A cheap card that starts something is good too: Esper Sentinel, The Queen of Dale or a mana creature.",
+    "Gaea's Cradle is poor on its own."
+   ]
+  },
+  "b-chuds": {
+   "plan": "Have mana and a card engine by turn three, outlast the table, and win on turns four to six. Often on another player's turn.",
+   "wins": "Devoted Druid in a graveyard with Hazel's Brewmaster, or a copied Smothering Tithe with Faerie Mastermind. Nature's Rhythm or Finale of Devastation can win alone.",
+   "weak": "The round clock, so many games are drawn. Also decks built on creature abilities, such as Sisay and Kinnan.",
+   "hands": [
+    "Going as low as four cards for a turn-two Rhystic Study is fine.",
+    "So is three cards for a turn-one Esper Sentinel.",
+    "Ranger-Captain of Eos is strong on a low mulligan."
+   ]
+  },
+  "b-nbc": {
+   "plan": "Play the strongest cards, land an early Rhystic Study, and win from ahead.",
+   "wins": "Thassa's Oracle with its whole package, or the Devoted Druid lines.",
+   "weak": "Mixing in half of another build. Pick one plan and at most three ways to win.",
+   "hands": [
+    "An early Rhystic Study is the start to look for."
+   ]
+  }
+ },
+ "hands": [
+  "Mana comes first in every build.",
+  "A mana creature on turn one into Mystic Remora on turn two is a great start.",
+  "Hold silence creatures for the turn you win."
+ ],
+ "cards": {
+  "Freed from the Real": [
+   "Goes on a creature that taps for three or more, usually Bloom Tender or Faeburrow Elder. With Thrasios to spend the mana, that wins."
+  ],
+  "Pemmin's Aura": [
+   "The second copy of Freed from the Real. Lists on this plan want both."
+  ],
+  "Chain Stasis": [
+   "A one-mana win with a creature that taps for four or more, at instant speed. Few players know what it does."
+  ],
+  "Step Through": [
+   "Read it as a two-mana tutor for a Wizard: Thassa's Oracle or Spellseeker. Glue for Enchantress."
+  ],
+  "Pia, Aether Ascetic": [
+   "Finds an aura for Enchantress. Glue, alongside Spellseeker and Step Through."
+  ],
+  "Faeburrow Elder": [
+   "Taps for three or more early, which is what the two auras and Chain Stasis need."
+  ],
+  "Bloom Tender": [
+   "Taps for three or more early, which is what the two auras and Chain Stasis need."
+  ],
+  "Swift Reconfiguration": [
+   "Goes on Devoted Druid for infinite mana. Chuds leaves it out."
+  ],
+  "Thassa's Oracle": [
+   "Run the whole package or none of it. Half of it is dead cards. Chuds skips it."
+  ],
+  "Demonic Consultation": [
+   "Only with the whole Thassa's Oracle package. Chuds skips it."
+  ],
+  "Tainted Pact": [
+   "Only with the whole Thassa's Oracle package. Chuds skips it."
+  ],
+  "Hazel's Brewmaster": [
+   "Wins with Devoted Druid in a graveyard, so discarding Druid is part of the plan. Core to Chuds."
+  ],
+  "Agatha's Soul Cauldron": [
+   "A second way to use Devoted Druid from the graveyard."
+  ],
+  "Spellseeker": [
+   "Makes every creature tutor a spell tutor. In Enchantress it often finds Chain Stasis."
+  ],
+  "Survival of the Fittest": [
+   "Some call it nearly a one-card win. Others would cut it. It wants about 24 creatures or more.",
+   1
+  ],
+  "Birthing Pod": [
+   "Fans like that it can win the turn it lands. Critics say it needs the right creatures on board first.",
+   1
+  ],
+  "Formidable Speaker": [
+   "Mostly there for the Brewmaster line. Without that line, three mana on turn two or three feels awkward."
+  ],
+  "Culling Ritual": [
+   "Fans say resolving it usually wins the game. Others feel they lose more than they gain.",
+   1
+  ],
+  "Samut, Tyrant of Naktamun": [
+   "Some love it as protection on other players' turns. Others say it makes you the threat, and weigh it against Wan Shi Tong for the same slot.",
+   1
+  ],
+  "The Queen of Dale": [
+   "Fans say it is great on turn one or two. Players who do not use their graveyard dislike the discard.",
+   1
+  ],
+  "Voice of Victory": [
+   "A silence creature, best held for the turn you win. Some now swap it for Jennifer Walters.",
+   1
+  ],
+  "Jennifer Walters": [
+   "Some want it over Voice of Victory or Grand Abolisher. Others already run four silence creatures and see no need for a fifth.",
+   1
+  ],
+  "Grand Abolisher": [
+   "Hold it for the turn you win. Played early, it draws removal. The double white is hard on this mana. Chuds leaves it out."
+  ],
+  "Ranger-Captain of Eos": [
+   "Strong on a low mulligan, because it brings another card. Others get stuck on the double white.",
+   1
+  ],
+  "Drannith Magistrate": [
+   "Shuts off commander decks, but opponents copy it or steal it."
+  ],
+  "Opposition Agent": [
+   "Slows creature and tutor decks. Opponents copy it or steal it, and it clashes with your own Archivist of Oghma and Wan Shi Tong."
+  ],
+  "Drana and Linvala": [
+   "The answer to tables full of creature abilities, such as Sisay and Kinnan."
+  ],
+  "Snuff Out": [
+   "A flex slot that comes and goes. Players test Snapback and Dismember in its place.",
+   1
+  ],
+  "Snapback": [
+   "Shares a flex slot with Snuff Out and Dismember."
+  ],
+  "Delney, Streetwise Lookout": [
+   "Fans want it with Derevi, Cloud of Faeries and Tymna. Critics say it does nothing on an empty board and draws attention.",
+   1
+  ],
+  "Training Grounds": [
+   "If you only want one cost reducer, some keep Biomancer's Familiar over this. Others run neither.",
+   1
+  ],
+  "Biomancer's Familiar": [
+   "Some keep this one over Training Grounds. Others run no cost reducers.",
+   1
+  ],
+  "Emiel the Blessed": [
+   "Good with Gaea's Cradle and Derevi. It does nothing with Sowing Mycospawn, which works only when cast."
+  ],
+  "Sowing Mycospawn": [
+   "Works when cast, so blinking it with Emiel does nothing."
+  ],
+  "Abhorrent Oculus": [
+   "Loved in Tree Farm. Neoform or Birthing Pod can put it into play. Some prefer The Queen of Dale."
+  ],
+  "Veil of Summer": [
+   "Often dead. With infinite mana, players answer interaction by using Thrasios again."
+  ],
+  "Emergence Zone": [
+   "Core to Chuds with Crop Rotation, so the win can come on another player's turn."
+  ],
+  "Crop Rotation": [
+   "Core to Chuds, where it finds Emergence Zone."
+  ],
+  "Carpet of Flowers": [
+   "Works like a fast mana creature, but less reliably."
+  ],
+  "Gilded Drake": [
+   "Chuds runs both this and Volatile Stormdrake. Weaker into Kinnan lists full of clones."
+  ],
+  "Volatile Stormdrake": [
+   "Chuds runs both this and Gilded Drake. Weaker into Kinnan lists full of clones."
+  ],
+  "Shang-Chi, Master of Kung Fu": [
+   "Lets creatures use their abilities the turn they land. Untap creatures like Magus of the Candelabra are needed less since it came out."
+  ],
+  "Badgermole Cub": [
+   "In Enchantress it helps mana creatures work the turn they land."
+  ],
+  "Smothering Tithe": [
+   "Keep a hand that casts it on turn two. A copied one with Faerie Mastermind is one of the ways Chuds wins."
+  ],
+  "Gaea's Cradle": [
+   "Poor alone in an opening hand. Look for early creatures next to it."
+  ],
+  "Kinnan, Bonder Prodigy": [
+   "Seen as better in No Bad Cards than in Tree Farm."
+  ]
+ },
+ "beat": {
+  "sisay-weatherlight-captain": {
+   "commanders": [
+    "Sisay, Weatherlight Captain"
+   ],
+   "say": [
+    "Many pilots wait to cast Sisay until they can win that turn. Keep mana up for it.",
+    "The Queen of Dale on turn one is the warning.",
+    "Remove Sisay, or take it with Gilded Drake."
+   ]
+  },
+  "kinnan-bonder-prodigy": {
+   "commanders": [
+    "Kinnan, Bonder Prodigy"
+   ],
+   "say": [
+    "Hold creature counterspells.",
+    "Drana and Linvala shuts off the flips.",
+    "Gilded Drake is good into most lists, and weaker into the ones full of clones."
+   ]
+  },
+  "rograkh-son-of-rohgahh-thrasios-triton-hero": {
+   "commanders": [
+    "Rograkh, Son of Rohgahh",
+    "Thrasios, Triton Hero"
+   ],
+   "say": [
+    "Counter the tutors that put a creature straight into play.",
+    "Fight over Gaea's Cradle.",
+    "Keep Training Grounds and Biomancer's Familiar off the table."
+   ]
+  },
+  "dack-fayden-helping-hand": {
+   "commanders": [
+    "Dack Fayden, Helping Hand"
+   ],
+   "say": [
+    "The whole table has to stop it. One player rarely can.",
+    "Counter the fast mana, or Dack itself with a creature counterspell such as Strix Serenade.",
+    "Noxious Revival and Endurance stop lists that bring Dack back from the graveyard."
+   ]
+  }
+ },
+ "tests": [
+  {
+   "out": "Formidable Speaker",
+   "in": "Cloud of Faeries",
+   "why": "Most Cradle Farm lists play Cloud, and it untaps Cradle right away. Speaker has the weakest results of the cards here."
+  },
+  {
+   "out": "Veil of Summer",
+   "in": "Snap",
+   "why": "Most Cradle Farm lists play Snap. It returns a creature and untaps Cradle. Players often find Veil dead in this deck."
+  },
+  {
+   "out": "Survival of the Fittest",
+   "in": "Eternal Witness",
+   "why": "Players disagree on Survival, and its results are worse. Witness is common in Cradle Farm. You would lose one way to set up Druid and Brewmaster."
+  }
+ ]
+}
