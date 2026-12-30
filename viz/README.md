@@ -14,6 +14,9 @@ A phone-first, rotatable 3D map of the Creature Factory deck. Brief: `docs/assig
 | `src/index.html`, `src/plan.js` | The page, and the planner that finds a hand's gameplan and tutor targets |
 | `data/card_notes.json` | What each card does here, with sources |
 | `data/primers.json` | Opening-hand advice and card notes for 16 commanders, in our words, each line with the primer author it came from |
+| `data/discord.json` | What players say on Discord about Thrasios and Tymna: builds, opening hands, cards, how to beat four decks, and swaps to test. Our words, no names |
+| `data/discord_results.json` | What tournament lists with those cards did, written by `build_talk.py` |
+| `src/talk.js` | Shows both on the build, hand, pod, card, commander and Edit pages |
 | `data/primer_hands.json`, `score_hands.js` | Hands that primer authors judged, and how often the planner agrees |
 | `fetch_images.py`, `data/card_images.json` | Scryfall image links for the deck's own printings; the page loads them from Scryfall |
 | `build_notes.py`, `CARD_NOTES.md` | Checks the notes and writes the readable version |
@@ -215,3 +218,10 @@ Tournament data provided by [TopDeck.gg](https://topdeck.gg).
 `data/primers.json` was written by hand on 2026-12-25 after reading about 175 public Moxfield primers. Write new lines in our own words and name the author. Never paste primer text.
 
 `node viz/score_hands.js` compares the planner with 49 hands that primer authors judged. It agrees on 34. Of the 49, the authors keep 27, so the planner is better than a coin flip but not good enough to give verdicts. That is why decks other than the owner's show a line and the authors' advice, not keep or ship. Two rules taken from primers, "a plan on time needs a backup" and "a commander alone is not a plan", changed no verdict and were left out.
+
+## What players say on Discord
+
+- `data/discord.json` was written by hand on 2026-12-30 from a private export. Never add a name, a quote or a private list. A second value of 1 on a card means players disagree.
+- These are opinions, so they do not feed the scores.
+- `python3 viz/build_talk.py` measures each card there: lists with it against lists of the same build without it, with each pilot's other results taken out. Run it after changing the cards, the builds or the tournament data. The page build stops if the two files do not match.
+- With about 50 cards tested, a few will look clear by luck.

@@ -59,12 +59,18 @@ data["notes"] = known["notes"]
 data["primers"] = json.loads((VIZ / "data/primers.json").read_text(encoding="utf-8"))["decks"]
 for slug, p in data["primers"].items():  # every line needs an author with a link
     assert {a for a, _ in p["hands"]} | {a for a, _ in p["cards"].values()} == set(p["by"]), slug
+talk, did = [json.loads((VIZ / f"data/{f}.json").read_text(encoding="utf-8")) for f in ("discord", "discord_results")]
+kind = next(k["builds"] for k in stats if k["lists"] == talk["lists"])
+assert set(talk["cards"]) == set(did["cards"]) and set(talk["beat"]) == set(did["decks"]), "run build_talk.py again"
+assert set(talk["builds"]) == {b["id"] for b in kind} and not {n for n in [*talk["cards"], *(t[k] for t in talk["tests"] for k in ("out", "in"))] if n not in {k.split(" // ")[0] for k in facts}}
+data["talk"] = {"lists": talk["lists"], "of": did["lists"], "kind": [{k: b.get(k, 0) for k in ("id", "name", "marks", "least")} for b in kind], **{k: talk[k] for k in ("builds", "hands", "cards", "tests")},
+                "beat": {k: d["say"] for k, d in talk["beat"].items()}, "results": did["cards"], "decks": did["decks"]}
 data["lines"] = [{**x, "cards": [index[n] for n in x["cards"]]} for x in known["extra_lines"]]
 data["sources"] = {k: {"by": "Deck owner's own testing"} if k == "own" else {"by": s["by"], "url": s["url"]}
                    for k, s in known["sources"].items()}
 code = lambda f: (VIZ / "src" / f).read_text(encoding="utf-8").split("if (typeof module")[0]
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js")), ("/*AMULET*/", code("amulet.js")), ("/*SWAPS*/", code("swaps.js")), ("/*SCORES*/", code("scores.js")), ("/*EDIT*/", code("edit.js")), ("/*TRYOUT*/", code("tryout.js")), ("/*OPEN*/", code("open.js")), ("/*STARS*/", code("stars.js")), ("/*MOXFIELD*/", code("moxfield.js"))):
+for mark, text in (("/*DATA*/null", blob), ("/*PLAN*/", code("plan.js")), ("/*SHAPE*/", code("shape.js")), ("/*AMULET*/", code("amulet.js")), ("/*SWAPS*/", code("swaps.js")), ("/*SCORES*/", code("scores.js")), ("/*EDIT*/", code("edit.js")), ("/*TRYOUT*/", code("tryout.js")), ("/*OPEN*/", code("open.js")), ("/*STARS*/", code("stars.js")), ("/*TALK*/", code("talk.js")), ("/*MOXFIELD*/", code("moxfield.js"))):
     assert page.count(mark) == 1, mark
     page = page.replace(mark, text)
 
